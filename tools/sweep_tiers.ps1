@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Per-tier native validation sweep (Windows), the PowerShell counterpart of
-    the shell recipe in AGENTS.md.
+    the shell recipe in docs/ENVIRONMENT.md, "Per-tier validation recipe".
 
 .DESCRIPTION
     Caps compilation to one SIMD tier at a time with CORVUS_DISABLED_TARGETS,

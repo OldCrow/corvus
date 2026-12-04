@@ -303,8 +303,9 @@ REPORT.md). Rerun takes about a minute.
 - [OPEN] Size drift to watch, not refactor (2026-10-10 sweep): BetaVec
   (511 lines) and BetaInvForward (413) exceed the 400-line tripwire;
   BesselSeriesS (10) and GammaInvConsider (11) exceed 8 parameters.
-- [OPEN] AGENTS.md is 10.4 KB against the ~4 KB core budget (Decisions);
-  trim or re-budget.
+- [OPEN] AGENTS.md is 8.8 KB (155 lines, after the 2026-12-04 reduction
+  from 10.4 KB) against the ~4 KB core budget (Decisions). What remains
+  is the reading map and the non-negotiables; trim further or re-budget.
 - [OPEN] `gen_betainv_reference.status()` appends to an old scratchpad
   file outside the repo.
 - [DEFERRED until the CMake minimum reaches 3.28, user 2026-10-11] Add
