@@ -189,5 +189,13 @@ surfaces a decision — a ULP gate trips, tiers disagree, a fit misses, or
 Highway behaves contrary to assumptions. De-escalate when high-effort
 work reaches pure execution of a settled plan.
 
+## Landing changes
+
+`main` requires verified signatures and has no required checks. Merge a PR
+with `gh pr merge <n> --merge --match-head-commit <full sha>` after reading
+its CI run: a rebase-merge re-creates the commits unsigned and is refused, a
+squash collapses the signed history, and GitHub auto-merge would merge at
+once. Documentation-only pushes to `main` start no CI run (`paths-ignore`).
+
 ## Open items
 See PLAN.md.
