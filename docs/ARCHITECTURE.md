@@ -15,7 +15,7 @@ against `ops::`; the dd primitives are not a layer beneath the kernels.
 **Public API** (`include/corvus/corvus.h`) — the installed surface. Functions
 take and return `std::span`; the incomplete gamma/beta family also has
 `double f(double...)` scalar entry points. The header includes only the
-standard library.
+standard library and carries Doxygen.
 No Highway type, macro, or header leaks through it.
 
 **Dispatch** (`src/<fn>.cpp`) — one translation unit per function family; the
@@ -64,6 +64,9 @@ kernels actually use (unconsumed ops are removed, not kept speculatively).
 It is the only file in the project allowed to touch `hn::`, which makes
 it the single swap point: migrating to `std::simd` means reimplementing
 this one file, nothing else, with kernels and dd primitives untouched.
+Kernels reach it through `ops::`, aliased `op::` inside every kernel
+header; since #8 even `active_target()` reaches the backend through
+`ops::TargetName()`.
 
 **Backend** (Google Highway) — provides per-target code generation and
 runtime CPU dispatch across SSE2 through AVX-512 and NEON. Pulled in via

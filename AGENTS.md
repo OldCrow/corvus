@@ -20,12 +20,12 @@ any visible way.
 
 ## Reading map — load on demand, not preemptively
 - Kernel, generator, reference/oracle, or accuracy work →
-  `docs/NUMERICAL-DOCTRINE.md` (hazard rules, test doctrine, generator
-  recipes, oracle doctrine, effort routing). BINDING for that work.
+  `docs/NUMERICAL-DOCTRINE.md`. BINDING for that work. Source comments
+  that cite "AGENTS.md" for a kernel rule not stated here (the 2^996
+  ceiling, masked-off lanes, outlining detail) find it in that file.
 - Building, validating, benchmarking, CMake/CI edits, anything
-  machine- or compiler-specific → `docs/ENVIRONMENT.md` (fleet table,
-  toolchain caveats, tier capping/sweep recipes, CMake standard, CI
-  design).
+  machine- or compiler-specific → `docs/ENVIRONMENT.md` (presets, options,
+  toolchain caveats, tier capping and sweep recipes, CI design).
 - CMake and CI edits also follow the fleet standards repo
   (https://github.com/OldCrow/standards — CMAKE-HOUSE-STYLE.md,
   CI-HOUSE-STYLE.md); ENVIRONMENT.md links the relevant sections.
@@ -46,71 +46,36 @@ any visible way.
   only erf/erfc/lgamma and the elementary family are timed against a
   libm; the rest are corvus against corvus called per element.
 - Anything user-facing — examples, API advice, explaining a bound to a
-  consumer → `docs/USER-GUIDE.md` (what corvus does/does not provide,
-  the returned-vs-composed accuracy rule, pair-selection rules of thumb).
-  Keep it in sync when a bound or the public surface changes.
+  consumer → `docs/USER-GUIDE.md`. Keep it in sync when a bound or the
+  public surface changes.
 - Tagging a release, or any question about what a version number
-  promises → `docs/RELEASING.md` (the checklist, tag↔version script,
-  binary-channel prerequisites) and `docs/VERSIONING.md` (API and
-  accuracy-bound stability policy — bounds are contractual floors).
-- Orienting on where a change belongs, or on what the facade contains →
-  `docs/ARCHITECTURE.md` (band diagram + layer-by-layer notes). VISUAL
-  REFERENCE ONLY: it restates the Architecture section below in picture
-  form and adds no constraint the non-negotiables do not already carry.
-  Update `docs/architecture-layers.svg` when a band is added, removed, or
-  moved; file names in it are examples, not an inventory.
+  promises → `docs/RELEASING.md` and `docs/VERSIONING.md` (accuracy
+  bounds are contractual floors).
+- Orienting on where a change belongs, which file holds what, or what the
+  facade contains → `docs/ARCHITECTURE.md` (band diagram, layer-by-layer
+  file map, boundary rules). Update `docs/architecture-layers.svg` when a
+  band is added, removed, or moved; file names in it are examples, not an
+  inventory.
 
 ## Architecture
-- `include/corvus/corvus.h` — public API: `std::span` in/out, plus
-  scalar entry points for the incomplete gamma/beta family; std-only,
-  Doxygen. Highway never appears in public headers.
-- `src/ops-inl.h` — the ~40-op SIMD facade; the ONLY file allowed to touch
-  `hn::`. All kernels are written against `ops::` (aliased `op::` inside
-  every kernel header), which is what keeps the backend swappable
-  (std::simd later = reimplement this file, nothing else — since #8 even
-  `active_target()` reaches the backend through `ops::TargetName()`).
-- `src/<fn>.cpp` — one TU per function family; the TU boundary is the
-  sharing/dependency boundary (families consuming the same cores share a
-  TU with multiple HWY_EXPORTs). Per-target pattern: `HWY_TARGET_INCLUDE`
-  + `foreach_target.h`, kernel in `corvus::HWY_NAMESPACE`, `HWY_ONCE`
-  section with `HWY_EXPORT` + public dispatch wrapper. The loop itself
-  lives in `src/driver-inl.h` (`DriveUnary/Binary/Ternary` — one
-  full-vector+tail shape, a one-element fast path and the debug
-  span-length assert); each Impl
-  is a one-line forwarder into it; `DriveScalarBinary/Ternary` serve the
-  scalar entry points.
-- `src/dd-inl.h` / `src/dd_special-inl.h` / `src/<fn>_dd-inl.h` —
-  double-double primitives, shared dd specials (Log1pmxDd/Expm1Dd), and
-  corvus-owned transcendental cores (exp_dd/log_dd, mantissa+exponent
-  form so scaling rounds last).
-- `tests/` — ctest gates against checked-in reference sets, registered in
-  dependency order. Smoke tests use lengths that are non-multiples of
-  lane counts so the tail path is exercised; every ULP gate
-  evaluates its reference set as two calls (lengths N-3 and 3) so the
-  tail also runs on lane-multiple sets.
+Layers and the file map: `docs/ARCHITECTURE.md`. One placement rule that
+source files cite here: the translation unit is the sharing/dependency
+boundary, not one symbol per file — families consuming the same cores
+share a TU with multiple `HWY_EXPORT`s, because splitting would
+instantiate every core twice per target (docs/NUMERICAL-DOCTRINE.md,
+Kernel construction).
 
 ## Build & test
-Linux/macOS:
-```sh
-cmake --preset release -G Ninja   # generic presets pin no generator; pass -G Ninja
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-Windows — ALWAYS the clang-cl preset, from a vcvars64 environment.
-Generic presets take the first compiler on PATH: mingw g++ compiles
-clean and mass-segfaults at AVX2+ (GCC PR 126741); MSVC caps at AVX2.
-A configure-time guard refuses the first and announces the second
-(`cmake/ToolchainGuard.cmake`; details in `docs/ENVIRONMENT.md`).
-```sh
-cmake --preset windows-clang-cl   # pins Ninja + clang-cl; builds into build-clangcl
-cmake --build build-clangcl
-ctest --test-dir build-clangcl --output-on-failure
-```
-Release for every perf/accuracy number. Options are `CORVUS_`-prefixed
-(`CORVUS_DISABLED_TARGETS` tier capping, `CORVUS_SANITIZE`,
-`CORVUS_DEV_WARNINGS`, `CORVUS_BUILD_TESTS`/`CORVUS_BUILD_EXAMPLES`, …). Highway via `find_package` or pinned
-FetchContent — bump the pin only with a revalidation pass. Presets,
-capping recipes, sweep scripts: `docs/ENVIRONMENT.md`.
+Commands, presets and `CORVUS_` options: `docs/ENVIRONMENT.md`, Build
+detail. Two choices there cost a whole run when missed:
+- Windows — ALWAYS `cmake --preset windows-clang-cl` (Ninja + clang-cl,
+  into `build-clangcl`), from a vcvars64 environment. Generic presets take
+  the first compiler on PATH: mingw g++ compiles clean and mass-segfaults
+  at AVX2+ (GCC PR 126741); MSVC caps at AVX2. A configure-time guard
+  refuses the first and announces the second (`cmake/ToolchainGuard.cmake`).
+- Release for every perf/accuracy number.
+- Bump the Highway pin only with a revalidation pass: every accuracy bound
+  was measured against the pinned backend.
 
 ## Non-negotiables (traps that bite silently; detail in the reference docs)
 - Never touch `hn::` outside `src/ops-inl.h`. Kernels never allocate.
@@ -122,7 +87,7 @@ capping recipes, sweep scripts: `docs/ENVIRONMENT.md`.
 - Outline region cores AND per-lane drivers from day one; MSVC codegen
   time is superlinear in function size. Hot per-vector regions use
   `CORVUS_OUTLINE` (src/ops-inl.h): `HWY_NOINLINE` under MSVC, inlined
-  elsewhere, because a call per 2-lane vector cost NEON cos/sin 1.6× (#43).
+  elsewhere, because a call per 2-lane vector cost NEON cos/sin 1.6×.
   Rare-path regions behind an `AllFalse`/`AllTrue` skip stay `HWY_NOINLINE`
   everywhere, and so do their constants: a special-value select runs only
   behind a branch, and a dispatched `Impl` takes pointers and a length, not
@@ -142,8 +107,7 @@ capping recipes, sweep scripts: `docs/ENVIRONMENT.md`.
   `CORVUS_EXPECT_TARGET=<tier>` and confirm the active target before
   trusting any tier result. Windows validation numbers come from clang-cl
   ONLY — MSVC is capped at AVX2, and mingw GCC miscompiles by-value
-  vector calls at AVX2 and above (GCC PR 126741; safe only for the
-  128-bit tiers).
+  vector calls at AVX2 and above.
 - Accuracy claims are made per SIMD tier only after native-silicon
   validation.
 - Clean-room only — no ports of GPL/LGPL code. FP contraction is OFF
@@ -155,51 +119,37 @@ capping recipes, sweep scripts: `docs/ENVIRONMENT.md`.
   printed budget over any comment.
 
 ## Conventions
-- Public/non-SIMD code: snake_case functions, CamelCase types (house
-  style). Public function names: use the
-  established cross-library name where one exists (erfinv, erfcinv);
-  otherwise corvus's own base name + `_inv` for inverses (gamma_p_inv).
-  Where both rules apply, the established name wins. Kernel code and the facade follow Highway idiom — CamelCase
-  ops mirroring `hn::` names 1:1 (that mapping is what makes the future
-  std::simd swap mechanical). Constants kCamelCase. `.h`/`.cpp`;
-  `-inl.h` for per-target headers with the toggle guard.
-- `include/corvus/` is the installed public surface; everything under
-  `src/` is implementation.
-- Public headers carry Doxygen. Kernel internals carry prose derivation
-  blocks (method, error bounds, exactness arguments) at the definition
-  site — that math commentary IS the maintainer documentation, and short
-  lane-variable names (`d`, `ax`, `ssq`) are the numerical-kernel idiom.
-- Every kernel documents its approximation source and accuracy bound at
-  the definition site; provisional work is marked PROVISIONAL.
-- Layout: 2-space indent in `src/` and `tests/` (Highway idiom), 4-space in
-  `examples/` (consumer style), 80 columns; `.clang-format` (Google base,
-  `examples/.clang-format` overrides the indent) is enforced by pre-commit.
-  Test-harness helpers in `tests/` use CamelCase (Highway idiom,
-  grandfathered) — the snake_case rule above applies to the public API and
-  examples.
-- Pre-commit (`.pre-commit-config.yaml`): whitespace, EOF, LF line endings,
-  YAML/JSON checks, and clang-format. `python -m pre_commit install` enables
-  it locally; the `precommit` CI job runs the same config on all files.
-  Generated data (`src/*_data.*`), `tests/data/` and `docs/bench-evidence/`
-  are excluded and keep their bytes. clang-format reflows a braced table
-  into one element per line; wrap a table you want kept in
-  `// clang-format off` / `on`.
+- Public function names: the established cross-library name where one
+  exists (erfinv, erfcinv); otherwise corvus's own base name + `_inv` for
+  inverses (gamma_p_inv). Where both rules apply, the established name
+  wins.
+- Public API and examples: snake_case functions, CamelCase types. Kernel
+  code, the facade and `tests/` helpers follow Highway idiom — CamelCase
+  ops mirroring `hn::` names 1:1, because that mapping makes the future
+  std::simd swap mechanical. Constants kCamelCase; `-inl.h` marks
+  per-target headers with the toggle guard.
+- Every kernel documents its approximation source, accuracy bound and
+  derivation (method, exactness arguments) at the definition site; that
+  prose IS the maintainer documentation, so keep it with the code. Short
+  lane-variable names (`d`, `ax`, `ssq`) are the kernel idiom. Mark
+  provisional work PROVISIONAL.
+- Formatting and hygiene: `.clang-format` and pre-commit, enforced by the
+  `precommit` CI job; layout, exclusions and table guards in PLAN.md
+  (CI and tooling).
 
 ## Effort routing (full table: docs/NUMERICAL-DOCTRINE.md)
-Design, error budgets, and oracle construction are frontier work;
-settled-design implementation is mid-tier; documented recipes and
-bookkeeping are small-model work. ESCALATE the moment a recipe task
-surfaces a decision — a ULP gate trips, tiers disagree, a fit misses, or
-Highway behaves contrary to assumptions. De-escalate when high-effort
-work reaches pure execution of a settled plan.
+ESCALATE the moment a recipe task surfaces a decision — a ULP gate trips,
+tiers disagree, a fit misses, or Highway behaves contrary to assumptions —
+because wrong judgment there is expensive to discover. De-escalate when
+high-effort work reaches pure execution of a settled plan.
 
 ## Landing changes
 
 `main` requires verified signatures and has no required checks. Merge a PR
 with `gh pr merge <n> --merge --match-head-commit <full sha>` after reading
-its CI run: a rebase-merge re-creates the commits unsigned and is refused, a
-squash collapses the signed history, and GitHub auto-merge would merge at
-once. Documentation-only pushes to `main` start no CI run (`paths-ignore`).
+its CI run: a squash collapses the signed history, and rebase-merge and
+auto-merge are disabled. Documentation-only pushes to `main` start no CI
+run (`paths-ignore`).
 
 ## Open items
 See PLAN.md.

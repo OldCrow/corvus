@@ -53,7 +53,11 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   `/d2ReducedOptimizeHugeFunctions` on the four heaviest TUs (gamma.cpp,
   beta.cpp, gammainv.cpp, betainv.cpp; CMakeLists; real MSVC only,
   clang-cl rejects /d2 flags) —
-  erfinv needed no such flag once outlined.
+  erfinv needed no such flag once outlined. Hot per-vector regions use
+  `CORVUS_OUTLINE` (src/ops-inl.h, #43): `HWY_NOINLINE` under MSVC,
+  inlined elsewhere, because a call per 2-lane vector cost NEON cos/sin
+  1.6×. Rare-path regions behind an `AllFalse`/`AllTrue` skip stay
+  `HWY_NOINLINE` on every compiler.
 - dd layer: `src/dd-inl.h` holds the double-double primitives (Fast2Sum,
   TwoSum, TwoProd, DdAdd/DdMul/DdRecip, DdSqrt, DdRecipDd), written
   against `ops::` like everything else. Exact residuals go through
@@ -194,8 +198,12 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   report steps and the Ryzen sweep enumerate binaries explicitly and
   silently omit anything not added (the gamma pair shipped one commit
   without its CI reports before this rule existed). The default `-Targets`
-  array in tools/quiet_bench.ps1 is a fifth, non-gating enumeration of the
-  same kind for the benches.
+  array in tools/quiet_bench.ps1 and the `TARGETS` default in
+  tools/quiet_bench.sh are a fifth, non-gating enumeration of the same
+  kind for the benches: they list every family bench (component benches
+  excepted, see docs/PERFORMANCE.md), so a new family's `bench_*` goes in
+  both. `bench_span1` and `bench_cold` measure caller shapes, not a
+  family, and stay out.
 - A test for an *internal* kernel compiles the kernel header itself
   through foreach_target and so uses `corvus_kernel_test_target()`, which
   links `hwy::hwy`, adds the source root, and — the part that matters —
