@@ -29,6 +29,10 @@ any visible way.
 - CMake and CI edits also follow the fleet standards repo
   (https://github.com/OldCrow/standards — CMAKE-HOUSE-STYLE.md,
   CI-HOUSE-STYLE.md); ENVIRONMENT.md links the relevant sections.
+- Windows signing or SSH failures, Defender quarantine, locked-screen
+  timing runs → [WINDOWS-TOOLCHAIN.md](https://github.com/OldCrow/standards/blob/main/WINDOWS-TOOLCHAIN.md).
+- Taking a kernel from libstats or libhmm into corvus →
+  [NUMERICAL-KERNEL-PROMOTION.md](https://github.com/OldCrow/standards/blob/main/NUMERICAL-KERNEL-PROMOTION.md).
 - What each repo document is for, and how they cross-reference →
   [DOC-CONVENTIONS.md](https://github.com/OldCrow/standards/blob/main/DOC-CONVENTIONS.md).
 - Session state, decisions, open items, shipped-family records →
