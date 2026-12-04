@@ -634,8 +634,9 @@ HWY_NOINLINE GammaTemmeOut<D> GammaTemme(D d, op::V<D> a, op::V<D> x) {
   // --- core, a*phi <= 25 --------------------------------------------------
   // ErfcCoreDd's table index is round(min(z,6+1/1024)*256) and is NOT masked,
   // so a NaN z from a discarded lane must be scrubbed before it -- the same
-  // one-op guard erfinv's HalleyMid carries (AGENTS.md, value-derived
-  // gathers). Only discarded lanes are affected.
+  // one-op guard erfinv's HalleyMid carries (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules, value-derived gathers). Only discarded lanes are
+  // affected.
   const auto zs = op::IfThenElse(op::IsNaN(z.hi), zero, z.hi);
   const auto ec = ErfcCoreDd(d, zs, zs);
   const auto half = op::Set(d, 0.5);
@@ -720,9 +721,10 @@ HWY_NOINLINE op::V<D> GammaVec(D d, op::V<D> a_in, op::V<D> x_in) {
   const auto qnan = op::Set(d, std::numeric_limits<double>::quiet_NaN());
 
   // --- scrub every lane whose result is decided by the specials table -----
-  // Masked-off lanes still execute every op (AGENTS.md), and this kernel
-  // divides by a, takes logs of x and multiplies j*(j-a): a NaN, a zero or
-  // an infinity left in place would propagate through gathers and dd
+  // Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules), and this kernel divides by a, takes logs of x
+  // and multiplies j*(j-a): a NaN, a zero or an infinity left in place would
+  // propagate through gathers and dd
   // residuals rather than sit quietly. (1, 3) is an ordinary interior point
   // of every region's domain.
   const auto safe_a = one;

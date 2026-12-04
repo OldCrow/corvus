@@ -154,7 +154,8 @@ HWY_INLINE Dd<D> DdRecipDd(D d, Dd<D> b) {
 // Highway emulates MulSub as mul-then-sub on non-FMA targets, where the
 // residual comes back identically zero and this quietly degrades to a plain
 // Sqrt -- half an ulp of error where the caller asked for a hundred bits.
-// (AGENTS.md, "any op whose CORRECTNESS depends on FMA fusion".)
+// (docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules, "any op whose
+// CORRECTNESS depends on FMA fusion".)
 //
 // a.hi == 0 is the one input the Newton step cannot take (division by 2s);
 // sqrt(0) = 0 exactly, so it is selected in. Negative a.hi is the caller's

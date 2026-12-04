@@ -298,8 +298,8 @@ HWY_NOINLINE Dd<D> TrigammaLowDd(D d, op::V<D> x_in) {
 // rarely. The cut is not only an economy: it retires every large-operand dd
 // op in this kernel. Below it, DdRecip's quotient stays under 2^-89 and
 // ops::ProdLow's non-FMA Dekker split (which overflows for operands past
-// 2^996, AGENTS.md) is never approached; above it there is nothing but one
-// correctly-rounded division.
+// 2^996, docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules) is never
+// approached; above it there is nothing but one correctly-rounded division.
 //
 // Note also w = (1/x)^2 and NOT 1/(x*x): x*x overflows past ~1.3e154, which
 // would be inside the domain if the corrections were evaluated there. They are
@@ -405,7 +405,8 @@ HWY_NOINLINE op::V<D> TrigammaRoughTetragamma(D d, op::V<D> y_in) {
 // u * sinc(u) IS sin(pi u)/pi, and the square kills the (-1)^n parity.
 //
 // v = u^2 goes through TwoProd, i.e. the capability-guarded ops::ProdLow --
-// never a bare MulSub, which is silently zero on non-FMA targets (AGENTS.md).
+// never a bare MulSub, which is silently zero on non-FMA targets
+// (docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules).
 //
 // RECIPROCATE FIRST, THEN SQUARE. Both orders carry the same ~2^-104 relative
 // error (two dd operations either way), so the choice is made on RANGE. The
@@ -481,9 +482,10 @@ HWY_NOINLINE op::V<D> TrigammaVec(D d, op::V<D> x) {
   const auto neg = op::Lt(x, zero);            // false for -0.0, as required
   const auto isint = op::Eq(x, op::Round(x));  // true for +-inf as well
 
-  // SCRUB. Masked-off lanes still execute every op (AGENTS.md), and although
-  // this kernel gathers nothing, an unscrubbed lane would push infinities and
-  // NaNs through the dd assemblies for no purpose -- and -inf in particular
+  // SCRUB. Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules), and although this kernel gathers nothing, an
+  // unscrubbed lane would push infinities and NaNs through the dd assemblies
+  // for no purpose -- and -inf in particular
   // would make u = -inf - (-inf) = NaN. Every lane the pipeline must not
   // evaluate is replaced by a benign in-domain point of the RIGHT SIGN: +1.5
   // for the specials on the positive side, -1.5 for the poles, so a scrubbed
