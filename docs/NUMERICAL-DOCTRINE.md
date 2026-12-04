@@ -92,6 +92,16 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   written, which is why the driver assembles a short tail in registers
   and a span of one element skips the tail altogether
   (src/driver-inl.h). `tests/test_span1.cpp` holds the results equal.
+- **Aggregate-initialize a struct with vector members at every
+  construction site; never default-construct it. Write a per-target
+  helper as a free function, not a lambda.** An implicitly generated
+  default constructor, like a closure type's `operator()`, is
+  instantiated outside the per-target attribute region, and the
+  NEON_BF16 slice then refuses to inline `Vec128`'s `always_inline`
+  constructors into it. It fails at build, but only on a BF16-capable
+  Apple core, so it passed locally and broke macOS CI twice
+  (src/betainv-inl.h: `BetaInvCtx`, `BetaInvFwdOut`). Source comments cite
+  this rule as "AGENTS.md".
 - **A rare-path constant stays behind a branch** (v1.2.1). An
   unconditional select of a special value (`IfThenElse(mask, Set(d, c),
   res)`) compiles, on the AVX-512 targets, to a merge-masked load of the
