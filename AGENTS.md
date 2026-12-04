@@ -45,6 +45,9 @@ any visible way.
   an accuracy claim, and never compare ratios across different libms —
   only erf/erfc/lgamma and the elementary family are timed against a
   libm; the rest are corvus against corvus called per element.
+- Measuring speed, or a hot-path change made for speed →
+  [PERFORMANCE-MEASUREMENT.md](https://github.com/OldCrow/standards/blob/main/PERFORMANCE-MEASUREMENT.md)
+  (the shipped artefact, the caller's shape, cold and warm). BINDING here.
 - Anything user-facing — examples, API advice, explaining a bound to a
   consumer → `docs/USER-GUIDE.md`. Keep it in sync when a bound or the
   public surface changes.
