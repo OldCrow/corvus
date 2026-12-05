@@ -56,7 +56,7 @@
 // special before CopySign runs (i1/i1e) or directly (i0/i0e, which carry
 // no sign). NaN propagates with its payload, applied last (after
 // CopySign), matching every other corvus kernel's masked-lane-scrub
-// convention (AGENTS.md).
+// convention (docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules).
 #if defined(CORVUS_BESSEL_INL_H_) == defined(HWY_TARGET_TOGGLE)
 #ifdef CORVUS_BESSEL_INL_H_
 #undef CORVUS_BESSEL_INL_H_
@@ -87,10 +87,11 @@ inline constexpr double kBesselTwoPiHi = 0x1.921fb54442d18p+2;
 inline constexpr double kBesselTwoPiLo = 0x1.1a62633145c07p-52;
 
 // EXACT power-of-two prescale/postscale for the tail's sqrt(2*pi*ax), per
-// the AGENTS.md/lgamma-Stirling precedent ("a kernel whose operands can
-// reach [a hazardous] range must scale by a power of two first and scale
-// back after"). ax reaches DBL_MAX (the tail's own domain, per the
-// reference set's DBL_MAX-neighborhood coverage), where 2*pi*ax OVERFLOWS
+// the lgamma-Stirling precedent (docs/NUMERICAL-DOCTRINE.md, Numerical
+// hazard rules: "a kernel whose operands can reach [a hazardous] range must
+// scale by a power of two first and scale back after"). ax reaches DBL_MAX
+// (the tail's own domain, per the reference set's DBL_MAX-neighborhood
+// coverage), where 2*pi*ax OVERFLOWS
 // (2*pi*DBL_MAX ~= 1.13e309). The BINDING constraint is NOT DBL_MAX but
 // ops-inl.h ProdLow's Dekker-split operand bound: on the tiers WITHOUT
 // native FMA (SSE4/SSSE3/SSE2) every dd TwoProd splits its operands via
@@ -131,7 +132,8 @@ HWY_NOINLINE ExpDdParts<D> BesselExpDdFrac(D d, op::V<D> xh, op::V<D> xl) {
 }
 
 // --- small shared polynomial evaluators (HWY_INLINE: erfinv's central-poly
-// precedent -- genuinely small hot helpers stay inline, AGENTS.md) --------
+// precedent -- genuinely small hot helpers stay inline,
+// docs/NUMERICAL-DOCTRINE.md, Kernel construction) ---------------------------
 // Own local copies rather than sharing digamma/trigamma's near-identical
 // helpers: hoisting a helper out of a SHIPPED family invokes the
 // byte-identity protocol on that family's whole gate set for no benefit to
@@ -252,10 +254,11 @@ HWY_NOINLINE BesselPair<D> BesselNu0(D d, op::V<D> x) {
   const auto is_nan = op::IsNaN(x);
   const auto is_inf = op::Gt(ax_raw, maxf);
 
-  // SCRUB. Masked-off lanes still execute every op (AGENTS.md): a NaN or
-  // infinite ax must not reach the dd/exp arithmetic, so both are replaced
-  // by a benign interior point before anything else runs; the true answer
-  // is restored by the specials overrides below.
+  // SCRUB. Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules): a NaN or infinite ax must not reach the dd/exp
+  // arithmetic, so both are replaced by a benign interior point before
+  // anything else runs; the true answer is restored by the specials
+  // overrides below.
   auto ax = op::IfThenElse(is_inf, one, ax_raw);
   ax = op::IfThenElse(is_nan, one, ax);
 

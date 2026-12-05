@@ -97,13 +97,15 @@ namespace op = ops;
 //       the extra rounding is irrelevant -- w enters a term that is itself
 //       only ~6e-4 of psi at X0 and falls as x^-2 from there.
 //   (b) ops::ProdLow's non-FMA fallback is Dekker's split, whose intermediate
-//       a*(2^27+1) overflows for |a| > 2^996 (AGENTS.md; lgamma's Stirling
-//       product is the precedent). The only dd operand that scales with x is
+//       a*(2^27+1) overflows for |a| > 2^996 (docs/NUMERICAL-DOCTRINE.md,
+//       Numerical hazard rules; lgamma's Stirling product is the precedent).
+//       The only dd operand that scales with x is
 //       2x inside DdRecip(2x). Clamping the corrections to x <= 2^85 keeps
 //       every dd operand under 2^86, so there is no non-FMA special case and
 //       no scale/unscale dance -- above the cut those ops simply do not run.
 // LogDd itself is safe at any positive normal x: its slot index comes from
-// the exponent bits, bounded by construction (AGENTS.md gather rule).
+// the exponent bits, bounded by construction (gather rule, docs/
+// NUMERICAL-DOCTRINE.md, Numerical hazard rules).
 constexpr double kDigammaAsymCut = 0x1p85;
 
 // Below this |argument| the reciprocal limb IS the answer: on (0, 1) psi(x) =
@@ -376,7 +378,8 @@ HWY_NOINLINE op::V<D> DigammaRoughTrigamma(D d, op::V<D> y_in) {
 // cos(pi u) / (u * sinc(u)) IS pi*cot(pi x), parity included.
 //
 // v = u^2 goes through TwoProd, i.e. the capability-guarded ops::ProdLow --
-// never a bare MulSub, which is silently zero on non-FMA targets (AGENTS.md).
+// never a bare MulSub, which is silently zero on non-FMA targets
+// (docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules).
 // The leading term of cos is 1 - (pi^2/2) v, large enough that v's own
 // rounding would show. The cos fit is targeted at ABSOLUTE 2^-58 rather than
 // relative: cos(pi u) has a zero at u = 1/2, where the cot assembly inherits
@@ -423,11 +426,12 @@ HWY_NOINLINE op::V<D> DigammaVec(D d, op::V<D> x) {
   const auto neg = op::Lt(x, zero);
   const auto isint = op::Eq(x, op::Round(x));  // true for +-inf as well
 
-  // SCRUB. Masked-off lanes still execute every op (AGENTS.md), and although
-  // this kernel gathers nothing, an unscrubbed lane would push infinities and
-  // NaNs through the dd assemblies for no purpose. Every lane the pipeline
-  // must not evaluate is replaced by a benign in-domain point of the RIGHT
-  // SIGN -- +1.5 for the specials on the positive side, -1.5 for the poles,
+  // SCRUB. Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules), and although this kernel gathers nothing, an
+  // unscrubbed lane would push infinities and NaNs through the dd assemblies
+  // for no purpose. Every lane the pipeline must not evaluate is replaced by
+  // a benign in-domain point of the RIGHT SIGN -- +1.5 for the specials on
+  // the positive side, -1.5 for the poles,
   // so a scrubbed negative lane still takes a well-behaved reflection.
   auto xs = op::IfThenElse(neg, op::IfThenElse(isint, op::Set(d, -1.5), x), x);
   xs = op::IfThenElse(op::Eq(x, zero), op::Set(d, 1.5), xs);

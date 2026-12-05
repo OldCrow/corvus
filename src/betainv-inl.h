@@ -389,8 +389,9 @@ HWY_NOINLINE Dd<D> BetaInvLgamma1p(D d, op::V<D> m) {
 // eleven forward evaluations (seven seed candidates plus four steps).
 //
 // AGGREGATE-INITIALIZED AT EVERY CONSTRUCTION SITE, never default-constructed
-// (AGENTS.md): an implicitly generated default constructor for a struct with
-// vector members is instantiated OUTSIDE the per-target attribute region, and
+// (docs/NUMERICAL-DOCTRINE.md, Kernel construction): an implicitly generated
+// default constructor for a struct with vector members is instantiated OUTSIDE
+// the per-target attribute region, and
 // the NEON_BF16 slice then refuses to inline Vec128's always_inline
 // constructors into it.
 template <class D>
@@ -1275,8 +1276,9 @@ HWY_NOINLINE op::V<D> BetaInvSeedS2(D d, const BetaInvCtx<D>& cx,
 //
 // A FREE FUNCTION, NOT A LAMBDA. A closure type's operator() is an
 // implicitly-declared member instantiated outside the per-target attribute
-// region -- the same shape as the aggregate-initialization hazard AGENTS.md
-// records (NEON_BF16 refusing to inline Vec128's always_inline constructors
+// region -- the same shape as the aggregate-initialization hazard in
+// docs/NUMERICAL-DOCTRINE.md, Kernel construction (NEON_BF16 refusing to inline
+// Vec128's always_inline constructors
 // into an unattributed function, which broke macOS CI twice).
 template <class D>
 HWY_NOINLINE void BetaInvConsider(D d, const BetaInvCtx<D>& cx, op::V<D> cand,
@@ -1335,10 +1337,11 @@ HWY_NOINLINE op::V<D> BetaInvVec(D d, op::V<D> a_in, op::V<D> b_in,
   const auto qnan = op::Set(d, std::numeric_limits<double>::quiet_NaN());
 
   // --- scrub every lane the specials table decides -------------------------
-  // Masked-off lanes still execute every op (AGENTS.md), and this kernel takes
-  // logs of y and 1-y, divides by alpha and beta, multiplies (c+m) and reaches
-  // value-derived gathers inside erfc's core: a NaN, a zero, a one or an
-  // infinity left in place would propagate rather than sit quietly.
+  // Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules), and this kernel takes logs of y and 1-y, divides
+  // by alpha and beta, multiplies (c+m) and reaches value-derived gathers
+  // inside erfc's core: a NaN, a zero, a one or an infinity left in place
+  // would propagate rather than sit quietly.
   const auto i_ok = op::Mul(
       op::Mul(BetaInd(d, op::Gt(a_in, zero)), BetaInd(d, op::Lt(a_in, inf))),
       op::Mul(op::Mul(BetaInd(d, op::Gt(b_in, zero)),
@@ -1526,8 +1529,8 @@ HWY_NOINLINE op::V<D> BetaInvVec(D d, op::V<D> a_in, op::V<D> b_in,
                                               BetaInd(d, op::Lt(best_y, one)))),
                        best_y, half);
     auto best_r = inf;
-    // AGGREGATE-init, never default-construction (AGENTS.md; the NEON_BF16
-    // implicit-ctor hazard).
+    // AGGREGATE-init, never default-construction (docs/NUMERICAL-DOCTRINE.md, Kernel
+    // construction; the NEON_BF16 implicit-ctor hazard).
     BetaInvFwdOut<D> best_f{Dd<D>{zero, zero}, zero, zero};
 
     // S1: beta-Temme, offered GLOBALLY. The

@@ -6,9 +6,9 @@
 // in test_bessel_ulp.
 //
 // EVERY VECTOR BUILT HERE HAS A LENGTH THAT IS NOT A MULTIPLE OF 2, 4 OR 8
-// (the tail rule, AGENTS.md): the widest validated tier is 8 lanes
-// (AVX-512), so a length divisible by 2/4/8 could complete without ever
-// exercising the tail path on some tier.
+// (the tail rule, docs/NUMERICAL-DOCTRINE.md, Test doctrine): the widest
+// validated tier is 8 lanes (AVX-512), so a length divisible by 2/4/8 could
+// complete without ever exercising the tail path on some tier.
 #include <cmath>
 #include <cstdint>
 #include <cstdio>

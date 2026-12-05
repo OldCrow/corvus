@@ -162,7 +162,8 @@ inline constexpr double kBetaTinyPairUp = 0x1.0p+900;
 
 // Exact power-of-two prescale for the cpsi machinery. See BetaPsiCore: it is
 // what makes c = a+b representable, and what keeps every Dekker-split operand
-// under ops::ProdLow's 2^996 non-FMA ceiling (AGENTS.md).
+// under ops::ProdLow's 2^996 non-FMA ceiling (docs/NUMERICAL-DOCTRINE.md,
+// Numerical hazard rules).
 inline constexpr double kBetaScaleAbove = 0x1.0p+900;
 inline constexpr double kBetaScaleDown = 0x1.0p-200;
 inline constexpr double kBetaScaleUp = 0x1.0p+200;
@@ -226,7 +227,8 @@ HWY_INLINE Dd<D> DdSub(D d, Dd<D> a, Dd<D> b) {
 //
 // A huge divisor is taken down by an exact power of two first -- the quotient
 // is unchanged, and it keeps b.hi under ops::ProdLow's 2^996 non-FMA Dekker
-// ceiling (AGENTS.md). Numerators that underflow under that scaling had
+// ceiling (docs/NUMERICAL-DOCTRINE.md, Numerical hazard rules).
+// Numerators that underflow under that scaling had
 // quotients below 2^-1722 and were going to be zero anyway. Precondition:
 // |a/b| stays inside the Dekker range too, which every call site here
 // satisfies by construction (all quotients are O(1) or smaller except R2's
@@ -560,7 +562,8 @@ HWY_NOINLINE Dd<D> BinetDiffDd(D d, Dd<D> z, Dd<D> w) {
 // 256 at every live call site (PA has c <= C_lg or min < Z0; R4 hands
 // tau <= kBetaPrTauMax = 2.5 for its lgdiff term and m <= 3/2 for its
 // lgamma(1+tau) form), so no other operand is at risk.
-// That audit is the AGENTS.md 2^996 rule discharged for this function.
+// That audit is the 2^996 rule (docs/NUMERICAL-DOCTRINE.md, Numerical hazard
+// rules) discharged for this function.
 // FLOOR: s*eps, m*ln z, z*phi(w) and (m-1/2)*log1p(w) reach the floor only
 // as O(m) or smaller terms with m or w = m/z tiny. Each errs by <= 2^-1071
 // absolute (2^-1075 FMA); z*phi, formed at z*2^-200 on huge-z lanes, by <=
@@ -1298,8 +1301,9 @@ HWY_NOINLINE BetaR3Out<D> BetaR3Temme(D d, const BetaPsi<D>& ps,
   // --- core, cpsi <= 25 ---------------------------------------------------
   // ErfcCoreDd's table index is round(min(z, 6+1/1024)*256) and is NOT masked,
   // so a NaN z from a discarded lane must be scrubbed before it -- the same
-  // one-op guard erfinv's HalleyMid carries (AGENTS.md, value-derived
-  // gathers). Only discarded lanes are affected.
+  // one-op guard erfinv's HalleyMid carries (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules, value-derived gathers). Only discarded lanes are
+  // affected.
   const auto zs = op::IfThenElse(op::IsNaN(z.hi), zero, z.hi);
   const auto ec = ErfcCoreDd(d, zs, zs);
   const Dd<D> half_erfc{op::Mul(ec.hi, half), op::Mul(ec.lo, half)};
@@ -1574,10 +1578,11 @@ HWY_NOINLINE op::V<D> BetaVec(D d, op::V<D> a_in, op::V<D> b_in,
   const auto qnan = op::Set(d, std::numeric_limits<double>::quiet_NaN());
 
   // --- scrub every lane whose result is decided by the specials table -----
-  // Masked-off lanes still execute every op (AGENTS.md), and this kernel takes
-  // logs of xi and 1-xi, divides by alpha and beta, and multiplies (c+m): a
-  // NaN, a zero, a one or an infinity left in place would propagate through
-  // gathers and dd residuals rather than sit quietly.
+  // Masked-off lanes still execute every op (docs/NUMERICAL-DOCTRINE.md,
+  // Numerical hazard rules), and this kernel takes logs of xi and 1-xi,
+  // divides by alpha and beta, and multiplies (c+m): a NaN, a zero, a one or
+  // an infinity left in place would propagate through gathers and dd
+  // residuals rather than sit quietly.
   const auto safe_a = op::Set(d, kBetaSafeA);
   const auto safe_b = op::Set(d, kBetaSafeB);
   const auto safe_x = op::Set(d, kBetaSafeX);
@@ -2284,7 +2289,8 @@ HWY_NOINLINE op::V<D> BetaVec(D d, op::V<D> a_in, op::V<D> b_in,
 //    terms would overflow before the RESULT does (ln B stays finite to
 //    ~ -1.3e308 on the a = b ray). Direct grouped Stirling difference on
 //    EXACTLY 2^-64-prescaled operands (the log RATIOS are scale-invariant;
-//    the AGENTS.md 2^996 rule again):
+//    the 2^996 rule again, docs/NUMERICAL-DOCTRINE.md, Numerical hazard
+//    rules):
 //        ln B = -m*ln(c/m) - M*ln(c/M) + (1/2)*ln(c/(m*M)),
 //    with c = m + M carried as an exact scaled TwoSum. No cancellation: both
 //    leading terms are negative and |ln B| >= m*ln 2 here. The Binet terms
