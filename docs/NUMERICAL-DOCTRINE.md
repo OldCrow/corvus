@@ -92,6 +92,8 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   written, which is why the driver assembles a short tail in registers
   and a span of one element skips the tail altogether
   (src/driver-inl.h). `tests/test_span1.cpp` holds the results equal.
+  The fleet form is rule 7 of OldCrow/standards
+  PERFORMANCE-MEASUREMENT.md; this entry is corvus's instance of it.
 - **Aggregate-initialize a struct with vector members at every
   construction site; never default-construct it. Write a per-target
   helper as a free function, not a lambda.** An implicitly generated
@@ -102,7 +104,8 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   Apple core, so it passed locally and broke macOS CI twice
   (src/betainv-inl.h: `BetaInvCtx`, `BetaInvFwdOut`). Source comments cite
   this rule as "AGENTS.md".
-- **A rare-path constant stays behind a branch** (v1.2.1). An
+- **A rare-path constant stays behind a branch** (v1.2.1; rule 8 of the
+  same standard). An
   unconditional select of a special value (`IfThenElse(mask, Set(d, c),
   res)`) compiles, on the AVX-512 targets, to a merge-masked load of the
   constant from memory. With an all-false mask it reads nothing, so it
@@ -399,6 +402,16 @@ Table generators self-check on every run and exit non-zero rather than emit
 a table that misses its error budget — `gen_exp_table.py` re-derives the
 whole budget (reduction exactness, polynomial truncation, table dd error)
 onto stderr. Trust that line over any claim in a comment.
+
+Two mechanism rules for every generator (tool comments cite them as
+"AGENTS.md"):
+- **Each function sets its own mpmath `dps` on entry and restores it on
+  exit**, and never relies on the ambient value: a precision left behind
+  by another function changes the digits computed with no error.
+- **Each reference generator has its own fixed seed and shares no rng
+  stream with another.** On a shared stream, a change to one generator's
+  point count moves every later point of the other (the reason
+  `Log1pmxDd`'s reference stays in the gamma generator, above).
 
 **Oracle-trust doctrine:**
 reference-oracle construction for a function WITHOUT a trusted library

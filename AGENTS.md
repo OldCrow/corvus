@@ -21,8 +21,9 @@ any visible way.
 ## Reading map — load on demand, not preemptively
 - Kernel, generator, reference/oracle, or accuracy work →
   `docs/NUMERICAL-DOCTRINE.md`. BINDING for that work. Source comments
-  that cite "AGENTS.md" for a kernel rule not stated here (the 2^996
-  ceiling, masked-off lanes, outlining detail) find it in that file.
+  and tool comments that cite "AGENTS.md" for a rule not stated here (the
+  2^996 ceiling, masked-off lanes, outlining detail, generator `dps` and
+  seed rules) find it in that file.
 - Building, validating, benchmarking, CMake/CI edits, anything
   machine- or compiler-specific → `docs/ENVIRONMENT.md` (presets, options,
   toolchain caveats, tier capping and sweep recipes, CI design).
@@ -139,6 +140,14 @@ detail. Two choices there cost a whole run when missed:
 - Formatting and hygiene: `.clang-format` and pre-commit, enforced by the
   `precommit` CI job; layout, exclusions and table guards in PLAN.md
   (CI and tooling).
+- When a rebuild is already under way to fix an error, clear corvus-owned
+  warnings in the same pass and push a zero-warning build: warning noise
+  hides real diagnostics (one flag-mapping bug once produced about 4,000
+  and buried a genuine deprecation).
+- Close an issue on a green CI run of its fix. A comment-only fix needs no
+  new run, because CI would prove nothing: confirm the C++ diff is
+  comment-only (strip comments and blank lines, diff against HEAD), run the
+  local build, and cite the last green run on the identical code.
 
 ## Effort routing (full table: docs/NUMERICAL-DOCTRINE.md)
 ESCALATE the moment a recipe task surfaces a decision — a ULP gate trips,
