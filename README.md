@@ -282,9 +282,31 @@ sets neither.
 
 ### Platforms and compilers
 
+corvus needs C++20. Each item has two floors: the **supported** floor is
+what CI builds at, and an issue that reproduces only below it may be
+closed; below the **enforced** floor configure stops. Between the two,
+configure warns that the build is unsupported and goes on.
+
+| Item | Supported | Enforced |
+|---|---|---|
+| macOS | 15 | 13 (`CMAKE_OSX_DEPLOYMENT_TARGET`, when set) |
+| AppleClang | 16 (Xcode 16.0) | 15 (Xcode 15) |
+| MSVC | 19.44 (Visual Studio 2022 17.14) | 19.38 (17.8) |
+| GCC | 13 | 13 |
+| Clang, clang-cl | 17 | 17 |
+| CMake | 3.25 | 3.25 |
+
+macOS's supported floor is the releases Apple patches (15, 26 and 27 in
+2026-12); a host below macOS 15 warns too. The deployment target is
+checked only when you set it, and never forced. The table is the
+fleet's, from
+[OldCrow/standards](https://github.com/OldCrow/standards/blob/main/CMAKE-HOUSE-STYLE.md#compiler-minimum-version-guards-two-floors);
+`cmake/CompilerFloor.cmake` applies it.
+
 CI builds and tests on Linux x86-64 (GCC), macOS arm64 (Apple Clang),
-and Windows x86-64 (MSVC and clang-cl). Two Windows-specific points are
-worth knowing:
+and Windows x86-64 (MSVC and clang-cl), on the images' newest compilers
+and again at the AppleClang and MSVC supported floors. Two
+Windows-specific points are worth knowing:
 
 - **Without `-G Ninja` you get the Visual Studio generator**, which is
   multi-config: it ignores `CMAKE_BUILD_TYPE`, builds `Debug` by default,

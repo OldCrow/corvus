@@ -10,6 +10,11 @@
 #   and the VS generator is the only multi-config generator we build under.
 #   The same job then builds with clang-cl, the toolchain corvus recommends
 #   on Windows, capped at AVX2.
+# - Two supported-floor jobs (cmake/CompilerFloor.cmake; CI-HOUSE-STYLE
+#   section 1): AppleClang 16 (Xcode 16.0) on macos-15 and MSVC 19.44
+#   (VS 2022 17.14) on windows-2022. Each pins its image, asserts the
+#   compiler it got, and fails if configure printed a floor warning. The
+#   jobs above keep the images' newest compilers.
 # - Docs-only changes skip CI entirely.
 name: CI
 
@@ -494,6 +499,94 @@ jobs:
             tests/data/log_reference.txt tests/data/log1p_reference.txt \
             tests/data/log1pmx_reference.txt
 
+  # -------------------------------------------------------------------------
+  # Supported-floor jobs. README promises AppleClang 16 and MSVC 19.44; these
+  # build and test at exactly those, so the promise is tested. Each image is
+  # pinned because it is the one that ships the floor compiler: macos-15 for
+  # Xcode 16.0 (the oldest Xcode on a hosted image), windows-2022 for VS 2022
+  # 17.14. Raise the floor and these move with it, in one commit.
+  #
+  # Each asserts its compiler and fails closed: an image change that dropped
+  # the toolset would still build and test green on the image's default
+  # compiler and check no floor. Both also fail if configure printed "below
+  # the supported floor", so a floor raised past the leg is caught here too.
+  # -------------------------------------------------------------------------
+  macos-floor:
+    name: macOS arm64 (supported floor, Xcode 16.0)
+    runs-on: macos-15  # pinned: the image that ships Xcode 16.0 (see above)
+    timeout-minutes: 20
+    env:
+      # Every step (CMake, clang) takes this Xcode, whatever xcode-select says.
+      DEVELOPER_DIR: /Applications/Xcode_16.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Assert the floor compiler
+        run: |
+          set -euo pipefail
+          test -d "$DEVELOPER_DIR"
+          clang++ --version
+          clang++ --version | head -1 | grep -qE 'Apple clang version 16\.'
+
+      # Highway is fetched at the pinned 1.4.0 (no Homebrew), so the whole
+      # build, Highway included, uses the floor compiler. Capped at NEON and
+      # asserted, as in macos-arm64, because hosted silicon varies.
+      - name: Configure, build and test (capped at NEON)
+        run: |
+          set -euo pipefail
+          cmake -B build -G Ninja -DCORVUS_WERROR=ON \
+            -DCORVUS_DISABLED_TARGETS="(HWY_NEON-1)" 2>&1 | tee configure.log
+          if grep -q "below the supported floor" configure.log; then
+            echo "::error::configure warned below the supported floor"
+            exit 1
+          fi
+          cmake --build build
+          CORVUS_EXPECT_TARGET=NEON \
+            ctest --test-dir build --output-on-failure
+
+  windows-msvc-floor:
+    name: Windows x86-64 (supported floor, MSVC 19.44)
+    runs-on: windows-2022  # pinned: the image that ships VS 2022 17.14 (see above)
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The default generator is the image's Visual Studio (2022 here), which
+      # finds its own toolset: no vcvars needed.
+      - name: Configure (default VS generator, multi-config)
+        run: |
+          set -euo pipefail
+          cmake -B build -DCORVUS_WERROR=ON 2>&1 | tee configure.log
+          if grep -q "below the supported floor" configure.log; then
+            echo "::error::configure warned below the supported floor"
+            exit 1
+          fi
+
+      - name: Assert the floor compiler
+        run: |
+          set -euo pipefail
+          id_file=$(ls build/CMakeFiles/*/CMakeCXXCompiler.cmake)
+          grep -E 'CMAKE_CXX_COMPILER_(ID|VERSION) ' "$id_file"
+          grep -q 'set(CMAKE_CXX_COMPILER_ID "MSVC")' "$id_file"
+          grep -qE 'set\(CMAKE_CXX_COMPILER_VERSION "19\.44\.' "$id_file"
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      # Real MSVC dispatch tops out at AVX2 (see windows-msvc), so the
+      # assertion holds without a cap.
+      - name: Test
+        run: |
+          CORVUS_EXPECT_TARGET=AVX2 \
+            ctest --test-dir build -C Release --output-on-failure
+
   # Runs the same hooks as the local pre-commit hook (CI House Style §6): the
   # local hook is opt-in per clone, so this job is the gate.
   precommit:
@@ -523,7 +616,7 @@ jobs:
   # runs on push or pull_request.
   canary-report:
     name: Canary failure report
-    needs: [linux-x86, windows-msvc, macos-arm64, precommit]
+    needs: [linux-x86, windows-msvc, macos-arm64, macos-floor, windows-msvc-floor, precommit]
     if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-latest
     timeout-minutes: 5

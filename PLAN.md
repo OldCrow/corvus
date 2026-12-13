@@ -37,6 +37,25 @@ milestone v1.2.1 closed. corvus has nothing owed for it.
   libhmm (Cross-machine handshakes below); each library picks up its
   bump in its own session.
 
+**Unreleased: dependency floors [DECIDED 2026-12-12, branch
+`build/dependency-floors`].** corvus takes the fleet's two floors
+(standards CMAKE-HOUSE-STYLE, decided for libstats v3.0.0):
+`cmake/CompilerFloor.cmake` stops configure below the enforced floor and
+warns between it and the supported one — AppleClang 15/16, MSVC
+19.38/19.44 (replacing the 19.30 fatal guard), GCC 13, Clang and
+clang-cl 17, macOS deployment target 13/15 when set, and a warning on a
+host below Darwin 24. Tested by the `compiler_floor` ctest (script mode).
+CI adds `macos-floor` (macos-15, Xcode 16.0) and `windows-msvc-floor`
+(windows-2022, MSVC 19.44), each asserting its compiler.
+- Ships with the next release that is needed anyway, not on its own:
+  no tag now, so libstats' `corvus-pin-currency` canary stays quiet.
+  corvus has no CHANGELOG; this block is the release-notes source
+  (RELEASING step 14: "Build: dependency floors"). Raising MSVC's
+  enforced floor from 19.30 to 19.38 is the one change a user can feel.
+- K (macOS Ventura, AppleClang 15) is now below both supported floors:
+  its configure prints two warnings and builds. Its validation runs stay
+  valid; they are no longer the supported configuration.
+
 **What v1.2.1 shipped [DERIVED]** (the published notes say the same)
 - What changed, all in how a call reaches a kernel (no kernel
   arithmetic):

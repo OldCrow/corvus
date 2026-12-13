@@ -56,6 +56,10 @@ endif()
 add_test(NAME toolchain_guard
   COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchain_guard_test.cmake)
 
+# The dependency floors at their boundaries, in script mode like the above.
+add_test(NAME compiler_floor
+  COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/compiler_floor_test.cmake)
+
 # #78: the fast-math override and its tripwire (tests/fp_guard_probe.cpp).
 # The compiler's fast-math spelling goes first, where a parent project's
 # CMAKE_CXX_FLAGS would put it. MSVC covers clang-cl.
