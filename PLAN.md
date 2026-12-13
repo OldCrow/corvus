@@ -37,8 +37,8 @@ milestone v1.2.1 closed. corvus has nothing owed for it.
   libhmm (Cross-machine handshakes below); each library picks up its
   bump in its own session.
 
-**Unreleased: dependency floors [DECIDED 2026-12-12, branch
-`build/dependency-floors`].** corvus takes the fleet's two floors
+**Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
+#125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
 (standards CMAKE-HOUSE-STYLE, decided for libstats v3.0.0):
 `cmake/CompilerFloor.cmake` stops configure below the enforced floor and
 warns between it and the supported one — AppleClang 15/16, MSVC
