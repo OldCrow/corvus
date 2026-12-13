@@ -20,6 +20,13 @@ foreach(_part Major Minor Patch)
 endforeach()
 unset(_corvus_hdr)
 
+# --- Dependency floors --------------------------------------------------
+# Supported and enforced floors for the compiler and macOS; the table, the
+# rule and its source are in cmake/CompilerFloor.cmake.
+include(cmake/CompilerFloor.cmake)
+corvus_check_compiler_floors()
+corvus_check_macos_floor()
+
 # --- Build type ---------------------------------------------------------
 # Single-config generators default to Release: this is a numerical library
 # and Debug-by-accident produces misleading benchmarks (house rule: perf
@@ -188,15 +195,10 @@ target_compile_options(corvus PRIVATE ${CORVUS_WARN_FLAGS})
 # nothing — but ONLY from VS 2022 (cl 19.30): before 17.0, /fp:precise DID
 # contract a*b+c to FMA whenever /arch:AVX2 or higher was on the command
 # line, and MSVC has no contract-off switch to pin the older behavior. A
-# VS 2019 build with /arch:AVX2 would silently fuse the dd layer, so the
-# floor is fatal rather than advisory (#16; docs/ENVIRONMENT.md records it).
-if(MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND MSVC_VERSION LESS 1930)
-  message(FATAL_ERROR
-    "corvus requires MSVC 19.30+ (Visual Studio 2022): older cl.exe "
-    "contracts a*b+c to FMA under /arch:AVX2 with no off switch, which "
-    "breaks the double-double layer's exactness proofs (MSVC_VERSION is "
-    "${MSVC_VERSION}). Use VS 2022, clang-cl, or GCC/Clang.")
-endif()
+# VS 2019 build with /arch:AVX2 would silently fuse the dd layer. The
+# enforced MSVC floor (19.38, cmake/CompilerFloor.cmake) is fatal and above
+# 19.30, so it covers this (#16; docs/ENVIRONMENT.md records it).
+#
 # Contraction is OFF project-wide. GCC defaults to -ffp-contract=fast for
 # non-ISO modes, and Clang defaults to "on" (contract within a statement), so
 # both need the explicit flag; real MSVC needs none (the version floor above).

@@ -98,8 +98,11 @@ the WinLibs `mingw64/bin` first on `PATH` — a Git Bash shell puts Git for
 Windows' own `libstdc++-6.dll` ahead of it, and the ABI mismatch segfaults
 the test before it prints anything.
 
-**MSVC version floor: cl 19.30+ (VS 2022), enforced fatally at
-configure.** The "MSVC's default does not contract" premise that lets corvus
+**MSVC version floor: cl 19.38+ (VS 2022 17.8) enforced fatally at
+configure, 19.44 (17.14) supported** — the fleet's two floors
+(`cmake/CompilerFloor.cmake`, README "Platforms and compilers"). Until
+2026-12 corvus enforced 19.30 for the reason below; the fleet floor is
+higher and covers it. The "MSVC's default does not contract" premise that lets corvus
 set no FP flag for real MSVC holds only from 17.0; before that,
 `/fp:precise` contracted `a*b+c` to FMA whenever `/arch:AVX2` or higher
 was on the command line, and MSVC has no contract-off switch — a VS 2019
