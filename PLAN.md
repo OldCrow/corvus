@@ -33,9 +33,93 @@ milestone v1.2.1 closed. corvus has nothing owed for it.
   tier. The release head passes 40/40 on K from a fresh `-Werror` build;
   the docs pass's comment edits left all 19 library objects
   byte-identical.
-- **Next:** milestone v1.3.0. The bump notes are with libstats and
-  libhmm (Cross-machine handshakes below); each library picks up its
-  bump in its own session.
+- The v1.2.1 bump notes are with libstats and libhmm (Cross-machine
+  handshakes below); each library picks up its bump in its own session.
+
+## v1.3.0 — Consumer surface and audit hardening [OPEN, branch `dev/v1.3.0`]
+
+Started 2026-12-21 from `main` at `9f01710`. Milestone 8. A MINOR
+release (VERSIONING.md: functions added). What libstats and libhmm need
+to adopt corvus, plus guards that hold the 2026-12 audit's IEEE result
+(docs/PLACEMENT-SIMD-THREADING-AUDIT.md). **No kernel arithmetic
+changes:** a change that would move a result (F5's optional `Round` fix,
+say) leaves this milestone or gets its own decision.
+
+**Scope [DECIDED, user, 2026-12-21]**
+
+| Issue | What | Kind |
+|---|---|---|
+| #110 | scalar entry points for the 19 span-only functions | API (added) |
+| #128 | run-time SIMD tier cap (audit F2, libstats S11) | API (added) |
+| #129 | `test_edge_paths` guard; `hunt_probe` tier assertion (F3, F4) | tests, tools |
+| #130 | FP-environment and sNaN contract in `corvus.h`; NEON-AUDIT.md merge with its corrections; ENVIRONMENT.md contraction note (F5, F8) | docs |
+| #131 | configure notices: consumer ISA flags, non-pin Highway (F6, F10) | build |
+| #132 | audit coverage gaps: the release's exit validation | validation |
+| — | the unreleased dependency floors (Status above) ship here | build |
+
+**Order [DERIVED, proposal]:** #129 first (the guard then protects every
+later change; its source is in the audit report §3.4) → #110 and #128
+together (one API review: names, `noexcept`, thread-safety wording,
+USER-GUIDE examples) → #131, #130 → fleet validation (#132 rides on it)
+→ docs pass and release (RELEASING.md).
+
+**Closing criteria** (all must hold before the version bump, RELEASING.md
+step 8):
+1. #110, #128–#132 closed on a green CI run of their fix (AGENTS.md), or
+   moved off the milestone with the reason on the issue.
+2. API review done once for #110 and #128 together; `corvus.h`
+   documents each new function's contract (specials, NaN, thread safety);
+   USER-GUIDE.md has examples; `claims_check.py` passes.
+3. Every new test is in all four gating lists (tests/CMakeLists.txt, the
+   three ULP-report steps in ci.yml, `$gates` in tools/sweep_tiers.ps1).
+   No new bench is planned; if one appears it joins the quiet_bench lists.
+4. No bound moves and no gate's ULP report changes on any tier: the
+   v1.2.1 reports reproduce line for line. Any movement stops the release
+   for a decision.
+5. Scalar entry points (#110) return the same bits as a span of one on
+   every tier, for the edge rows `test_edge_paths` uses.
+6. The run-time cap (#128) gives the same bits as the matching capped
+   build: the audit showed 0 of 87,927 rows differ on six tiers; re-shown
+   on the final code.
+7. Fleet validation below complete, each machine's result recorded here
+   and in ACCURACY.md's Validation matrix (a v1.3.0 paragraph like
+   v1.2.1's), evidence under `docs/bench-evidence/2026-*-v1.3.0/`.
+8. #132's checklist: each item done, or moved to a named milestone with
+   its reason.
+9. Release notes source: this section (surface: #110, #128; build:
+   floors, notices; docs: FP environment, sNaN; errata: expected none).
+10. Handshakes queued (Cross-machine handshakes): libstats (S11 cap, scalar
+    entry points), libhmm.
+
+**What each fleet machine owes [OPEN; refine as the issues land]**
+
+Common to every machine: session-start check (AGENTS.md); Release build
+with `CORVUS_WERROR=ON`; `CORVUS_EXPECT_TARGET=<tier> ctest` on the
+native tier and every capped tier below it, tier printed; the gate count
+is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
+
+| Machine | Tiers | Owes beyond the common gates |
+|---|---|---|
+| **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. |
+| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; note K is below both compiler floors (configure warns, still builds). |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | Both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`conc_probe.cpp` from the audit evidence). |
+| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `edge_probe --tiers=native` on the audit's 87,927-row `edges.txt`, diffed against Z's AVX3_ZEN4 results (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time (EMU128? none?) is not known yet. |
+| **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
+
+Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
+measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
+
+**Not yet known [OPEN]**
+- #128's API shape: a cap by target name, by Highway bitmask, or by
+  "highest allowed"; its interaction with concurrent calls; whether a cap
+  below the machine's baseline (SSE2 on x86-64, NEON on arm64) is legal.
+- Whether the audit evidence (`build-audit-evidence/`, git-ignored in the
+  audit worktree) should be copied into `docs/bench-evidence/` so #132's
+  probes are reproducible from the repo, or rewritten as tests.
+- Whether `test_edge_paths`'s 12-second run fits CI's per-tier budget on
+  every leg, or needs a reduced CI mode.
+
+**Status:** branch created; no issue started.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
