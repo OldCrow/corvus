@@ -146,12 +146,13 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   `test_span1` now compares NaNs by exact bits (passes on all 7 tiers).
   `hunt_probe` exits 2 on a tier mismatch (stderr only) and
   `tools/hunt/core.py` sets `CORVUS_EXPECT_TARGET` per tier.
-- [OPEN] CI headroom: `edge_paths` takes 17-38 s per release tier and
-  233 s under Debug ASan+UBSan; the Linux job ran 31.5 of its 35 min.
-  #110's scalar checks add to that. Read the time on run 50849221143
-  (`c3d105a`); if under ~3 min headroom, give `edge_paths` a reduced
-  sanitizer mode or raise the timeout.
-- #128 and #110 done on the branch [DERIVED 2026-12-21, Z], awaiting CI.
+- CI headroom [DERIVED 2026-12-21]: under Debug ASan+UBSan `edge_paths`
+  took 233 s on run 50842185859 and 175 s on 50849221143 (with #110's
+  scalar checks); the Linux job ran 31.5 and 26.7 of its 35 min. Runner
+  speed varies; [OPEN] watch it, and give `edge_paths` a reduced
+  sanitizer mode if a run passes ~32 min.
+- #128 and #110 closed [DERIVED 2026-12-21]: CI run 50849221143 on
+  `82419bd` green on every leg, NEON included.
   `limit_target(name)` (src/target.cpp) looks the name up in corvus's own
   compiled `HWY_TARGETS`, refuses it unless `hwy::SupportedTargets()`
   (with any earlier limit lifted) has it, then calls
@@ -194,8 +195,7 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
   not taken [OPEN: file for v1.5.0 or drop]; M's optional Min/Max guard
   (NEON-AUDIT.md checklist 4) is not filed [OPEN].
-- Next: one CI run covering #131 and #130 after run 50849221143, then
-  #132.
+- Next: CI run 50854652043 on `8080629` (#131, #130), then #132.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
