@@ -65,7 +65,7 @@ USER-GUIDE examples) → #131, #130 → fleet validation (#132 rides on it)
 
 **Closing criteria** (all must hold before the version bump, RELEASING.md
 step 8):
-1. #110, #128–#132 closed on a green CI run of their fix (AGENTS.md), or
+1. #110, #128–#132 and #137 closed on a green CI run of their fix (AGENTS.md), or
    moved off the milestone with the reason on the issue.
 2. API review done once for #110 and #128 together; `corvus.h`
    documents each new function's contract (specials, NaN, thread safety);
@@ -102,12 +102,15 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. |
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; note K is below both compiler floors (configure warns, still builds). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | Both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`conc_probe.cpp` from the audit evidence). |
-| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `edge_probe --tiers=native` on the audit's 87,927-row `edges.txt`, diffed against Z's AVX3_ZEN4 results (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time (EMU128? none?) is not known yet. |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | Both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). |
+| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time (EMU128? none?) is not known yet. |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
 Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
-measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
+measurement) except #137's: span-of-one and batch timing, default mode,
+before and after the guard, on Z (MXCSR) and M (FPCR), plus each
+machine's DAZ/FTZ test on its native tier. #110 is surface, not speed,
+after v1.2.1 (Milestones below).
 
 **API decisions [DECIDED, user, 2026-12-21]**
 - #110: scalar entry points for all 19 span-only functions (`erf`, `erfc`,
@@ -244,10 +247,12 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   too, every tier asserted. Evidence:
   `docs/bench-evidence/2026-12-21-zen4-v1.3.0/`. Criterion 2:
   `claims_check.py` passes (42 claims, 0 failures).
-- [OPEN, user] How M and I get the audit probes for #132: commit
-  `edge_probe.cpp`, `gen_edges.py` (regenerates `edges.txt` from the
-  repo's hunt families) and `conc_probe.cpp` with Z's result hashes, or
-  hand them over another way.
+- #132 probes for M and I [DECIDED, user, 2026-12-21]: committed in
+  `tools/audit/` (README has each machine's steps): `gen_edges.py`
+  (87,927 rows, same file on every machine), `edge_probe.cpp` (now checks
+  all 27 scalar entry points), `hash_edges.py`, `conc_probe.cpp`, and Z's
+  hashes per tier and function. Z's run: 0 path mismatches on 7 tiers;
+  the 4 FMA tiers agree, SSE4/SSSE3/SSE2 differ from them in 8 functions.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
@@ -335,8 +340,7 @@ speed figure behind a tuning decision carries a placement mode.
   dependency floors. No kernel arithmetic changes.
 - v1.4.0 "Measurement and placement": #133 bench placement and mandatory
   tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
-  #120 (diagnosis and remedy choice), #96 re-read under fixed layout,
-  #137 correct results under FTZ/DAZ (measured entry guard).
+  #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
 - v1.5.0 "ISA tuning": #121, #111, #22, #134 masked stores (gated on
   T5), #120's remedy, #135 mode-independent `Round` on SSSE3/SSE2, #136
   Min/Max/ConvertTo semantics guard.
@@ -570,8 +574,10 @@ and Z's core classes need a quiet sitting.
 - #132 audit coverage gaps, v1.3.0's exit validation.
 - #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
 - #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
-  entry, measured (v1.4.0; #132's DAZ sweep) [DECIDED, user, 2026-12-21:
-  v1.3.0 documents the limit only].
+  entry, measured [DECIDED, user, 2026-12-21: pulled into v1.3.0, so the
+  pinned release libstats and libhmm adopt is correct in `-ffast-math`
+  processes; v1.3.0 stays the consumers' pin, v1.4.0 and v1.5.0 are drop-in
+  bumps (no API change planned)].
 - #134 masked stores into kernel state, x86 (v1.5.0; F7, gated on T5).
 - #135 `cos`/`sin` under directed rounding on SSSE3/SSE2: a
   mode-independent `ops::Round` (v1.5.0; F5(a), optional in #130).
