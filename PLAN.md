@@ -112,18 +112,32 @@ CI adds `macos-floor` (macos-15, Xcode 16.0) and `windows-msvc-floor`
   between processes on both trees (`main` `erf` n = 7: 76.2, and 95.8
   and 84.8 in two of eight).
 
-**Milestones [DECIDED, user, re-cut 2026-11-26].** v1.3.0 is "Scalar
-paths and ISA tuning", performance only: #110, #111, #22, #97, #120,
-#121. #110 stays as the scalar entry points' API: after v1.2.1 a
+**Milestones [DECIDED, user, re-cut 2026-12-21 after the placement
+audit].** Order: consumer surface, then measurement, then tuning, so no
+speed figure behind a tuning decision carries a placement mode.
+- v1.3.0 "Consumer surface and audit hardening": #110 scalar entry
+  points, #128 run-time tier cap (both public additions, one API
+  review), #129 edge-and-path guard and hunt tier assertion, #130 FP
+  environment / sNaN docs and the NEON-AUDIT.md merge, #131 build
+  notices, #132 audit coverage gaps (exit validation). Ships the
+  dependency floors. No kernel arithmetic changes.
+- v1.4.0 "Measurement and placement": #133 bench placement and mandatory
+  tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
+  #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
+- v1.5.0 "ISA tuning": #121, #111, #22, #134 masked stores (gated on
+  T5), #120's remedy.
+- v1.6.0 "von Mises complement": #19 (was v1.4.0).
+
+Superseded cut of 2026-11-26: v1.3.0 "Scalar paths and ISA tuning"
+held #110, #111, #22, #97, #120, #121. #110 stays as the scalar entry points' API: after v1.2.1 a
 length-1 span costs what a broadcast costs, so what is left is a uniform
 surface, not speed. The branch `exp/narrow-lane-scalar` (`23398fa`, not
 for merge) stays on origin until #110 is done [DECIDED, user,
 2026-11-27]: it holds the only copy of the harness that ran `erfcinv` at
 one and two lanes (bit-identical, and little faster; figures on #110).
-v1.4.0 is "von Mises complement" (#19), a new export
-with its own unfreeze. Gated work does not roll between versions: #18,
-#20, #21, #28, #29, #44, #95 and #96 sit off every milestone with their
-trigger on the issue.
+#19 is a new export with its own unfreeze. Gated work does not roll
+between versions: #18, #20, #21, #28, #29, #44 and #95 sit off every
+milestone with their trigger on the issue.
 
 **Fourth machine, Ivy Bridge [DERIVED 2026-11-11]** (MacBook Pro 9,1,
 i7-3820QM, Linux Mint 22.3, glibc 2.39). It dispatches `SSE4`, so it is
@@ -292,17 +306,17 @@ FP-environment and sNaN docs, consumer ISA flags, masked stores (x86-only),
 Highway version notice. NEON-AUDIT.md errs on sNaN quieting and on `lbeta`
 payload (report §3.5). Key claims re-run by the orchestrator (report's last
 section); evidence in `build-audit-evidence/` of the audit worktree
-(git-ignored). [OPEN] which fixes to take; NEON against Z's edge rows and
+(git-ignored). Fixes filed and scheduled 2026-12-21 [DECIDED, user]: #128–#134 across v1.3.0–v1.5.0 (Milestones above). [OPEN] NEON against Z's edge rows and
 the oracle, GCC/MSVC, x86 TSan (report §6); timing T1–T5, M's P/E cores
 and Z's core classes need a quiet sitting.
 
 **Open issues** (each carries its trigger and detail):
 - #18 erfcx (P2; no filed need).
-- #19 von Mises ratio complement 1 − I₁/I₀ in dd (v1.4.0; filed need,
+- #19 von Mises ratio complement 1 − I₁/I₀ in dd (v1.6.0; filed need,
   frontier oracle).
 - #20 Hurwitz zeta (conditional on libstats #62).
 - #21 exp_dd accuracy bump, betainv κ-horizon 2¹⁸ → 2⁵² (no filed need).
-- #22 non-gather x86 variant (v1.3.0; sized by the Kaby C3 leg: the
+- #22 non-gather x86 variant (v1.5.0; sized by the Kaby C3 leg: the
   table band runs 5.2× slower per element than Zen 4 against 2.9× (zone)
   and 3.6× (Stirling), so a non-gather variant recovers at most 1.5–1.8×
   there; needs a selection mechanism and a new accuracy audit).
@@ -319,21 +333,29 @@ and Z's core classes need a quiet sitting.
 - #95 beta R3 compensated k = 0 S-sum (halves the S error, replay max
   0.69 → 0.33 bracket ulp; costs R3 throughput; the bound holds).
 - #96 untraced 1–3% cost on the lgamma zone and lbeta main band after C3,
-  same sign on three machines; a record, not worth a session now.
-- #97 cause of the process-to-process speed modes (v1.3.0).
+  same sign on three machines; a record, re-read in v1.4.0 under fixed layout.
+- #97 cause of the process-to-process speed modes (v1.4.0; new lead: Z's two core classes, 1.4–1.5×, and an unpinned bench thread).
 - #110 scalar code paths for the span-only functions (v1.3.0; libstats
   calls twelve of them one value at a time).
-- #111 `lbeta` and `LgammaDiffDd` cost on the non-FMA tier (v1.3.0;
+- #111 `lbeta` and `LgammaDiffDd` cost on the non-FMA tier (v1.5.0;
   three questions, no design).
 - #120 on Kaby Lake a load after an AVX2 gather is delayed at page
   offset 0x7c0 to 0x7cf, so a gather kernel's one-value cost depends on
   where the linker puts its 8-byte literals: 10 to 30 ns per call, at
-  about 3 of 64 positions (v1.3.0; three questions: other machines,
+  about 3 of 64 positions (v1.4.0 diagnosis, v1.5.0 remedy; three questions: other machines,
   which PERFORMANCE.md Kaby figures are affected, a remedy).
-- #121 short spans after v1.2.1 (v1.3.0): the 2-to-3 element tail after
+- #121 short spans after v1.2.1 (v1.5.0): the 2-to-3 element tail after
   a full vector is 2 to 8 ns slower than the masked one on AVX2; the
   full-vector load still waits on the caller's stores (about 30 ns on
   `erfinv`); `bench_span1`'s write loop is a `memcpy` call on AppleClang.
+- #127 JCC-erratum placement sensitivity of the span kernels (v1.4.0; T3).
+- #128 run-time SIMD tier cap (v1.3.0; audit F2, libstats S11).
+- #129 edge-and-path guard and hunt tier assertion (v1.3.0; audit F3, F4).
+- #130 FP-environment and sNaN docs, NEON-AUDIT.md merge (v1.3.0; F5, F8).
+- #131 build notices: consumer ISA flags, non-pin Highway (v1.3.0; F6, F10).
+- #132 audit coverage gaps, v1.3.0's exit validation.
+- #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
+- #134 masked stores into kernel state, x86 (v1.5.0; F7, gated on T5).
 
 **Unfiled, still open** (recorded only in closed #82 or here):
 - [OPEN] Four kernel routes neither reached nor argued unreachable, each
