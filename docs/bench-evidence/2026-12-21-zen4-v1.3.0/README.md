@@ -28,3 +28,16 @@ end 2026-12-21T13:37:11
 ```
 
 Not timing: no performance claim rests on this folder.
+
+## Re-run with #137's guard, and criterion 6
+
+The run above predates the FTZ/DAZ entry guard. The seven trees were
+rebuilt with the library at `3fd4e6b` and compared again: 7 tiers x 18
+gates, 0 differ, and the reports equal the ones in `ulp-reports/`.
+
+Closing criterion 6 (a run-time limit gives a capped build's bits) on the
+same code: `tools/audit/edge_probe` over the 87,927 edge rows, once in
+each capped build (`--tiers=native`) and once in the uncapped build
+through `corvus::limit_target()` (`--limit=<tier>`). 0 rows differ on
+AVX3_ZEN4, AVX3_DL, AVX3, AVX2, SSE4, SSSE3 and SSE2, and every result
+matches `tools/audit/z_edge_hashes.txt`.

@@ -70,8 +70,10 @@ step 8):
 2. API review done once for #110 and #128 together; `corvus.h`
    documents each new function's contract (specials, NaN, thread safety);
    USER-GUIDE.md has examples; `claims_check.py` passes.
-3. Every new test is in all four gating lists (tests/CMakeLists.txt, the
-   three ULP-report steps in ci.yml, `$gates` in tools/sweep_tiers.ps1).
+3. Every new test is in tests/CMakeLists.txt and in `$gates`
+   (tools/sweep_tiers.ps1); one that prints a ULP report is also in the
+   three ULP-report steps in ci.yml. `target_limit` and `fp_env` print
+   none, and CI runs them through ctest.
    No new bench is planned; if one appears it joins the quiet_bench lists.
 4. No bound moves and no gate's ULP report changes on any tier: the
    v1.2.1 reports reproduce line for line. Any movement stops the release
@@ -198,8 +200,7 @@ after v1.2.1 (Milestones below).
   marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
   not taken: filed as #135; M's optional Min/Max guard (NEON-AUDIT.md
   checklist 4) filed as #136; both v1.5.0 [DECIDED, user, 2026-12-21].
-- #132, Z's items [DERIVED 2026-12-21, Z; uncommitted while the user was
-  away]. Probes in the scratchpad (`g132/`), not in the repo:
+- #132, Z's items [DERIVED 2026-12-21, Z]. Probes in the scratchpad (`g132/`), not in the repo:
   - Gather index range: CONFIRMED in bounds. `ops::GatherIndex` patched
     in a scratch copy to record the lowest and highest index over ALL
     lanes, masked-off and padding included; the edge probe with all paths
@@ -219,7 +220,7 @@ after v1.2.1 (Milestones below).
     tiers 6 rows ~1e-8 relative; gamma_p_inv/gamma_q_inv with subnormal
     a return a number where a = 0 is a domain NaN. DAZ/FTZ is outside
     the contract: corvus.h's environment bullet and USER-GUIDE §5 now
-    say so (uncommitted, comment-only in corvus.h).
+    say so; #137 later removed the limit (below).
   - Evidence: probe sources, logs and result TSVs in the git-ignored
     `build-audit-evidence/g132/`.
   - MSVC 19.52 (Ninja, Release): all 19 TUs `/fp:precise`, no `/arch`,
@@ -241,8 +242,15 @@ after v1.2.1 (Milestones below).
   attempt got no runner).
 - #132 still owes: M (NEON on Z's edge rows), I (GCC build flags and
   contraction diff, x86 TSan); optional SDE run on Z.
-- Criterion 4 on Z [DERIVED 2026-12-21; uncommitted while the user was
-  away]: `v1.2.1` (git archive) and `dev/v1.3.0` built at all 7 tiers;
+- Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
+  `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0
+  differ. 6 holds over all 87,927 edge rows on all 7 tiers:
+  `edge_probe --limit=<tier>` in the uncapped build equals each capped
+  build bit for bit, and both match `tools/audit/z_edge_hashes.txt`.
+- `tools/audit` fix [DERIVED 2026-12-21]: M must use `af4baca` or later.
+  Before it, `edge_probe --tiers=native` evaluated no row on NEON and
+  still passed.
+- Criterion 4 on Z, first run, before #137 [DERIVED 2026-12-21]: `v1.2.1` (git archive) and `dev/v1.3.0` built at all 7 tiers;
   the 18 ULP-report gates' output identical line for line, exit codes
   too, every tier asserted. Evidence:
   `docs/bench-evidence/2026-12-21-zen4-v1.3.0/`. Criterion 2:
