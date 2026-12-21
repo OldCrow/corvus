@@ -61,9 +61,7 @@ void expm1(std::span<const double> in, std::span<double> out) noexcept {
 HWY_EXPORT(ExpScalarImpl);
 HWY_EXPORT(Expm1ScalarImpl);
 
-double exp(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(ExpScalarImpl)(x);
-}
+double exp(double x) noexcept { return HWY_DYNAMIC_DISPATCH(ExpScalarImpl)(x); }
 
 double expm1(double x) noexcept {
   return HWY_DYNAMIC_DISPATCH(Expm1ScalarImpl)(x);

@@ -78,9 +78,7 @@ HWY_EXPORT(LogScalarImpl);
 HWY_EXPORT(Log1pScalarImpl);
 HWY_EXPORT(Log1pmxScalarImpl);
 
-double log(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(LogScalarImpl)(x);
-}
+double log(double x) noexcept { return HWY_DYNAMIC_DISPATCH(LogScalarImpl)(x); }
 
 double log1p(double x) noexcept {
   return HWY_DYNAMIC_DISPATCH(Log1pScalarImpl)(x);

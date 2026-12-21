@@ -61,13 +61,9 @@ void sin(std::span<const double> in, std::span<double> out) noexcept {
 HWY_EXPORT(CosScalarImpl);
 HWY_EXPORT(SinScalarImpl);
 
-double cos(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(CosScalarImpl)(x);
-}
+double cos(double x) noexcept { return HWY_DYNAMIC_DISPATCH(CosScalarImpl)(x); }
 
-double sin(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(SinScalarImpl)(x);
-}
+double sin(double x) noexcept { return HWY_DYNAMIC_DISPATCH(SinScalarImpl)(x); }
 
 }  // namespace corvus
 #endif  // HWY_ONCE

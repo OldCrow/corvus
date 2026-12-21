@@ -44,9 +44,7 @@ void erf(std::span<const double> in, std::span<double> out) noexcept {
 
 HWY_EXPORT(ErfScalarImpl);
 
-double erf(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(ErfScalarImpl)(x);
-}
+double erf(double x) noexcept { return HWY_DYNAMIC_DISPATCH(ErfScalarImpl)(x); }
 
 }  // namespace corvus
 #endif  // HWY_ONCE
