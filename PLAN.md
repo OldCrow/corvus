@@ -133,8 +133,9 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   every leg, or needs a reduced CI mode.
 
 **Status [DERIVED 2026-12-21]:**
-- #129 done on the branch, awaiting a CI run (CI runs on a PR, not on a
-  dev-branch push). `tests/test_edge_paths.cpp` (ctest `edge_paths`, and
+- #129 closed [DERIVED 2026-12-21]: CI run 50842185859 on `f20ca57` green
+  on every leg (CI runs on a PR or workflow_dispatch, not on a dev-branch
+  push). `tests/test_edge_paths.cpp` (ctest `edge_paths`, and
   `$gates` in sweep_tiers.ps1; like `span1` it is not a ULP-report step)
   widens the audit's 21-value pool with 59 region-spanning finite values
   for unary and binary functions, and adds a whole-pool long span. Z: 42
@@ -145,9 +146,11 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   `test_span1` now compares NaNs by exact bits (passes on all 7 tiers).
   `hunt_probe` exits 2 on a tier mismatch (stderr only) and
   `tools/hunt/core.py` sets `CORVUS_EXPECT_TARGET` per tier.
-- [OPEN] The guard's cost in CI's Debug ASan+UBSan build (the #53 guards
-  take ~9 min there; the job's timeout is 35 min): read it on the first
-  CI run.
+- [OPEN] CI headroom: `edge_paths` takes 17-38 s per release tier and
+  233 s under Debug ASan+UBSan; the Linux job ran 31.5 of its 35 min.
+  #110's scalar checks add to that. Read the time on run 50848641743
+  (`c3d105a`); if under ~3 min headroom, give `edge_paths` a reduced
+  sanitizer mode or raise the timeout.
 - #128 and #110 done on the branch [DERIVED 2026-12-21, Z], awaiting CI.
   `limit_target(name)` (src/target.cpp) looks the name up in corvus's own
   compiled `HWY_TARGETS`, refuses it unless `hwy::SupportedTargets()`
@@ -168,7 +171,7 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   warnings. Criterion 6 on Z: the audit's Part 3 probe (1,888,260 cases)
   run under `limit_target` at AVX3_ZEN4, AVX2, SSE4, SSSE3 and SSE2 is
   byte-identical to the compile-time-capped dumps.
-- Next: CI on a PR, then #131.
+- Next: CI run 50848641743 on `c3d105a`, then #131.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
