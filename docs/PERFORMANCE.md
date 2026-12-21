@@ -224,6 +224,15 @@ the quiet before-and-after run of 2026-11-26
   never waited for the one before it
   (`docs/bench-evidence/2026-11-26-kaby-v1.2.1/`,
   `2026-11-27-ivybridge-v1.2.1/`, `2026-11-26-m1-v1.2.1/`).
+- **The FTZ/DAZ entry guard** (v1.3.0, #137). Every call reads MXCSR
+  (FPCR on Arm) and clears flush-to-zero for its own duration. On Zen 4
+  in the default mode that costs 0.5 to 2.5 ns a call: batches are
+  unchanged, one value through `erf` or `exp` reads up to 1.16x of the
+  unguarded code, and the heavier functions 1.01 to 1.05x. With FTZ on,
+  a call pays about 10 to 12 ns more for the two register writes; batches
+  still do not notice. `bench_span1`'s `scalar` column and its
+  `CORVUS_BENCH_FTZ=1` switch measure it
+  (`docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`).
 - **The process's memory state** (v1.2.1). `erfcinv` read 4x slower in any
   program whose link left one constant on a page nothing else read, for
   the life of the process (14.7 ns per element against 3.4; one value

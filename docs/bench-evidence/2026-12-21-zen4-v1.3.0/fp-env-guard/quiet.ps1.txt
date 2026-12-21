@@ -1,0 +1,45 @@
+# Quiet before/after run for #137 (FTZ/DAZ entry guard) on Zen 4. Before: HEAD
+# (no guard); after: the guard. Same bench source in both. Every measured
+# process is launched directly and opted out of Windows power throttling; a
+# CPU gate and a clock probe precede each one.
+$ErrorActionPreference = "Continue"
+$run = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $run
+. "$run\nothrottle.ps1"
+Disable-PowerThrottling ([System.Diagnostics.Process]::GetCurrentProcess()) | Out-Null
+$log = "$run\run.log"
+function Log($m) { "{0}  {1}" -f (Get-Date -Format "HH:mm:ss"), $m | Add-Content $log }
+function Cpu() { [math]::Round((Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 5 -MaxSamples 1).CounterSamples[0].CookedValue, 1) }
+function Gate() {
+  $deadline = (Get-Date).AddMinutes(20)
+  while ((Get-Date) -lt $deadline) { $a = Cpu; $b = Cpu; if ($a -lt 8 -and $b -lt 8) { return "$a,$b" } }
+  return "TIMEOUT"
+}
+function Probe() {
+  $best = 1e9
+  1..5 | ForEach-Object { $sw = [Diagnostics.Stopwatch]::StartNew(); $x = 0L; for ($i = 0; $i -lt 2000000; $i++) { $x += $i }; $t = $sw.Elapsed.TotalMilliseconds; if ($t -lt $best) { $best = $t } }
+  [math]::Round($best, 1)
+}
+function RunOne($exe, $out, $ftz) {
+  $env:CORVUS_BENCH_FTZ = $ftz
+  $g = Gate; $pr = Probe
+  $p = Start-Process -FilePath "$run\$exe" -NoNewWindow -PassThru -RedirectStandardOutput "$run\$out"
+  Disable-PowerThrottling $p | Out-Null
+  $p.WaitForExit()
+  Log "$exe ftz=$ftz -> $out  gate=$g  probe_ms=$pr  exit=$($p.ExitCode)"
+}
+$env:CORVUS_EXPECT_TARGET = "AVX3_ZEN4"
+$v = $args[0]
+if ($v) { while (-not (Select-String -Path $v -Pattern '^end ' -Quiet -ErrorAction SilentlyContinue)) { Start-Sleep 30 } }
+Log "start; power plan: $((powercfg /getactivescheme) -join ' ')"
+Log "first gate: $(Gate)"
+RunOne "after_bench_span1.exe" "warmup1.txt" "0"
+RunOne "before_bench_span1.exe" "warmup2.txt" "0"
+foreach ($r in 1..3) {
+  RunOne "before_bench_span1.exe" "r${r}_before.txt" "0"
+  RunOne "after_bench_span1.exe"  "r${r}_after.txt" "0"
+  RunOne "after_bench_span1.exe"  "r${r}_after_ftz.txt" "1"
+  RunOne "before_bench_span1.exe" "r${r}_before_ftz.txt" "1"
+}
+Log "done"
+"done" | Set-Content "$run\DONE"

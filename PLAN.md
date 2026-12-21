@@ -573,6 +573,20 @@ and Z's core classes need a quiet sitting.
 - #131 build notices: consumer ISA flags, non-pin Highway (v1.3.0; F6, F10).
 - #132 audit coverage gaps, v1.3.0's exit validation.
 - #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
+- #137 on Z [DERIVED 2026-12-21]:
+  guard in `src/fp_env.h`, in all 54 entry points. A first version relied
+  on the call being opaque; the SSE2 cap's `test_fp_env` failed (30 rows,
+  scalar path: lgamma of a subnormal gave inf, sin 0), because a
+  single-target build calls the Impl directly and the compiler moved
+  arithmetic across the MXCSR write, even with the Impl `HWY_NOINLINE`.
+  Fixed with `Fence()` (empty volatile asm) on scalar arguments and
+  results and a compiler barrier in the guard. Then: 44/44 on all 7 tiers
+  (`test_fp_env` 0 failures; 9,058 with the guard disabled); the DAZ
+  sweep's 87,927 rows x 7 tiers identical to the default-mode results.
+  Timing (quiet, 3 rounds): default mode 0.5-2.5 ns a call, batches
+  unchanged; FTZ on about 10-12 ns more a call. Evidence:
+  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`. Owed: M
+  (FPCR path untested: `test_fp_env` on NEON, timing), CI.
 - #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
   entry, measured [DECIDED, user, 2026-12-21: pulled into v1.3.0, so the
   pinned release libstats and libhmm adopt is correct in `-ffast-math`

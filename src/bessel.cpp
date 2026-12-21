@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/bessel.cpp"
@@ -20,47 +21,47 @@ namespace HWY_NAMESPACE {
 // src/bessel-inl.h's file header and src/bessel_data.h document the
 // evaluation scheme.
 
-static void I0Impl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void I0Impl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return BesselNu0(d, x).unscaled; }, in, out);
 }
 
-static void I0eImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void I0eImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return BesselNu0(d, x).scaled; }, in, out);
 }
 
-static void I1Impl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void I1Impl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return BesselNu1(d, x).unscaled; }, in, out);
 }
 
-static void I1eImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void I1eImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return BesselNu1(d, x).scaled; }, in, out);
 }
 
 // Scalar entry points (#110): the span-of-one path, without the span.
-static double I0ScalarImpl(double v) {
+static HWY_NOINLINE double I0ScalarImpl(double v) {
   return DriveScalarUnary(
       [](auto d, auto x) { return BesselNu0(d, x).unscaled; }, v);
 }
 
-static double I0eScalarImpl(double v) {
+static HWY_NOINLINE double I0eScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return BesselNu0(d, x).scaled; },
                           v);
 }
 
-static double I1ScalarImpl(double v) {
+static HWY_NOINLINE double I1ScalarImpl(double v) {
   return DriveScalarUnary(
       [](auto d, auto x) { return BesselNu1(d, x).unscaled; }, v);
 }
 
-static double I1eScalarImpl(double v) {
+static HWY_NOINLINE double I1eScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return BesselNu1(d, x).scaled; },
                           v);
 }
@@ -84,21 +85,25 @@ HWY_EXPORT(I1eImpl);
 // sweep catches it.
 void i0(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(I0Impl)(in.data(), out.data(), out.size());
 }
 
 void i0e(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(I0eImpl)(in.data(), out.data(), out.size());
 }
 
 void i1(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(I1Impl)(in.data(), out.data(), out.size());
 }
 
 void i1e(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(I1eImpl)(in.data(), out.data(), out.size());
 }
 
@@ -107,13 +112,25 @@ HWY_EXPORT(I0eScalarImpl);
 HWY_EXPORT(I1ScalarImpl);
 HWY_EXPORT(I1eScalarImpl);
 
-double i0(double x) noexcept { return HWY_DYNAMIC_DISPATCH(I0ScalarImpl)(x); }
+double i0(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(I0ScalarImpl)(detail::Fence(x)));
+}
 
-double i0e(double x) noexcept { return HWY_DYNAMIC_DISPATCH(I0eScalarImpl)(x); }
+double i0e(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(I0eScalarImpl)(detail::Fence(x)));
+}
 
-double i1(double x) noexcept { return HWY_DYNAMIC_DISPATCH(I1ScalarImpl)(x); }
+double i1(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(I1ScalarImpl)(detail::Fence(x)));
+}
 
-double i1e(double x) noexcept { return HWY_DYNAMIC_DISPATCH(I1eScalarImpl)(x); }
+double i1e(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(I1eScalarImpl)(detail::Fence(x)));
+}
 
 }  // namespace corvus
 #endif  // HWY_ONCE

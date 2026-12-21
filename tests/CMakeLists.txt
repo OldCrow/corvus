@@ -421,6 +421,14 @@ add_executable(test_target_limit test_target_limit.cpp)
 corvus_test_target(test_target_limit)
 add_test(NAME target_limit COMMAND test_target_limit)
 
+# FTZ/DAZ (#137): every entry point returns the same bits with the flush
+# bits on, and hands them back. Includes src/fp_env.h, hence the kernel-test
+# target; exits 77 where that header has no register access.
+add_executable(test_fp_env test_fp_env.cpp)
+corvus_kernel_test_target(test_fp_env)
+add_test(NAME fp_env COMMAND test_fp_env)
+set_tests_properties(fp_env PROPERTIES SKIP_RETURN_CODE 77)
+
 add_executable(bench_span1 bench_span1.cpp)
 corvus_test_target(bench_span1)
 # Deliberately not registered with ctest: run manually on a quiet machine.

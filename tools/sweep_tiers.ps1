@@ -122,6 +122,7 @@ $gates = @(
   @{ exe = "test_edge_paths"; data = @() },
   # v1.3.0 (#128): the run-time target limit moves dispatch and kernels.
   @{ exe = "test_target_limit"; data = @() },
+  @{ exe = "test_fp_env"; data = @() },
   # v1.2.1 guard: a central band reads the same with the image's pages
   # trimmed and mapped (Windows; passes without running elsewhere).
   @{ exe = "test_masked_const"; data = @() }

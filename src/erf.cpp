@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/erf.cpp"
@@ -12,14 +13,14 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void ErfImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void ErfImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return ErfVec(d, x); }, in, out);
 }
 
 // Scalar entry points (#110): the span-of-one path, without the span.
-static double ErfScalarImpl(double v) {
+static HWY_NOINLINE double ErfScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return ErfVec(d, x); }, v);
 }
 
@@ -39,12 +40,16 @@ HWY_EXPORT(ErfImpl);
 // sweep catches it.
 void erf(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(ErfImpl)(in.data(), out.data(), out.size());
 }
 
 HWY_EXPORT(ErfScalarImpl);
 
-double erf(double x) noexcept { return HWY_DYNAMIC_DISPATCH(ErfScalarImpl)(x); }
+double erf(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(ErfScalarImpl)(detail::Fence(x)));
+}
 
 }  // namespace corvus
 #endif  // HWY_ONCE

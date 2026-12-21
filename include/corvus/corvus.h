@@ -31,19 +31,21 @@
 ///    be raised as the signalling NaN passes through arithmetic (it is on
 ///    x86). The exception is lbeta, which returns a fresh quiet NaN for any
 ///    NaN input.
-///  - Floating-point environment: results and bounds hold in the default
-///    environment, round-to-nearest with exceptions masked and subnormals
-///    honoured (DAZ and FTZ off). corvus neither reads nor changes the
-///    environment. Under DAZ/FTZ some kernels scale tiny values through the
-///    subnormal range, so results can be wrong for inputs that are not
-///    themselves subnormal (erf of |x| below about 2^-967 returns 0; beta
-///    inverses with a shape at DBL_MIN or near DBL_MAX lose digits). Under a directed rounding mode most
-///    functions stay within 2 ulp of their round-to-nearest result, but cos
-///    and sin on SSSE3 and SSE2 can be off by millions of ulp. Status flags
-///    are unspecified: lanes outside a region still run its arithmetic, so a
-///    valid input can raise flags (invalid and underflow have been seen),
-///    depending on span length and tier. Do not unmask floating-point traps
-///    around a call.
+///  - Floating-point environment: results and bounds hold with
+///    round-to-nearest and exceptions masked. Flush-to-zero and
+///    denormals-are-zero (as a -ffast-math program sets at startup) change
+///    no result: on x86 (any compiler) and on AArch64 with GCC or Clang,
+///    each call clears them on entry and restores them on return (the
+///    thread's MXCSR or FPCR; rounding mode, masks and other bits
+///    untouched). Elsewhere, Windows on Arm included, they must be off: some
+///    kernels scale tiny values through the subnormal range and would return
+///    wrong results for inputs that are not themselves subnormal. Under a
+///    directed rounding mode most functions stay within 2 ulp of their
+///    round-to-nearest result, but cos and sin on SSSE3 and SSE2 can be off
+///    by millions of ulp. Status flags are unspecified: lanes outside a
+///    region still run its arithmetic, so a valid input can raise flags
+///    (invalid and underflow have been seen), depending on span length and
+///    tier. Do not unmask floating-point traps around a call.
 ///  - No allocation, no exceptions, thread-safe (stateless; the dispatch
 ///    pointer is resolved on first call). The one exception is
 ///    limit_target() / clear_target_limit(), which change process-wide

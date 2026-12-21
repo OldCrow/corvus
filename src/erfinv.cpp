@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/erfinv.cpp"
@@ -12,24 +13,25 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void ErfinvImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void ErfinvImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return ErfinvVec(d, x); }, in, out);
 }
 
-static void ErfcinvImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void ErfcinvImpl(const double* pin, double* pout,
+                                     size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return ErfcinvVec(d, x); }, in, out);
 }
 
 // Scalar entry points (#110): the span-of-one path, without the span.
-static double ErfinvScalarImpl(double v) {
+static HWY_NOINLINE double ErfinvScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return ErfinvVec(d, x); }, v);
 }
 
-static double ErfcinvScalarImpl(double v) {
+static HWY_NOINLINE double ErfcinvScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return ErfcinvVec(d, x); }, v);
 }
 
@@ -50,11 +52,13 @@ HWY_EXPORT(ErfcinvImpl);
 // sweep catches it.
 void erfinv(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(ErfinvImpl)(in.data(), out.data(), out.size());
 }
 
 void erfcinv(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(ErfcinvImpl)(in.data(), out.data(), out.size());
 }
 
@@ -62,11 +66,15 @@ HWY_EXPORT(ErfinvScalarImpl);
 HWY_EXPORT(ErfcinvScalarImpl);
 
 double erfinv(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(ErfinvScalarImpl)(x);
+  detail::FpEnvGuard guard;
+  return detail::Fence(
+      HWY_DYNAMIC_DISPATCH(ErfinvScalarImpl)(detail::Fence(x)));
 }
 
 double erfcinv(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(ErfcinvScalarImpl)(x);
+  detail::FpEnvGuard guard;
+  return detail::Fence(
+      HWY_DYNAMIC_DISPATCH(ErfcinvScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

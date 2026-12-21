@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/lgamma.cpp"
@@ -12,14 +13,14 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void LgammaImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void LgammaImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return LgammaVec(d, x); }, in, out);
 }
 
 // Scalar entry points (#110): the span-of-one path, without the span.
-static double LgammaScalarImpl(double v) {
+static HWY_NOINLINE double LgammaScalarImpl(double v) {
   return DriveScalarUnary([](auto d, auto x) { return LgammaVec(d, x); }, v);
 }
 
@@ -39,13 +40,16 @@ HWY_EXPORT(LgammaImpl);
 // sweep catches it.
 void lgamma(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(LgammaImpl)(in.data(), out.data(), out.size());
 }
 
 HWY_EXPORT(LgammaScalarImpl);
 
 double lgamma(double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(LgammaScalarImpl)(x);
+  detail::FpEnvGuard guard;
+  return detail::Fence(
+      HWY_DYNAMIC_DISPATCH(LgammaScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

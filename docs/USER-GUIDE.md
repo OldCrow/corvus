@@ -242,11 +242,13 @@ Things worth knowing:
   including a hot loop or a worker pool. Every public function is declared
   `noexcept`, so the promise is compile-checked, not just
   documented.
-- **Leave the floating-point environment alone.** corvus assumes
-  round-to-nearest with exceptions masked and subnormals honoured. Code
-  built with `-ffast-math` may switch on flush-to-zero (FTZ/DAZ) at
-  startup; under it some results for tiny or extreme arguments are wrong,
-  not just flushed. Under another rounding mode
+- **Leave the rounding mode and traps alone.** corvus assumes
+  round-to-nearest with exceptions masked. Flush-to-zero is handled for
+  you: code built with `-ffast-math` may switch on FTZ/DAZ at startup, and
+  on x86 and on AArch64 with GCC or Clang every corvus call turns them off for
+  its own duration and back on when it returns, so results are the same
+  either way. On other platforms, Windows on Arm included, keep FTZ/DAZ
+  off. Under another rounding mode
   `cos` and `sin` on the oldest x86 tiers (SSSE3, SSE2) go badly wrong,
   and status flags are unspecified everywhere: a valid input can raise
   invalid or underflow, so never call corvus with traps unmasked.
