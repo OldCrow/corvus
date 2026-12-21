@@ -1,0 +1,55 @@
+corvus active SIMD target: SSSE3
+gammainv_p_reference.txt: 12408 rows gated in 50 strata, 0 deferred
+--- gamma_p_inv (p side) ---
+gamma_p_inv 3643 exact-zero reference rows (checked via SameBits)
+deep-small closed form     n=  4405  max ULP=  1 (gate 1)  not-CR: 2 (0.05%)  worst a=0.49576660307179793 s=3.2392081830902038e-58
+BOUND gamma_p_inv|deep-small closed form|ulp|1
+PIN gamma_p_inv|deep-small closed form|nofma|0.501222|1.25
+  real deep-small closed form           max=0.5012  contract 1.25  pin 0.53
+beyond-resolution          n=  4261  max ULP=  1 (gate 1)  not-CR: 2 (0.05%)  worst a=3.1664024518775371e+35 s=2.4559545925147885e-284
+BOUND gamma_p_inv|beyond-resolution|ulp|1
+PIN gamma_p_inv|beyond-resolution|nofma|0.549306|1.25
+  real beyond-resolution                max=0.5493  contract 1.25  pin 0.57
+S1 (a_T..3e34)             n=  1955  max ULP=  1 (gate 1)  not-CR: 3 (0.15%)  worst a=2.7608976517611583e+34 s=1.290523766556743e-39
+BOUND gamma_p_inv|S1 (a_T..3e34)|ulp|1
+PIN gamma_p_inv|S1 (a_T..3e34)|nofma|0.558487|1.25
+  real S1 (a_T..3e34)                   max=0.5585  contract 1.25  pin 0.58
+small-a tail seed          n=   754  max ULP=  1 (gate 1)  not-CR: 1 (0.13%)  worst a=0.29999999999999999 s=6.0996290551001329e-06
+BOUND gamma_p_inv|small-a tail seed|ulp|1
+PIN gamma_p_inv|small-a tail seed|nofma|0.505375|1.25
+  real small-a tail seed                max=0.5054  contract 1.25  pin 0.53
+small-a mid seed           n=  1033  max ULP=  1 (gate 1)  not-CR: 4 (0.39%)  worst a=0.31069267515004056 s=0.30576158839114087
+BOUND gamma_p_inv|small-a mid seed|ulp|1
+PIN gamma_p_inv|small-a mid seed|nofma|0.529514|1.25
+  real small-a mid seed                 max=0.5295  contract 1.25  pin 0.55
+  ... s > 1/2 (flip)       n=  1977  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+  ... subnormal x          n=   202  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+  ... x = 0                n=  3643  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+gammainv_q_reference.txt: 10466 rows gated in 50 strata, 0 deferred
+--- gamma_q_inv (q side) ---
+gamma_q_inv 267 exact-zero reference rows (checked via SameBits)
+deep-small closed form     n=   661  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 s=0
+BOUND gamma_q_inv|deep-small closed form|ulp|1
+PIN gamma_q_inv|deep-small closed form|nofma|0.499409|1.25
+  real deep-small closed form           max=0.4994  contract 1.25  pin 0.52
+beyond-resolution          n=  4310  max ULP=  1 (gate 1)  not-CR: 3 (0.07%)  worst a=1.3348774754889852e+35 s=4.2536619156504841e-266
+BOUND gamma_q_inv|beyond-resolution|ulp|1
+PIN gamma_q_inv|beyond-resolution|nofma|0.689851|1.25
+  real beyond-resolution                max=0.6899  contract 1.25  pin 0.71
+S1 (a_T..3e34)             n=  2048  max ULP=  1 (gate 1)  not-CR: 6 (0.29%)  worst a=1.1103990949945084e+33 s=6.114861704112592e-126
+BOUND gamma_q_inv|S1 (a_T..3e34)|ulp|1
+PIN gamma_q_inv|S1 (a_T..3e34)|nofma|0.730992|1.25
+  real S1 (a_T..3e34)                   max=0.7310  contract 1.25  pin 0.76
+small-a tail seed          n=  2484  max ULP=  1 (gate 1)  not-CR: 1 (0.04%)  worst a=0.047202494119885724 s=0.00076669966650572282
+BOUND gamma_q_inv|small-a tail seed|ulp|1
+PIN gamma_q_inv|small-a tail seed|nofma|0.508207|1.25
+  real small-a tail seed                max=0.5082  contract 1.25  pin 0.53
+small-a mid seed           n=   963  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 s=0
+BOUND gamma_q_inv|small-a mid seed|ulp|1
+PIN gamma_q_inv|small-a mid seed|nofma|0.499388|1.25
+  real small-a mid seed                 max=0.4994  contract 1.25  pin 0.52
+  ... s > 1/2 (flip)       n=  1572  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+  ... subnormal x          n=   141  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+  ... x = 0                n=   267  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst a=0 s=0
+PASS: all buckets within gates
+

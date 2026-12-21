@@ -1,0 +1,39 @@
+corvus active SIMD target: AVX2
+cos_reference.txt: 18382 rows gated in 27 strata, 0 deferred
+cos (cos_reference.txt):
+  pos small  n=  7080  max ULP=  1 (gate 1)  not-CR: 123 (1.74%)  worst x=6148534.2737128027
+BOUND cos|pos small|ulp|1
+PIN cos|pos small|fma|0.768299|1.25
+  real pos small                        max=0.7683  contract 1.25  pin 0.79
+  neg small  n=  6038  max ULP=  1 (gate 1)  not-CR: 99 (1.64%)  worst x=-5352627.2664261106
+BOUND cos|neg small|ulp|1
+PIN cos|neg small|fma|0.724999|1.25
+  real neg small                        max=0.7250  contract 1.25  pin 0.75
+  pos huge   n=  2786  max ULP=  1 (gate 1)  not-CR: 23 (0.83%)  worst x=6.1034687620092346e+71
+BOUND cos|pos huge|ulp|1
+PIN cos|pos huge|fma|0.684828|1.25
+  real pos huge                         max=0.6848  contract 1.25  pin 0.71
+  neg huge   n=  2478  max ULP=  1 (gate 1)  not-CR: 14 (0.56%)  worst x=-6.1034687620092346e+71
+BOUND cos|neg huge|ulp|1
+PIN cos|neg huge|fma|0.697357|1.25
+  real neg huge                         max=0.6974  contract 1.25  pin 0.72
+sin_reference.txt: 18376 rows gated in 27 strata, 0 deferred
+sin (sin_reference.txt):
+  pos small  n=  7015  max ULP=  1 (gate 1)  not-CR: 115 (1.64%)  worst x=4766549.2457802296
+BOUND sin|pos small|ulp|1
+PIN sin|pos small|fma|0.765693|1.25
+  real pos small                        max=0.7657  contract 1.25  pin 0.79
+  neg small  n=  6096  max ULP=  1 (gate 1)  not-CR: 86 (1.41%)  worst x=-5075510.6192442644
+BOUND sin|neg small|ulp|1
+PIN sin|neg small|fma|0.787419|1.25
+  real neg small                        max=0.7874  contract 1.25  pin 0.81
+  pos huge   n=  2797  max ULP=  1 (gate 1)  not-CR: 31 (1.11%)  worst x=4.3383643073946406e+17
+BOUND sin|pos huge|ulp|1
+PIN sin|pos huge|fma|0.732492|1.25
+  real pos huge                         max=0.7325  contract 1.25  pin 0.76
+  neg huge   n=  2468  max ULP=  1 (gate 1)  not-CR: 18 (0.73%)  worst x=-4.3383643073946406e+17
+BOUND sin|neg huge|ulp|1
+PIN sin|neg huge|fma|0.732492|1.25
+  real neg huge                         max=0.7325  contract 1.25  pin 0.76
+PASS
+

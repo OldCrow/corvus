@@ -1,0 +1,116 @@
+corvus active SIMD target: AVX3_ZEN4
+beta_p_reference.txt: 51177 rows gated in 82 strata, 0 deferred
+beta_p  R1 series dir  n= 11046  max ULP=   1 (gate 1)  not-CR: 6 (0.05%)  worst a=39.810717055349691 b=20 x=0.34000000000000002
+BOUND beta_p|R1 series dir|ulp|1
+PIN beta_p|R1 series dir|fma|0.507834|1.25
+  real R1 series dir                    max=0.5078  contract 1.25  pin 0.53
+beta_p  R1 series cmp  n=  6261  max ULP=   1 (gate 1)  not-CR: 1 (0.02%)  worst a=0.5 b=1 x=0.99999999999999989
+BOUND beta_p|R1 series cmp|ulp|1
+PIN beta_p|R1 series cmp|fma|0.500000|1.25
+  real R1 series cmp                    max=0.5000  contract 1.25  pin 0.52
+beta_p  R2 cf     dir  n=  2892  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R2 cf     dir|ulp|1
+PIN beta_p|R2 cf     dir|fma|0.498743|1.25
+  real R2 cf     dir                    max=0.4987  contract 1.25  pin 0.52
+beta_p  R2 cf     cmp  n=  4062  max ULP=   1 (gate 1)  not-CR: 1 (0.02%)  worst a=23.921834325275523 b=19.565782697106673 x=0.5597950394370399
+BOUND beta_p|R2 cf     cmp|ulp|1
+PIN beta_p|R2 cf     cmp|fma|0.501477|1.25
+  real R2 cf     cmp                    max=0.5015  contract 1.25  pin 0.53
+beta_p  R3 temme  dir  n=  3392  max ULP=   1 (gate 1)  not-CR: 245 (7.22%)  worst a=100 b=1584.8931924611109 x=0.040000000000000001
+BOUND beta_p|R3 temme  dir|ulp|1
+PIN beta_p|R3 temme  dir|fma|1.149491|1.25
+  real R3 temme  dir                    max=1.1495  contract 1.25  pin 1.17
+beta_p  R3 temme  cmp  n=  3440  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R3 temme  cmp|ulp|1
+PIN beta_p|R3 temme  cmp|fma|0.499894|1.25
+  real R3 temme  cmp                    max=0.4999  contract 1.25  pin 0.53
+beta_p  R4 tiny   dir  n=  2939  max ULP=   1 (gate 1)  not-CR: 2 (0.07%)  worst a=1 b=2.2250738585072014e-308 x=0.98999999999999999
+BOUND beta_p|R4 tiny   dir|ulp|1
+PIN beta_p|R4 tiny   dir|fma|0.524084|1.25
+  real R4 tiny   dir                    max=0.5241  contract 1.25  pin 0.55
+beta_p  R4 tiny   cmp  n= 14606  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R4 tiny   cmp|ulp|0
+PIN beta_p|R4 tiny   cmp|fma|0.499964|0.50
+  real R4 tiny   cmp                    max=0.5000  contract 0.50  pin 0.50
+beta_p  specials       n=   251  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+beta_p  specials  (-)  n=     0  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+beta_p  R4 postrt dir  n=    17  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R4 postrt dir|ulp|1
+PIN beta_p|R4 postrt dir|fma|0.446465|1.25
+  real R4 postrt dir                    max=0.4465  contract 1.25  pin 0.47
+beta_p  R4 postrt cmp  n=   416  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R4 postrt cmp|ulp|0
+PIN beta_p|R4 postrt cmp|fma|0.497991|0.50
+  real R4 postrt cmp                    max=0.4980  contract 0.50  pin 0.50
+beta_p  R2 gammalim d  n=  1195  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R2 gammalim d|ulp|1
+PIN beta_p|R2 gammalim d|fma|0.498585|1.25
+  real R2 gammalim d                    max=0.4986  contract 1.25  pin 0.52
+beta_p  R2 gammalim c  n=   660  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_p|R2 gammalim c|ulp|1
+PIN beta_p|R2 gammalim c|fma|0.489491|1.25
+  real R2 gammalim c                    max=0.4895  contract 1.25  pin 0.51
+beta_p  monotonicity-in-x: 3778 groups; ref violations=0; kernel dips > 4 ulp: 0 (worst dip 0 ulp at a=0 b=0 x=0)
+beta_p  seam R4->R2  bmax*xt=B1   [x] crossed R4>R2          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R4->R1  tau=epsR4    [a] crossed R4>Pr          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R1->R2  b*x=B1       [x] crossed R1>R2          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R2->R3->R2 band edges[x] crossed R2>R3>R2       wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R2->R3  nu=TRidge    [a] crossed R2>R3          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R1->Pr->R2 near-one  [x] crossed R1>Pr>R2       wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam Pr->R1  bar in a     [a] crossed Pr>R1          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R2->Gl  bmax=B_GL    [b] crossed R2>Gl          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam R1->Gl ser->Gl cf    [x] crossed R1>Gl          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_p  seam Gl->R3  nu=GlMin     [a] crossed Gl>R3          wrong-dir > 4 ulp: 0 (worst 0 at 0)
+beta_q_reference.txt: 51165 rows gated in 82 strata, 0 deferred
+beta_q  R1 series dir  n=  6285  max ULP=   1 (gate 1)  not-CR: 1 (0.02%)  worst a=1579.4489112598067 b=10.205145894383115 x=0.99902444644709298
+BOUND beta_q|R1 series dir|ulp|1
+PIN beta_q|R1 series dir|fma|0.501657|1.25
+  real R1 series dir                    max=0.5017  contract 1.25  pin 0.53
+beta_q  R1 series cmp  n= 11010  max ULP=   1 (gate 1)  not-CR: 2 (0.02%)  worst a=1 b=1 x=0.29999999999999999
+BOUND beta_q|R1 series cmp|ulp|1
+PIN beta_q|R1 series cmp|fma|0.500000|1.25
+  real R1 series cmp                    max=0.5000  contract 1.25  pin 0.52
+beta_q  R2 cf     dir  n=  4045  max ULP=   1 (gate 1)  not-CR: 1 (0.02%)  worst a=38.399999999999999 b=191.99999999999909 x=0.17500000000000002
+BOUND beta_q|R2 cf     dir|ulp|1
+PIN beta_q|R2 cf     dir|fma|0.501383|1.25
+  real R2 cf     dir                    max=0.5014  contract 1.25  pin 0.53
+beta_q  R2 cf     cmp  n=  2936  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_q|R2 cf     cmp|ulp|1
+PIN beta_q|R2 cf     cmp|fma|0.500000|1.25
+  real R2 cf     cmp                    max=0.5000  contract 1.25  pin 0.52
+beta_q  R3 temme  dir  n=  3447  max ULP=   1 (gate 1)  not-CR: 293 (8.50%)  worst a=3981.0717055349692 b=2511886.4315095721 x=0.0019894140537555891
+BOUND beta_q|R3 temme  dir|ulp|1
+PIN beta_q|R3 temme  dir|fma|1.119879|1.25
+  real R3 temme  dir                    max=1.1199  contract 1.25  pin 1.14
+beta_q  R3 temme  cmp  n=  3319  max ULP=   1 (gate 1)  not-CR: 5 (0.15%)  worst a=46.964271701387545 b=223.73404839984715 x=0.16671909549473118
+BOUND beta_q|R3 temme  cmp|ulp|1
+PIN beta_q|R3 temme  cmp|fma|0.520829|1.25
+  real R3 temme  cmp                    max=0.5208  contract 1.25  pin 0.56
+beta_q  R4 tiny   dir  n= 14618  max ULP=   1 (gate 1)  not-CR: 5 (0.03%)  worst a=1.5762801089084132e-63 b=4.9784630362547455 x=0.42608009755085496
+BOUND beta_q|R4 tiny   dir|ulp|1
+PIN beta_q|R4 tiny   dir|fma|0.613811|1.25
+  real R4 tiny   dir                    max=0.6138  contract 1.25  pin 0.64
+beta_q  R4 tiny   cmp  n=  2945  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_q|R4 tiny   cmp|ulp|0
+PIN beta_q|R4 tiny   cmp|fma|0.499168|0.50
+  real R4 tiny   cmp                    max=0.4992  contract 0.50  pin 0.50
+beta_q  specials       n=     0  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+beta_q  specials  (-)  n=   251  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+beta_q  R4 postrt dir  n=   423  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_q|R4 postrt dir|ulp|1
+PIN beta_q|R4 postrt dir|fma|0.498631|1.25
+  real R4 postrt dir                    max=0.4986  contract 1.25  pin 0.52
+beta_q  R4 postrt cmp  n=    24  max ULP=   0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 b=0 x=0
+BOUND beta_q|R4 postrt cmp|ulp|0
+PIN beta_q|R4 postrt cmp|fma|0.458793|0.50
+  real R4 postrt cmp                    max=0.4588  contract 0.50  pin 0.48
+beta_q  R2 gammalim d  n=   670  max ULP=   1 (gate 1)  not-CR: 1 (0.15%)  worst a=15 b=281474976710656 x=5.6843418860806526e-14
+BOUND beta_q|R2 gammalim d|ulp|1
+PIN beta_q|R2 gammalim d|fma|0.503877|1.25
+  real R2 gammalim d                    max=0.5039  contract 1.25  pin 0.53
+beta_q  R2 gammalim c  n=  1192  max ULP=   1 (gate 1)  not-CR: 5 (0.42%)  worst a=12.620108639014454 b=3.4845747344820846e+164 x=4.2190456457058024e-164
+BOUND beta_q|R2 gammalim c|ulp|1
+PIN beta_q|R2 gammalim c|fma|0.504433|1.25
+  real R2 gammalim c                    max=0.5044  contract 1.25  pin 0.53
+PASS: all regions within G4 pinned gates
+

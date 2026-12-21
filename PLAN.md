@@ -238,6 +238,16 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   attempt got no runner).
 - #132 still owes: M (NEON on Z's edge rows), I (GCC build flags and
   contraction diff, x86 TSan); optional SDE run on Z.
+- Criterion 4 on Z [DERIVED 2026-12-21; uncommitted while the user was
+  away]: `v1.2.1` (git archive) and `dev/v1.3.0` built at all 7 tiers;
+  the 18 ULP-report gates' output identical line for line, exit codes
+  too, every tier asserted. Evidence:
+  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/`. Criterion 2:
+  `claims_check.py` passes (42 claims, 0 failures).
+- [OPEN, user] How M and I get the audit probes for #132: commit
+  `edge_probe.cpp`, `gen_edges.py` (regenerates `edges.txt` from the
+  repo's hunt families) and `conc_probe.cpp` with Z's result hashes, or
+  hand them over another way.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors

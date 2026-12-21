@@ -1,0 +1,43 @@
+param([string]$S, [string]$W)
+$ErrorActionPreference = 'Continue'
+$cap = @{
+  native = 'NONE'; AVX3_DL = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4'
+  AVX3 = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL'
+  AVX2 = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3'
+  SSE4 = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3|HWY_AVX2'
+  SSSE3 = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3|HWY_AVX2|HWY_SSE4'
+  SSE2 = 'HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3|HWY_AVX2|HWY_SSE4|HWY_SSSE3' }
+$cur = @{ native = 'build-clangcl'; AVX3_DL = 'build-audit-cap-avx3dl'; AVX3 = 'build-audit-cap-avx3'; AVX2 = 'build-audit-cap-avx2'
+  SSE4 = 'build-audit-cap-sse4'; SSSE3 = 'build-audit-cap-ssse3'; SSE2 = 'build-audit-cap-sse2' }
+$expect = @{ native = 'AVX3_ZEN4' }
+$gates = @(
+  @('test_exp_dd','exp_dd_reference.txt'), @('test_log_dd','log_dd_reference.txt'),
+  @('test_dd_special','dd_special_reference.txt','log1pmx_ulo_reference.txt','expm1_dd_reference.txt'),
+  @('test_erf_ulp','erf_reference.txt'), @('test_erfc_ulp','erfc_reference.txt'), @('test_lgamma_ulp','lgamma_reference.txt'),
+  @('test_erfinv_ulp','erfinv_reference.txt','erfcinv_reference.txt'),
+  @('test_gamma_ulp','gamma_p_reference.txt','gamma_q_reference.txt'), @('test_beta_ulp','beta_p_reference.txt','beta_q_reference.txt'),
+  @('test_digamma_ulp','digamma_reference.txt'), @('test_trigamma_ulp','trigamma_reference.txt'),
+  @('test_gammainv_ulp','gammainv_p_reference.txt','gammainv_q_reference.txt'),
+  @('test_betainv_ulp','betainv_p_reference.txt','betainv_q_reference.txt','betainv_backward_reference.txt'),
+  @('test_bessel_ulp','i0_reference.txt','i1_reference.txt','i0e_reference.txt','i1e_reference.txt'),
+  @('test_lbeta_ulp','lbeta_reference.txt'), @('test_trig_ulp','cos_reference.txt','sin_reference.txt'),
+  @('test_exp_ulp','exp_reference.txt','expm1_reference.txt'),
+  @('test_log_ulp','log_reference.txt','log1p_reference.txt','log1pmx_reference.txt'))
+$sum = "$S\summary.txt"; "criterion 4: v1.2.1 vs dev/v1.3.0 ULP reports, Z, $(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $sum
+foreach ($t in 'AVX3_DL','AVX3','AVX2','SSE4','SSSE3','SSE2') {
+  $env:C4CAP = $cap[$t]; cmd /c "$S\c4.cmd $t x"; $b = $LASTEXITCODE
+  if ($b -ne 0) { "$t v1.2.1 build FAILED ($b)" | Out-File -Append -Encoding utf8 $sum; continue }
+  $env:CORVUS_EXPECT_TARGET = if ($expect[$t]) { $expect[$t] } else { $t }
+  $nd = 0; $ng = 0
+  foreach ($g in $gates) {
+    $exe = $g[0]; $data = $g[1..($g.Count-1)]
+    $o1 = & "$S\b-$t\tests\$exe.exe" @($data | ForEach-Object { "$S\v121\tests\data\$_" }) 2>&1 | Out-String; $e1 = $LASTEXITCODE
+    $o2 = & "$W\$($cur[$t])\tests\$exe.exe" @($data | ForEach-Object { "$W\tests\data\$_" }) 2>&1 | Out-String; $e2 = $LASTEXITCODE
+    $o1 = $o1.Replace("$S\v121\tests\data\", '').Replace("$S\b-$t\tests\", ''); $o2 = $o2.Replace("$W\tests\data\", '').Replace("$W\$($cur[$t])\tests\", '')
+    Set-Content -Encoding utf8 "$S\out-$t-$exe-v121.txt" $o1; Set-Content -Encoding utf8 "$S\out-$t-$exe-v130.txt" $o2
+    $ng++
+    if ($o1 -ne $o2 -or $e1 -ne $e2) { $nd++; "$t $exe DIFFERS (exit $e1 vs $e2)" | Out-File -Append -Encoding utf8 $sum }
+  }
+  "$t ($env:CORVUS_EXPECT_TARGET): $ng gates, $nd differ" | Out-File -Append -Encoding utf8 $sum
+}
+"end $(Get-Date -Format s)" | Out-File -Append -Encoding utf8 $sum
