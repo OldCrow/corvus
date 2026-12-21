@@ -2,7 +2,7 @@
 // corvus function, on every Highway target this process can select.
 //
 //   edge_probe <edges.txt> <results.tsv> [--tiers=all|native] [--paths=0|1]
-//              [--fn=<name>]
+//              [--fn=<name>] [--limit=<tier>]
 //
 // For each tier it (1) evaluates every row as a span of one and writes the
 // result bits, and (2) holds every other path to those bits exactly
@@ -13,7 +13,11 @@
 //   * in place, out aliasing each input in turn;
 //   * the scalar entry point (all 27 functions have one since v1.3.0).
 // Tier selection: uncapped build + hwy::SetSupportedTargetsForTest (the
-// mechanism Highway's own tests use). In a capped build pass --tiers=native.
+// mechanism Highway's own tests use). In a capped build, and off x86, pass
+// --tiers=native: it runs whatever tier is active, by that tier's own name.
+// --limit=<tier> calls corvus::limit_target() first and then runs that tier
+// as native does (#128: a run-time limit must give a capped build's bits).
+// A run that evaluates no row fails.
 #include <corvus/corvus.h>
 
 #include <algorithm>
@@ -188,7 +192,9 @@ int main(int argc, char** argv) {
   if (argc < 3) return 2;
   bool all = true, paths = true;
   const char* only = nullptr;
+  const char* limit = nullptr;
   for (int i = 3; i < argc; ++i) {
+    if (!std::strncmp(argv[i], "--limit=", 8)) limit = argv[i] + 8, all = false;
     if (!std::strcmp(argv[i], "--tiers=native")) all = false;
     if (!std::strcmp(argv[i], "--paths=0")) paths = false;
     if (!std::strncmp(argv[i], "--fn=", 5)) only = argv[i] + 5;
@@ -218,9 +224,17 @@ int main(int argc, char** argv) {
   FILE* res = std::fopen(argv[2], "w");
   if (!res) return 2;
 
-  const char* native = corvus::active_target();
-  std::printf("native active target: %s\n", native);
-  for (const Tier& t : kTiers) {
+  std::printf("native active target: %s\n", corvus::active_target());
+  if (limit && (!corvus::limit_target(limit) ||
+                std::strcmp(corvus::active_target(), limit) != 0)) {
+    std::printf("FAIL: limit_target(%s) refused or not in effect (%s)\n", limit,
+                corvus::active_target());
+    return 2;
+  }
+  std::vector<Tier> tiers(std::begin(kTiers), std::end(kTiers));
+  if (!all) tiers.assign(1, Tier{0, corvus::active_target()});
+  size_t evaluated = 0;
+  for (const Tier& t : tiers) {
     if (all) {
       hwy::SetSupportedTargetsForTest(t.bit);
       if (std::strcmp(corvus::active_target(), t.name) != 0) {
@@ -229,8 +243,6 @@ int main(int argc, char** argv) {
             t.name, corvus::active_target());
         continue;
       }
-    } else if (std::strcmp(native, t.name) != 0) {
-      continue;
     }
     std::printf("tier %s: active_target() = %s\n", t.name,
                 corvus::active_target());
@@ -241,6 +253,7 @@ int main(int argc, char** argv) {
       const Rows& r = rows[fi];
       const size_t M = r.line.size();
       if (M == 0) continue;
+      evaluated += M;
       std::vector<double> ref(M);
       for (size_t i = 0; i < M; ++i)
         Call(f, &r.a[0][i], &r.a[1][i], &r.a[2][i], &ref[i], 1);
@@ -270,6 +283,11 @@ int main(int argc, char** argv) {
   }
   if (all) hwy::SetSupportedTargetsForTest(0);
   std::fclose(res);
+  std::printf("TOTAL rows evaluated: %zu\n", evaluated);
   std::printf("TOTAL path mismatches: %lld\n", g_mismatch);
+  if (evaluated == 0) {
+    std::printf("FAIL: no row was evaluated\n");
+    return 1;
+  }
   return g_mismatch ? 1 : 0;
 }

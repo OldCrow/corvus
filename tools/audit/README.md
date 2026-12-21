@@ -23,6 +23,9 @@ cmake --build build-audit --target edge_probe conc_probe
 python tools/audit/gen_edges.py . > edges.txt
 ```
 
+`--limit=<tier>` runs one tier through the public `corvus::limit_target()`
+(#128); its results should equal a build capped to that tier.
+
 ## M (NEON): edge rows against Z
 
 ```sh
@@ -31,7 +34,8 @@ python tools/audit/hash_edges.py edges.txt m_neon.tsv \
     --expect tools/audit/z_edge_hashes.txt --as AVX3_ZEN4
 ```
 
-`edge_probe` exits non-zero on any path mismatch. Expected: every function
+`edge_probe` exits non-zero on any path mismatch, and when it evaluated no
+row; check that `TOTAL rows evaluated` reads 87927. Expected: every function
 equal to Z's AVX3_ZEN4 (an FMA tier, as NEON is). On Z the four FMA tiers
 agree on every function; SSE4, SSSE3 and SSE2 differ from them in eight
 (beta_p_inv, beta_q_inv, cos, digamma, erf, lgamma, sin, trigamma), all

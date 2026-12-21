@@ -9,7 +9,8 @@ covers the (edges line, result bits) pairs of one function on one tier, so a
 mismatch names the function. --expect compares every tier in the results with
 the same tier in <file>; --as compares every tier with that tier of <file>
 instead (NEON on M against Z's AVX3_ZEN4). The edges file's own hash must
-match too, or the rows are not the same rows. Exit 1 on any mismatch.
+match too, or the rows are not the same rows. Exit 1 on any mismatch, on a
+function missing from the results, and on empty results.
 """
 import hashlib
 import sys
@@ -63,6 +64,14 @@ def main(argv):
                 want[(p[0], p[1])] = (int(p[2]), p[3])
     as_tier = argv[argv.index("--as") + 1] if "--as" in argv else None
     bad = 0
+    if not got:
+        print("no results to compare")
+        bad += 1
+    for tier in sorted({t for t, _ in got}):
+        for fn in sorted(set(fns)):
+            if (tier, fn) not in got:
+                print(f"{tier} {fn}: missing from the results")
+                bad += 1
     if eh != want_edges:
         print(f"edges file differs from the expected one ({eh[:12]} vs {str(want_edges)[:12]})")
         bad += 1
