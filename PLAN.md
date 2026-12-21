@@ -268,6 +268,15 @@ four tiers, results changing at size thresholds, 4K aliasing in a corvus
 `erf` bench, Z's two core classes, the SIMD cap not reaching corvus). Full
 IEEE compliance on every edge case, every target and every size comes
 first. Report: `docs/PLACEMENT-SIMD-THREADING-AUDIT.md`.
+Split [decided, user, 2026-12-20]: Z runs the brief (x86). On M, a NEON-only
+audit runs in parallel, limited to ARM-only items that need no Z harness:
+ISA-divergent NaN/±0/out-of-range semantics of `Min`/`Max`/`ConvertTo`/
+`GatherIndex` (NEON FMIN/FMAX propagate NaN, FCVTZS maps NaN to 0), FP
+contraction under AppleClang arm64, two-lane tails and in-place paths,
+and concurrent first dispatch under TSan. Report: `docs/NEON-AUDIT.md`,
+merged into Z's report. [OPEN] Part 1's NEON edge sweep waits for Z's
+probe harness, so both targets run identical inputs and diff bits; M
+timing (P/E cores, offset sensitivity) needs a quiet sitting.
 
 **Open issues** (each carries its trigger and detail):
 - #18 erfcx (P2; no filed need).
