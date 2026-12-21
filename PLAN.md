@@ -280,10 +280,21 @@ result, race or contraction; NaN-semantics differential bit-identical.
 Highway 1.4.0 on A64 uses FMINNM/FMAXNM (NaN-ignoring);
 NUMERICAL-DOCTRINE.md's masked-lanes rule now says so. The brief's Part 3
 tells Z how to dump every x86 tier with M's probe and diff it against
-`neon-edge.tsv` (wrapper build verified on M); Z's running session must be
-pointed at it. [OPEN] Part 1's NEON edge sweep waits for Z's
-probe harness, so both targets run identical inputs and diff bits; M
-timing (P/E cores, offset sensitivity) needs a quiet sitting.
+`neon-edge.tsv` (wrapper build verified on M).
+Z run done 2026-12-20/21 [DERIVED], report
+`docs/PLACEMENT-SIMD-THREADING-AUDIT.md`, NEON-AUDIT.md merged into it:
+no wrong result under the documented contract on 7 x86 tiers or NEON.
+Part 3: NEON bit-identical to AVX3_ZEN4 and AVX2 on all 16,969 tuples;
+SSE4/SSSE3/SSE2 differ on 4 (cos/sin, 1 ulp). Findings F1–F10: bench
+placement (Z has two core classes), no run-time tier cap, an
+edge-and-path guard (tail path x86-only), hunt tier assertion,
+FP-environment and sNaN docs, consumer ISA flags, masked stores (x86-only),
+Highway version notice. NEON-AUDIT.md errs on sNaN quieting and on `lbeta`
+payload (report §3.5). Key claims re-run by the orchestrator (report's last
+section); evidence in `build-audit-evidence/` of the audit worktree
+(git-ignored). [OPEN] which fixes to take; NEON against Z's edge rows and
+the oracle, GCC/MSVC, x86 TSan (report §6); timing T1–T5, M's P/E cores
+and Z's core classes need a quiet sitting.
 
 **Open issues** (each carries its trigger and detail):
 - #18 erfcx (P2; no filed need).
