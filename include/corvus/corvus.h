@@ -25,6 +25,21 @@
 ///  - When several inputs of a multi-input function are NaN in the same
 ///    lane, the payload returned is the LAST input span's (argument
 ///    order) for every function that preserves payloads.
+///  - "Payload preserved" means the input NaN's bits are returned unchanged,
+///    a signalling NaN included: corvus never sets the quiet bit, unlike C
+///    libm, which returns a signalling input quieted. FE_INVALID may still
+///    be raised as the signalling NaN passes through arithmetic (it is on
+///    x86). The exception is lbeta, which returns a fresh quiet NaN for any
+///    NaN input.
+///  - Floating-point environment: results and bounds hold in the default
+///    environment, round-to-nearest with exceptions masked. corvus neither
+///    reads nor changes the environment. Under a directed rounding mode most
+///    functions stay within 2 ulp of their round-to-nearest result, but cos
+///    and sin on SSSE3 and SSE2 can be off by millions of ulp. Status flags
+///    are unspecified: lanes outside a region still run its arithmetic, so a
+///    valid input can raise flags (invalid and underflow have been seen),
+///    depending on span length and tier. Do not unmask floating-point traps
+///    around a call.
 ///  - No allocation, no exceptions, thread-safe (stateless; the dispatch
 ///    pointer is resolved on first call). The one exception is
 ///    limit_target() / clear_target_limit(), which change process-wide

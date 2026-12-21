@@ -242,6 +242,14 @@ Things worth knowing:
   including a hot loop or a worker pool. Every public function is declared
   `noexcept`, so the promise is compile-checked, not just
   documented.
+- **Leave the floating-point environment alone.** corvus assumes
+  round-to-nearest with exceptions masked. Under another rounding mode
+  `cos` and `sin` on the oldest x86 tiers (SSSE3, SSE2) go badly wrong,
+  and status flags are unspecified everywhere: a valid input can raise
+  invalid or underflow, so never call corvus with traps unmasked.
+- **A signalling NaN comes back unchanged**, not quieted as `<cmath>`
+  would return it (invalid is raised either way). `lbeta` is the
+  exception: it returns a fresh quiet NaN.
 - **One binary serves every CPU.** Dispatch happens on the first call.
   Unless you raise the baseline: a global `/arch:AVX2` or `-march=...`
   reaches corvus's targets too, so the binary then needs that CPU, and

@@ -1780,8 +1780,12 @@ log1p(x<−1) = NaN, log1p(±0) = ±0 (sign preserved), log1p(+inf) =
 +inf; NaN propagates with payload everywhere (smoke-asserted per lane
 position). DELIBERATE DEVIATION (library-wide): a signaling
 NaN input is returned with its bits unchanged — NOT quieted, unlike
-C99 libm, which would raise invalid and return a qNaN. corvus never
-inspects the quiet bit; payload preservation is the contract. The one
+C99 libm, which returns a qNaN. corvus raises invalid too: the
+signaling NaN still passes through its arithmetic, and only the returned
+bits differ (flags checked on every x86 tier, audit F8; not checked on
+NEON). corvus never inspects the quiet bit; payload preservation is the
+contract. The unchanged bits are confirmed on every x86 tier and on NEON
+(M's edge dump returns `7ff0000000000001` unchanged). The one
 exception is lbeta, whose min/max scrub loses the input bits: it
 documents and delivers a fresh quiet NaN instead.
 

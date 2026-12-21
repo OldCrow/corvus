@@ -204,6 +204,18 @@ Manual alternative (no preset): `cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ni
   `fp_guard_tripwire` (fast flag alone; the build must stop on the
   guard's text). The public-API tests take `CORVUS_FP_FLAGS` too (#78
   I-5). For icpx (`IntelLLVM`), the override is unvalidated.
+- Checking that contraction is off: an A/B build (`-ffp-contract=off`
+  against `fast`) has no signal on AppleClang/NEON. The kernels issue
+  `Mul` and `Add` as separate Highway calls, so Clang never sees an
+  `a*b+c` to fuse, and both builds give the same object (NEON-AUDIT.md F2).
+  The check there, and the stronger one anywhere Clang is used, is a
+  count: the LLVM IR holds no `llvm.fmuladd` and no `contract` flag, and
+  each TU's vector FMA instructions (FMLA/FMLS on arm64) equal its
+  explicit `llvm.fma` calls, with no scalar FMADD family
+  (NEON-AUDIT.md §3.2 has the commands). Done for AppleClang/NEON (M). On
+  clang-cl, Z confirmed only that all 19 TUs carry the flag
+  (compile_commands.json); the count is not run there, nor for GCC or
+  MSVC.
 - Highway: uses system install (1.4+) if `find_package(hwy)` succeeds, else
   FetchContent of a pinned version (network on first configure). The pin
   tracks the version the accuracy audit ran against — bump only with a

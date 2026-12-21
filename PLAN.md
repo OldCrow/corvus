@@ -182,7 +182,20 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   warns; a consumer's `add_compile_options(/clang:-mavx2)` gets the
   NOTICE. USER-GUIDE §5 and ENVIRONMENT.md updated. The NEON CI leg
   (Homebrew Highway) will warn once Homebrew passes 1.4.0, by design.
-- Next: CI on #131, then #130.
+- #130 done on the branch [DERIVED 2026-12-21], docs only (corvus.h
+  comment-only, confirmed against HEAD with comments stripped). corvus.h's
+  common contract now states the signalling-NaN behaviour (bits returned
+  unchanged; invalid may still be raised; lbeta the exception) and the FP
+  environment (round-to-nearest, masked; flags unspecified; cos/sin on
+  SSSE3/SSE2 wrong under directed rounding). ACCURACY.md's sNaN sentence
+  corrected; USER-GUIDE §5; ENVIRONMENT.md's contraction check (IR/object
+  count; A/B is blind on AppleClang/NEON). NEON-AUDIT.md merged from
+  `claude/audit-neon-336e11` with its two corrections and its checklist
+  marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
+  not taken [OPEN: file for v1.5.0 or drop]; M's optional Min/Max guard
+  (NEON-AUDIT.md checklist 4) is not filed [OPEN].
+- Next: one CI run covering #131 and #130 after run 50849221143, then
+  #132.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
