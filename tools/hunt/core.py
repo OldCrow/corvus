@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import math
 import multiprocessing as mp_
+import os
 import random
 import struct
 import subprocess
@@ -126,8 +127,14 @@ def evaluate(lines: Sequence[str], tiers=TIERS) -> dict[str, list[float]]:
     out = {}
     payload = "\n".join(lines) + "\n"
     for tier, build in tiers.items():
-        p = subprocess.run([str(probe_path(build))], input=payload,
-                           capture_output=True, text=True, check=True)
+        # The probe exits 2 if dispatch missed this tier (#129): a build
+        # directory's name is not evidence of the tier it runs.
+        env = dict(os.environ, CORVUS_EXPECT_TARGET=tier)
+        p = subprocess.run([str(probe_path(build))], input=payload, env=env,
+                           capture_output=True, text=True)
+        if p.returncode != 0:
+            raise RuntimeError(f"{tier}: hunt_probe in {build} exited "
+                               f"{p.returncode}: {p.stderr.strip()}")
         vals = p.stdout.split()
         if len(vals) != len(lines) or "?" in vals:
             bad = vals.index("?") if "?" in vals else -1

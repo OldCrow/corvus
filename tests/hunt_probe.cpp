@@ -7,6 +7,9 @@
 // (broadcast, kernel, one lane) evaluates every row; lane independence is guarded by the smoke tests.
 // A census build (CORVUS_ROUTE_CENSUS, #82 T7) appends the routes lane 0
 // took, ` <route>[,<route>...]` or ` -`, for tools/hunt/route_census.py.
+// With CORVUS_EXPECT_TARGET set, a dispatch that missed that tier exits 2
+// before reading input (stderr only: stdout is the result stream), so a
+// hunt run cannot label one tier's results with another's name (#129).
 #include <corvus/corvus.h>
 
 #include <cstdint>
@@ -15,6 +18,8 @@
 #include <cstring>
 #include <span>
 #include <string_view>
+
+#include "expect_target.h"
 
 #if defined(CORVUS_ROUTE_CENSUS)
 #include "src/route_census.h"
@@ -75,6 +80,7 @@ const Entry* Find(std::string_view name) {
 }  // namespace
 
 int main() {
+  if (!corvus_test::ReportAndCheckTarget(/*report=*/false)) return 2;
   char line[512];
   while (std::fgets(line, sizeof line, stdin)) {
     char* p = line;

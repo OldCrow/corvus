@@ -23,12 +23,14 @@
 
 namespace corvus_test {
 
-// Always prints the active target. Returns false only on an explicit mismatch.
-// Safe to call before any kernel call: active_target() goes through the same
-// dynamic-dispatch table, so it resolves the target the kernels will use.
-inline bool ReportAndCheckTarget() {
+// Prints the active target to stdout unless `report` is false (a tool whose
+// stdout is parsed, such as hunt_probe, passes false). Returns false only on
+// an explicit mismatch, which always goes to stderr. Safe to call before any
+// kernel call: active_target() goes through the same dynamic-dispatch table,
+// so it resolves the target the kernels will use.
+inline bool ReportAndCheckTarget(bool report = true) {
   const char* active = corvus::active_target();
-  std::printf("corvus active SIMD target: %s\n", active);
+  if (report) std::printf("corvus active SIMD target: %s\n", active);
 
   // MSVC deprecates std::getenv in favour of _dupenv_s (C4996), which /WX
   // promotes to an error. The concern does not apply here: one read at

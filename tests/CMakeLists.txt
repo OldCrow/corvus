@@ -408,6 +408,13 @@ add_executable(test_span1 test_span1.cpp)
 corvus_test_target(test_span1)
 add_test(NAME span1 COMMAND test_span1)
 
+# IEEE edges by exact bits on every path (span of one, each lane and tail
+# position, in place, long span) and no access outside a span (#129, from the
+# 2026-12 placement audit). Every public span function.
+add_executable(test_edge_paths test_edge_paths.cpp)
+corvus_test_target(test_edge_paths)
+add_test(NAME edge_paths COMMAND test_edge_paths)
+
 add_executable(bench_span1 bench_span1.cpp)
 corvus_test_target(bench_span1)
 # Deliberately not registered with ctest: run manually on a quiet machine.
