@@ -363,7 +363,7 @@ in corvus.
    section 3.2.
 3. [DROPPED, CORRECTED] ~~`lbeta` doc says NaN payload is not preserved; it is.~~ The doc
    is right; see the correction in section 3.1.
-4. [test, optional, not filed] A guard for the Min/Max axis with a seeded defect, if the
+4. [test, filed as #136, v1.5.0] A guard for the Min/Max axis with a seeded defect, if the
    project wants one: build the x86-emulation `ops-inl.h` as a CI leg on any tier and
    `cmp` the edge dump.
 5. [handover to Z, DONE] Diff Z's span-of-one dump against `audit-neon/out/neon-edge.tsv`

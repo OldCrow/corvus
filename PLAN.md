@@ -193,8 +193,8 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   count; A/B is blind on AppleClang/NEON). NEON-AUDIT.md merged from
   `claude/audit-neon-336e11` with its two corrections and its checklist
   marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
-  not taken [OPEN: file for v1.5.0 or drop]; M's optional Min/Max guard
-  (NEON-AUDIT.md checklist 4) is not filed [OPEN].
+  not taken: filed as #135; M's optional Min/Max guard (NEON-AUDIT.md
+  checklist 4) filed as #136; both v1.5.0 [DECIDED, user, 2026-12-21].
 - Next: CI run 50854652043 on `8080629` (#131, #130), then #132.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
@@ -285,7 +285,8 @@ speed figure behind a tuning decision carries a placement mode.
   tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
   #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
 - v1.5.0 "ISA tuning": #121, #111, #22, #134 masked stores (gated on
-  T5), #120's remedy.
+  T5), #120's remedy, #135 mode-independent `Round` on SSSE3/SSE2, #136
+  Min/Max/ConvertTo semantics guard.
 - v1.6.0 "von Mises complement": #19 (was v1.4.0).
 
 Superseded cut of 2026-11-26: v1.3.0 "Scalar paths and ISA tuning"
@@ -516,6 +517,10 @@ and Z's core classes need a quiet sitting.
 - #132 audit coverage gaps, v1.3.0's exit validation.
 - #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
 - #134 masked stores into kernel state, x86 (v1.5.0; F7, gated on T5).
+- #135 `cos`/`sin` under directed rounding on SSSE3/SSE2: a
+  mode-independent `ops::Round` (v1.5.0; F5(a), optional in #130).
+- #136 guard against kernels that depend on ISA-specific `Min`/`Max`/
+  `ConvertTo` semantics (v1.5.0; NEON-AUDIT.md checklist 4).
 
 **Unfiled, still open** (recorded only in closed #82 or here):
 - [OPEN] Four kernel routes neither reached nor argued unreachable, each
