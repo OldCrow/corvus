@@ -129,7 +129,7 @@ bool FlushIsOn() {
 
 int main() {
   if (!corvus_test::ReportAndCheckTarget()) return 2;
-  if (kSet == 0) {
+  if constexpr (kSet == 0) {
     std::printf("fp_env: no flush-mode register access here; skipped\n");
     return 77;
   }
