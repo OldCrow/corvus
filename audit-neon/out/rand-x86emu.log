@@ -1,0 +1,41 @@
+audit-neon/probe_rand.cpp:90:48: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:90:48 
+audit-neon/probe_rand.cpp:90:59: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:90:59 
+audit-neon/probe_rand.cpp:97:60: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:97:60 
+audit-neon/probe_rand.cpp:97:77: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:97:77 
+audit-neon/probe_rand.cpp:109:48: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:109:48 
+audit-neon/probe_rand.cpp:109:61: runtime error: applying non-zero offset 8 to null pointer
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior audit-neon/probe_rand.cpp:109:61 
+active target: NEON  N=100001
+erf          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+erfc         long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+lgamma       long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+erfinv       long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+erfcinv      long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+digamma      long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+trigamma     long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+i0           long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+i1           long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+i0e          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+i1e          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+exp          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+expm1        long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+log          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+log1p        long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+log1pmx      long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+cos          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+sin          long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+gamma_p      long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+gamma_q      long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+lbeta        long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+gamma_p_inv  long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+gamma_q_inv  long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+beta_p       long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+beta_q       long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+beta_p_inv   long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+beta_q_inv   long 0 chunk15 0 chunk15_inplace 0 long_inplace 0 n1..9 0
+total mismatches 0

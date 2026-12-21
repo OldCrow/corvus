@@ -1,0 +1,36 @@
+--- a/src/ops-inl.h
++++ b/src/ops-inl.h
+@@ -184,11 +184,11 @@
+ }
+ template <class V>
+ HWY_INLINE V Min(V a, V b) {
+-  return hn::Min(a, b);
++  return hn::IfThenElse(hn::Lt(a, b), a, b);  // x86 MINPD(a,b): b on NaN or equal
+ }
+ template <class V>
+ HWY_INLINE V Max(V a, V b) {
+-  return hn::Max(a, b);
++  return hn::IfThenElse(hn::Gt(a, b), a, b);  // x86 MAXPD(a,b): b on NaN or equal
+ }
+ template <class V>
+ HWY_INLINE V CopySign(V magn, V sign) {
+@@ -224,7 +224,18 @@
+ // Truncating float->int conversion (exact when the input is integral).
+ template <class DI, class V>
+ HWY_INLINE hn::Vec<DI> ConvertToInt(DI di, V a) {
+-  return hn::ConvertTo(di, a);
++  // x86 (Highway x86_128-inl.h ConvertTo): NaN and < -2^63 -> INT64_MIN,
++  // >= 2^63 -> INT64_MAX, else truncation.
++  const hn::DFromV<V> dd;
++  HWY_ALIGN double in[hn::MaxLanes(dd)];
++  HWY_ALIGN int64_t o[hn::MaxLanes(dd)];
++  hn::Store(a, dd, in);
++  for (size_t i = 0; i < hn::Lanes(dd); ++i) {
++    const double x = in[i];
++    o[i] = (x != x) ? INT64_MIN : (x >= 9223372036854775808.0) ? INT64_MAX
++         : (x < -9223372036854775808.0) ? INT64_MIN : static_cast<int64_t>(x);
++  }
++  return hn::Load(di, o);
+ }
+ template <int kBits, class V>
+ HWY_INLINE V ShiftLeft(V a) {

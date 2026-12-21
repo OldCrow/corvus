@@ -1,0 +1,19 @@
+--- a/src/ops-inl.h
++++ b/src/ops-inl.h
+@@ -183,12 +183,12 @@
+   return hn::Abs(a);
+ }
+ template <class V>
+-HWY_INLINE V Min(V a, V b) {
+-  return hn::Min(a, b);
++HWY_INLINE V Min(V a, V b) {  // CONTROL: NaN-propagating (FMIN semantics)
++  return hn::IfThenElse(hn::IsNaN(a), a, hn::IfThenElse(hn::IsNaN(b), b, hn::Min(a, b)));
+ }
+ template <class V>
+-HWY_INLINE V Max(V a, V b) {
+-  return hn::Max(a, b);
++HWY_INLINE V Max(V a, V b) {  // CONTROL
++  return hn::IfThenElse(hn::IsNaN(a), a, hn::IfThenElse(hn::IsNaN(b), b, hn::Max(a, b)));
+ }
+ template <class V>
+ HWY_INLINE V CopySign(V magn, V sign) {

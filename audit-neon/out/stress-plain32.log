@@ -1,0 +1,1 @@
+processes=1000 threads=32 rounds=5 nonzero_exit=0 tsan_reports=0

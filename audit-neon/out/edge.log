@@ -1,0 +1,29 @@
+active target: NEON
+erf          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+erfc         tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+lgamma       tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+erfinv       tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+erfcinv      tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+digamma      tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+trigamma     tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+i0           tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+i1           tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+i0e          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+i1e          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+exp          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+expm1        tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+log          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+log1p        tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+log1pmx      tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+cos          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+sin          tuples=152  NaNcases=4 nanprop_bad=0 nanpayload_bad=0 | inplace 0/2280 lane 0/9120 long 0/5005 long_inplace 0/5005
+gamma_p      tuples=1089  NaNcases=128 nanprop_bad=0 nanpayload_bad=0 | inplace 0/32670 lane 0/65340 long 0/5005 long_inplace 0/5005
+gamma_q      tuples=1089  NaNcases=128 nanprop_bad=0 nanpayload_bad=0 | inplace 0/32670 lane 0/65340 long 0/5005 long_inplace 0/5005
+lbeta        tuples=1089  NaNcases=128 nanprop_bad=0 nanpayload_bad=0 | inplace 0/32670 lane 0/65340 long 0/5005 long_inplace 0/5005
+gamma_p_inv  tuples=1089  NaNcases=128 nanprop_bad=0 nanpayload_bad=0 | inplace 0/32670 lane 0/65340 long 0/5005 long_inplace 0/5005
+gamma_q_inv  tuples=1089  NaNcases=128 nanprop_bad=0 nanpayload_bad=0 | inplace 0/32670 lane 0/65340 long 0/5005 long_inplace 0/5005
+beta_p       tuples=2197  NaNcases=469 nanprop_bad=0 nanpayload_bad=0 | inplace 0/98865 lane 0/131820 long 0/5005 long_inplace 0/5005
+beta_q       tuples=2197  NaNcases=469 nanprop_bad=0 nanpayload_bad=0 | inplace 0/98865 lane 0/131820 long 0/5005 long_inplace 0/5005
+beta_p_inv   tuples=2197  NaNcases=469 nanprop_bad=0 nanpayload_bad=0 | inplace 0/98865 lane 0/131820 long 0/5005 long_inplace 0/5005
+beta_q_inv   tuples=2197  NaNcases=469 nanprop_bad=0 nanpayload_bad=0 | inplace 0/98865 lane 0/131820 long 0/5005 long_inplace 0/5005
+total cases 1888260, shape mismatches 0
