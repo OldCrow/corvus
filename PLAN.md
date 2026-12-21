@@ -325,7 +325,8 @@ speed figure behind a tuning decision carries a placement mode.
   dependency floors. No kernel arithmetic changes.
 - v1.4.0 "Measurement and placement": #133 bench placement and mandatory
   tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
-  #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
+  #120 (diagnosis and remedy choice), #96 re-read under fixed layout,
+  #137 correct results under FTZ/DAZ (measured entry guard).
 - v1.5.0 "ISA tuning": #121, #111, #22, #134 masked stores (gated on
   T5), #120's remedy, #135 mode-independent `Round` on SSSE3/SSE2, #136
   Min/Max/ConvertTo semantics guard.
@@ -558,6 +559,9 @@ and Z's core classes need a quiet sitting.
 - #131 build notices: consumer ISA flags, non-pin Highway (v1.3.0; F6, F10).
 - #132 audit coverage gaps, v1.3.0's exit validation.
 - #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
+- #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
+  entry, measured (v1.4.0; #132's DAZ sweep) [DECIDED, user, 2026-12-21:
+  v1.3.0 documents the limit only].
 - #134 masked stores into kernel state, x86 (v1.5.0; F7, gated on T5).
 - #135 `cos`/`sin` under directed rounding on SSSE3/SSE2: a
   mode-independent `ops::Round` (v1.5.0; F5(a), optional in #130).
