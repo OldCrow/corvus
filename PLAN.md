@@ -277,9 +277,8 @@ and concurrent first dispatch under TSan. Report: `docs/NEON-AUDIT.md`,
 merged into Z's report. NEON-only items done 2026-12-20 (worktree branch
 `claude/audit-neon-336e11`, report and probes uncommitted): no wrong
 result, race or contraction; NaN-semantics differential bit-identical.
-Highway 1.4.0 on A64 uses FMINNM/FMAXNM (NaN-ignoring), so
-NUMERICAL-DOCTRINE.md's masked-lanes rule ("ARM fmin propagates it")
-needs a docs fix [OPEN]. [OPEN] Part 1's NEON edge sweep waits for Z's
+Highway 1.4.0 on A64 uses FMINNM/FMAXNM (NaN-ignoring);
+NUMERICAL-DOCTRINE.md's masked-lanes rule now says so. [OPEN] Part 1's NEON edge sweep waits for Z's
 probe harness, so both targets run identical inputs and diff bits; M
 timing (P/E cores, offset sensitivity) needs a quiet sitting.
 

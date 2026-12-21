@@ -133,9 +133,12 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   whose index derives from lane VALUES (e.g. erf's round(ac*256); unlike
   log_dd's bit-masked slot index, which is bounded by construction) must
   have its input NaN/domain-scrubbed first — a discarded lane's NaN
-  otherwise reaches the index or not by platform accident (x86 minpd
-  drops NaN, ARM fmin propagates it and fcvtzs(NaN) = 0), and Highway's
-  debug bounds assert can trip. erfc.cpp's nan mask and erfinv's
+  otherwise reaches the index or not by platform accident, and Highway's
+  debug bounds assert can trip. Highway 1.4.0's Min/Max and ConvertTo
+  disagree across ISAs on NaN: x86 minpd/maxpd return the second operand,
+  so Min(NaN, c) = c but Min(c, NaN) = NaN; A64 uses fminnm/fmaxnm,
+  which return the number from either side; ConvertTo(NaN) is INT64_MIN
+  on x86 (cvttsd2si) and 0 on A64 (fcvtzs). erfc.cpp's nan mask and erfinv's
   HalleyMid scrub are the pattern.
 - The non-FMA fallback in ops::SquareLow/ProdLow is Dekker's split, and its
   intermediate a*(2^27+1) OVERFLOWS for |a| > 2^996 (~6.7e299). A kernel
