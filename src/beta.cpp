@@ -72,6 +72,11 @@ static double BetaQScalarImpl(double a, double b, double x) {
       a, b, x);
 }
 
+static double LbetaScalarImpl(double a, double b) {
+  return DriveScalarBinary(
+      [](auto d, auto va, auto vb) { return LbetaVec(d, va, vb); }, a, b);
+}
+
 }  // namespace HWY_NAMESPACE
 }  // namespace corvus
 HWY_AFTER_NAMESPACE();
@@ -112,6 +117,7 @@ void lbeta(std::span<const double> a, std::span<const double> b,
 
 HWY_EXPORT(BetaPScalarImpl);
 HWY_EXPORT(BetaQScalarImpl);
+HWY_EXPORT(LbetaScalarImpl);
 
 double beta_p(double a, double b, double x) noexcept {
   return HWY_DYNAMIC_DISPATCH(BetaPScalarImpl)(a, b, x);
@@ -119,6 +125,10 @@ double beta_p(double a, double b, double x) noexcept {
 
 double beta_q(double a, double b, double x) noexcept {
   return HWY_DYNAMIC_DISPATCH(BetaQScalarImpl)(a, b, x);
+}
+
+double lbeta(double a, double b) noexcept {
+  return HWY_DYNAMIC_DISPATCH(LbetaScalarImpl)(a, b);
 }
 
 }  // namespace corvus

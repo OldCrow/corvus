@@ -206,22 +206,28 @@ std::vector<double> a(x.size(), 3.5);
 corvus::gamma_p(a, x, out);
 ```
 
-The incomplete gamma and beta family — `gamma_p`, `gamma_q`, `beta_p`,
-`beta_q` and their inverses — also has scalar entry points for callers that
-have one point, such as a scalar CDF or a quantile solve:
+Every function also has a scalar entry point for callers that have one
+point, such as a scalar CDF, a quantile solve or a normalising constant:
 
 ```cpp
 double p = corvus::gamma_p(3.5, 2.0);       // same bits as the span form
 double x = corvus::gamma_p_inv(3.5, p);
+double c = corvus::lbeta(2.5, 4.0);
+double t = corvus::erfc(-z / std::numbers::sqrt2) / 2;
 ```
 
 They return exactly what the span form returns for a length-1 span, and
 cost one vector's evaluation of the point's region — the right call for one
-point, the wrong one for a loop. One consequence for generic code: these
-names are now overload sets, so a template that deduces a function type
-from `corvus::gamma_p` needs the span form named explicitly
-(`static_cast<void (*)(std::span<const double>, std::span<const double>,
-std::span<double>)>(corvus::gamma_p)`) or a lambda.
+point, the wrong one for a loop. Two consequences:
+
+- **Qualify the call.** `erf`, `erfc`, `lgamma`, `exp`, `expm1`, `log`,
+  `log1p`, `cos` and `sin` share their names with `<cmath>`. Write
+  `corvus::erf(x)`; after `using namespace corvus;` an unqualified `erf(x)`
+  is ambiguous with `::erf` and does not compile.
+- **Generic code needs the overload named.** Every name is an overload set,
+  so a template that deduces a function type from `corvus::erf` needs the
+  form picked explicitly (`static_cast<void (*)(std::span<const double>,
+  std::span<double>)>(corvus::erf)`) or a lambda.
 
 Things worth knowing:
 
@@ -459,6 +465,22 @@ instruction set is actually running. Bounds are validated per tier, so knowing
 the tier is the first step in reproducing anything — and on Windows the
 compiler you built with silently decides the answer (see the platform notes in
 the README).
+
+**Pin the tier when you need the same bits on every machine.** Results can
+differ in the last bit between tiers (the tiers with fused multiply-add and
+those without round some steps differently). To reproduce one tier's results
+everywhere, or to compare two tiers on one machine, limit dispatch at startup:
+
+```cpp
+if (!corvus::limit_target("SSE4")) { /* not compiled in, or this CPU can't run it */ }
+// ... every corvus call now runs at SSE4, the same bits as an SSE4-only build
+corvus::clear_target_limit();   // back to the best tier
+```
+
+The name is what `active_target()` prints. The limit is process-wide and not
+thread-safe: set it while no other thread is inside corvus. It goes through
+Highway's own target mask, so it also limits any other code in your process
+that dispatches through the same Highway library.
 
 ---
 

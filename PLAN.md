@@ -125,10 +125,7 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   no environment variable.
 
 **Not yet known [OPEN]**
-- #128's concurrency contract (Highway's dispatch state is one process-wide
-  atomic, shared with any other Highway user in the process, libstats'
-  own kernels included); whether a cap below the baseline (SSE2 on
-  x86-64, NEON on arm64) is refused or clamps.
+- #128 on NEON: which names below NEON a NEON build accepts (M owes).
 - Whether the audit evidence (`build-audit-evidence/`, git-ignored in the
   audit worktree) should be copied into `docs/bench-evidence/` so #132's
   probes are reproducible from the repo, or rewritten as tests.
@@ -151,7 +148,27 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
 - [OPEN] The guard's cost in CI's Debug ASan+UBSan build (the #53 guards
   take ~9 min there; the job's timeout is 35 min): read it on the first
   CI run.
-- Next: #110 and #128 together (one API review).
+- #128 and #110 done on the branch [DERIVED 2026-12-21, Z], awaiting CI.
+  `limit_target(name)` (src/target.cpp) looks the name up in corvus's own
+  compiled `HWY_TARGETS`, refuses it unless `hwy::SupportedTargets()`
+  (with any earlier limit lifted) has it, then calls
+  `hwy::DisableTargets(bit - 1)`, which disables every better target and
+  resets dispatch. Contract in corvus.h: not thread-safe, process-wide,
+  shared with any other user of the same Highway library;
+  `clear_target_limit()` clears that mask whoever set it. Below the
+  baseline there is nothing to clamp to: a name not compiled in is
+  refused. `tests/test_target_limit.cpp` (ctest `target_limit`, `$gates`)
+  checks the name and cos(1)'s FMA-dependent last bit per accepted tier,
+  refusals, and clear. #110: 19 `double f(double...)` overloads through
+  `DriveScalarUnary` / `DriveScalarBinary` (lbeta); `test_edge_paths`
+  now checks each of the 27 scalar entry points against the span of one
+  on every row (a seeded `+ 0.0` in the scalar path fails it, 37
+  failures). USER-GUIDE §5 (scalar, `<cmath>` name clash) and §9
+  (pinning the tier). Z: 43 of 43 on all 7 tiers, `CORVUS_WERROR=ON`, 0
+  warnings. Criterion 6 on Z: the audit's Part 3 probe (1,888,260 cases)
+  run under `limit_target` at AVX3_ZEN4, AVX2, SSE4, SSSE3 and SSE2 is
+  byte-identical to the compile-time-capped dumps.
+- Next: CI on a PR, then #131.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors

@@ -24,6 +24,15 @@ static void ErfcinvImpl(const double* pin, double* pout, size_t n) {
   DriveUnary([](auto d, auto x) { return ErfcinvVec(d, x); }, in, out);
 }
 
+// Scalar entry points (#110): the span-of-one path, without the span.
+static double ErfinvScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return ErfinvVec(d, x); }, v);
+}
+
+static double ErfcinvScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return ErfcinvVec(d, x); }, v);
+}
+
 }  // namespace HWY_NAMESPACE
 }  // namespace corvus
 HWY_AFTER_NAMESPACE();
@@ -47,6 +56,17 @@ void erfinv(std::span<const double> in, std::span<double> out) noexcept {
 void erfcinv(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
   HWY_DYNAMIC_DISPATCH(ErfcinvImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(ErfinvScalarImpl);
+HWY_EXPORT(ErfcinvScalarImpl);
+
+double erfinv(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(ErfinvScalarImpl)(x);
+}
+
+double erfcinv(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(ErfcinvScalarImpl)(x);
 }
 
 }  // namespace corvus

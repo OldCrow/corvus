@@ -18,6 +18,11 @@ static void LgammaImpl(const double* pin, double* pout, size_t n) {
   DriveUnary([](auto d, auto x) { return LgammaVec(d, x); }, in, out);
 }
 
+// Scalar entry points (#110): the span-of-one path, without the span.
+static double LgammaScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return LgammaVec(d, x); }, v);
+}
+
 }  // namespace HWY_NAMESPACE
 }  // namespace corvus
 HWY_AFTER_NAMESPACE();
@@ -35,6 +40,12 @@ HWY_EXPORT(LgammaImpl);
 void lgamma(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
   HWY_DYNAMIC_DISPATCH(LgammaImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(LgammaScalarImpl);
+
+double lgamma(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(LgammaScalarImpl)(x);
 }
 
 }  // namespace corvus

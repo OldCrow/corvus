@@ -415,6 +415,12 @@ add_executable(test_edge_paths test_edge_paths.cpp)
 corvus_test_target(test_edge_paths)
 add_test(NAME edge_paths COMMAND test_edge_paths)
 
+# Run-time target limit (#128): limit_target() moves active_target() and the
+# kernels, a refused name changes nothing, clear_target_limit() restores.
+add_executable(test_target_limit test_target_limit.cpp)
+corvus_test_target(test_target_limit)
+add_test(NAME target_limit COMMAND test_target_limit)
+
 add_executable(bench_span1 bench_span1.cpp)
 corvus_test_target(bench_span1)
 # Deliberately not registered with ctest: run manually on a quiet machine.

@@ -24,9 +24,57 @@ static const char* TargetNameImpl() { return op::TargetName(); }
 HWY_AFTER_NAMESPACE();
 
 #if HWY_ONCE
+#include <cstdint>
+#include <cstring>
+
 namespace corvus {
 
 HWY_EXPORT(TargetNameImpl);
+
+namespace {
+
+// The Highway target bit compiled into corvus whose name is `name`, or 0.
+// HWY_TARGETS here is corvus's compiled set (CORVUS_DISABLED_TARGETS reaches
+// it as HWY_DISABLED_TARGETS), so a target the build excluded is not found.
+int64_t CompiledTarget(const char* name) {
+  for (int64_t t = HWY_TARGETS; t != 0; t &= t - 1) {
+    const int64_t bit = t & -t;
+    if (std::strcmp(hwy::TargetName(bit), name) == 0) return bit;
+  }
+  return 0;
+}
+
+// The mask last passed to hwy::DisableTargets by limit_target, so a refused
+// call can restore it. Not atomic: the contract (corvus.h) forbids calling
+// limit_target or clear_target_limit concurrently with any corvus call.
+int64_t g_disabled = 0;
+
+}  // namespace
+
+bool limit_target(const char* name) noexcept {
+  if (name == nullptr) return false;
+  const int64_t bit = CompiledTarget(name);
+  if (bit == 0) return false;
+  // Is `bit` runnable on this CPU? SupportedTargets() honours the current
+  // DisableTargets mask, so lift it for the question and restore on refusal.
+  hwy::DisableTargets(0);
+  if ((hwy::SupportedTargets() & bit) == 0) {
+    hwy::DisableTargets(g_disabled);
+    return false;
+  }
+  // Highway orders targets best-first by bit value: every bit below `bit`
+  // is a better target. Disabling them leaves `bit` the best runnable one.
+  // DisableTargets also resets dispatch, so each HWY_DYNAMIC_DISPATCH
+  // re-selects on its next call, in every family's translation unit.
+  g_disabled = bit - 1;
+  hwy::DisableTargets(g_disabled);
+  return true;
+}
+
+void clear_target_limit() noexcept {
+  g_disabled = 0;
+  hwy::DisableTargets(0);
+}
 
 // The dispatch call stays INSIDE namespace corvus: with a single compiled
 // target (the SSE2 cap) Highway collapses HWY_DYNAMIC_DISPATCH to

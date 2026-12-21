@@ -24,6 +24,15 @@ static void SinImpl(const double* pin, double* pout, size_t n) {
   DriveUnary([](auto d, auto x) { return SinVec(d, x); }, in, out);
 }
 
+// Scalar entry points (#110): the span-of-one path, without the span.
+static double CosScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return CosVec(d, x); }, v);
+}
+
+static double SinScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return SinVec(d, x); }, v);
+}
+
 }  // namespace HWY_NAMESPACE
 }  // namespace corvus
 HWY_AFTER_NAMESPACE();
@@ -47,6 +56,17 @@ void cos(std::span<const double> in, std::span<double> out) noexcept {
 void sin(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
   HWY_DYNAMIC_DISPATCH(SinImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(CosScalarImpl);
+HWY_EXPORT(SinScalarImpl);
+
+double cos(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(CosScalarImpl)(x);
+}
+
+double sin(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(SinScalarImpl)(x);
 }
 
 }  // namespace corvus

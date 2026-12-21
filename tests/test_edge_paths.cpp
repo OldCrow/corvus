@@ -5,7 +5,8 @@
 // region-spanning finite values (all values for unary functions, all pairs
 // for binary ones, all triples of the special pool for ternary ones):
 //
-//  1. Reference: each row evaluated as a span of one.
+//  1. Reference: each row evaluated as a span of one; the scalar entry point
+//     (double f(double...)) must return the same bits.
 //  2. NaN contract (include/corvus/corvus.h): a NaN argument returns the LAST
 //     NaN argument's bits exactly, payload and sign included, and a
 //     signalling NaN passes through unquieted (docs/ACCURACY.md, "deliberate
@@ -56,10 +57,14 @@ struct Fn {
   void (*u1)(S, O) noexcept;
   void (*u2)(S, S, O) noexcept;
   void (*u3)(S, S, S, O) noexcept;
+  // Scalar entry points (#42, #110): same bits as a span of one.
+  double (*s1)(double) noexcept;
+  double (*s2)(double, double) noexcept;
+  double (*s3)(double, double, double) noexcept;
 };
-#define F1(n) {#n, 1, corvus::n, nullptr, nullptr}
-#define F2(n) {#n, 2, nullptr, corvus::n, nullptr}
-#define F3(n) {#n, 3, nullptr, nullptr, corvus::n}
+#define F1(n) {#n, 1, corvus::n, nullptr, nullptr, corvus::n, nullptr, nullptr}
+#define F2(n) {#n, 2, nullptr, corvus::n, nullptr, nullptr, corvus::n, nullptr}
+#define F3(n) {#n, 3, nullptr, nullptr, corvus::n, nullptr, nullptr, corvus::n}
 const Fn kFns[] = {
     F1(erf),         F1(erfc),        F1(lgamma), F1(erfinv),  F1(erfcinv),
     F1(digamma),     F1(trigamma),    F1(i0),     F1(i1),      F1(i0e),
@@ -256,6 +261,14 @@ void CheckFunction(const Fn& f, const std::vector<double>& vals, Arena* ar) {
     c[r] = vals[(r / nv / nv) % nv];
   }
   for (size_t r = 0; r < rows; ++r) Call(f, &a[r], &b[r], &c[r], &ref[r], 1);
+
+  // 1b. The scalar entry point returns the span-of-one bits.
+  for (size_t r = 0; r < rows; ++r) {
+    const double s = f.arity == 1   ? f.s1(a[r])
+                     : f.arity == 2 ? f.s2(a[r], b[r])
+                                    : f.s3(a[r], b[r], c[r]);
+    if (Bits(s) != Bits(ref[r])) Fail(f.name, "scalar entry", 1, r, s, ref[r]);
+  }
 
   // 2. NaN contract.
   const bool is_lbeta = std::strcmp(f.name, "lbeta") == 0;

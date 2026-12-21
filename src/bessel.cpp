@@ -44,6 +44,23 @@ static void I1eImpl(const double* pin, double* pout, size_t n) {
   DriveUnary([](auto d, auto x) { return BesselNu1(d, x).scaled; }, in, out);
 }
 
+// Scalar entry points (#110): the span-of-one path, without the span.
+static double I0ScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return BesselNu0(d, x).unscaled; }, v);
+}
+
+static double I0eScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return BesselNu0(d, x).scaled; }, v);
+}
+
+static double I1ScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return BesselNu1(d, x).unscaled; }, v);
+}
+
+static double I1eScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return BesselNu1(d, x).scaled; }, v);
+}
+
 }  // namespace HWY_NAMESPACE
 }  // namespace corvus
 HWY_AFTER_NAMESPACE();
@@ -79,6 +96,27 @@ void i1(std::span<const double> in, std::span<double> out) noexcept {
 void i1e(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
   HWY_DYNAMIC_DISPATCH(I1eImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(I0ScalarImpl);
+HWY_EXPORT(I0eScalarImpl);
+HWY_EXPORT(I1ScalarImpl);
+HWY_EXPORT(I1eScalarImpl);
+
+double i0(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(I0ScalarImpl)(x);
+}
+
+double i0e(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(I0eScalarImpl)(x);
+}
+
+double i1(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(I1ScalarImpl)(x);
+}
+
+double i1e(double x) noexcept {
+  return HWY_DYNAMIC_DISPATCH(I1eScalarImpl)(x);
 }
 
 }  // namespace corvus
