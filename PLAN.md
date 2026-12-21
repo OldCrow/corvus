@@ -195,7 +195,49 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
   not taken: filed as #135; M's optional Min/Max guard (NEON-AUDIT.md
   checklist 4) filed as #136; both v1.5.0 [DECIDED, user, 2026-12-21].
-- Next: CI run 50854652043 on `8080629` (#131, #130), then #132.
+- #132, Z's items [DERIVED 2026-12-21, Z; uncommitted while the user was
+  away]. Probes in the scratchpad (`g132/`), not in the repo:
+  - Gather index range: CONFIRMED in bounds. `ops::GatherIndex` patched
+    in a scratch copy to record the lowest and highest index over ALL
+    lanes, masked-off and padding included; the edge probe with all paths
+    on 7 tiers (0 path mismatches): every table's last index touched is
+    its last element (kErfTable 4,611, kExpTable* and kLogTable* 128,
+    kTrigPhTab* 1,001, kLgammaTab 1,947). `kBetaLnFact*` is not reached
+    by the edge rows (no min(a, b) in (2.5, 16]); a targeted probe on
+    every tier with NaN, inf, huge and negative lanes beside it reads
+    indices 2-16 of 17 at all 14 sites. Both callers scrub before
+    `ConvertToInt`.
+  - DAZ/FTZ over the edge rows, 7 tiers: path identity holds (0
+    mismatches); 41,888 differences are f(subnormal as zero), 2,380
+    flushed subnormal results. 2,139 more come from normal inputs whose
+    intermediates pass through the subnormal range: erf(|x| < 2^-967)
+    returns +-0; beta_p_inv/beta_q_inv with a shape at DBL_MIN or near
+    DBL_MAX lose most digits (161 + 161 rows per tier); beta_p on SSE
+    tiers 6 rows ~1e-8 relative; gamma_p_inv/gamma_q_inv with subnormal
+    a return a number where a = 0 is a domain NaN. DAZ/FTZ is outside
+    the contract: corvus.h's environment bullet and USER-GUIDE §5 now
+    say so (uncommitted, comment-only in corvus.h).
+  - Evidence: probe sources, logs and result TSVs in the git-ignored
+    `build-audit-evidence/g132/`.
+  - MSVC 19.52 (Ninja, Release): all 19 TUs `/fp:precise`, no `/arch`,
+    capped at AVX2 as designed; the edge probe passes path identity on
+    AVX2, SSE4, SSSE3, SSE2, and its span-of-one bits equal clang-cl's on
+    all 87,927 rows of each.
+  - Oracle, beta_p_inv and beta_q_inv, all 4,332 edge rows each, 7 tiers
+    (tiers agree on every row): 3 + 10 flagged, all within contract. 8
+    are a = b tiny with p or q next to 1/2, the backward regime
+    (corvus.h): F(x) within 1 ulp of p or q. 5 have b at or near DBL_MAX
+    with q tiny, where the oracle is uncertified and its reference wrong;
+    checked against I_x(a, b) = P(a, bx) + O(1/b) at 80 digits, corvus
+    is within 0.45 ulp forward (the subnormal one correctly rounded). 54
+    + 61 rows stay uncertified (oracle timeout, OverflowError,
+    MemoryError).
+  - AVX3_SPR / AVX10_2 under Intel SDE: not run (optional).
+- #131 and #130 closed [DERIVED 2026-12-21]: CI run 50854652043 on
+  `8080629` green on every leg (the NEON job re-run after its first
+  attempt got no runner).
+- #132 still owes: M (NEON on Z's edge rows), I (GCC build flags and
+  contraction diff, x86 TSan); optional SDE run on Z.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors

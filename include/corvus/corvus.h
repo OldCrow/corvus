@@ -32,8 +32,12 @@
 ///    x86). The exception is lbeta, which returns a fresh quiet NaN for any
 ///    NaN input.
 ///  - Floating-point environment: results and bounds hold in the default
-///    environment, round-to-nearest with exceptions masked. corvus neither
-///    reads nor changes the environment. Under a directed rounding mode most
+///    environment, round-to-nearest with exceptions masked and subnormals
+///    honoured (DAZ and FTZ off). corvus neither reads nor changes the
+///    environment. Under DAZ/FTZ some kernels scale tiny values through the
+///    subnormal range, so results can be wrong for inputs that are not
+///    themselves subnormal (erf of |x| below about 2^-967 returns 0; beta
+///    inverses with a shape at DBL_MIN or near DBL_MAX lose digits). Under a directed rounding mode most
 ///    functions stay within 2 ulp of their round-to-nearest result, but cos
 ///    and sin on SSSE3 and SSE2 can be off by millions of ulp. Status flags
 ///    are unspecified: lanes outside a region still run its arithmetic, so a
