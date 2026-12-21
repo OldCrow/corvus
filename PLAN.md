@@ -260,6 +260,15 @@ REPORT.md). Rerun takes about a minute.
 
 ## Open items
 
+**Audit: IEEE edge cases, placement, SIMD and threading [OPEN; decided,
+user, 2026-12-20/21]:** run it in a fresh session with its own subagents,
+from the brief [docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md](docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md).
+It carries the libstats audits' findings (a public `vector_pow` wrong on
+four tiers, results changing at size thresholds, 4K aliasing in a corvus
+`erf` bench, Z's two core classes, the SIMD cap not reaching corvus). Full
+IEEE compliance on every edge case, every target and every size comes
+first. Report: `docs/PLACEMENT-SIMD-THREADING-AUDIT.md`.
+
 **Open issues** (each carries its trigger and detail):
 - #18 erfcx (P2; no filed need).
 - #19 von Mises ratio complement 1 − I₁/I₀ in dd (v1.4.0; filed need,
