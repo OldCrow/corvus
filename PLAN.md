@@ -119,7 +119,23 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
 - Whether `test_edge_paths`'s 12-second run fits CI's per-tier budget on
   every leg, or needs a reduced CI mode.
 
-**Status:** branch created; no issue started.
+**Status [DERIVED 2026-12-21]:**
+- #129 done on the branch, awaiting a CI run (CI runs on a PR, not on a
+  dev-branch push). `tests/test_edge_paths.cpp` (ctest `edge_paths`, and
+  `$gates` in sweep_tiers.ps1; like `span1` it is not a ULP-report step)
+  widens the audit's 21-value pool with 59 region-spanning finite values
+  for unary and binary functions, and adds a whole-pool long span. Z: 42
+  of 42 on AVX3_ZEN4 and the AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 caps,
+  tier-asserted, `CORVUS_WERROR=ON`, 0 warnings; the guard takes 10 s
+  natively. Built against the audit's seeded defects it fails all three
+  (M1 9,234 failures, M2 access violation, M3 825,138) and passes clean.
+  `test_span1` now compares NaNs by exact bits (passes on all 7 tiers).
+  `hunt_probe` exits 2 on a tier mismatch (stderr only) and
+  `tools/hunt/core.py` sets `CORVUS_EXPECT_TARGET` per tier.
+- [OPEN] The guard's cost in CI's Debug ASan+UBSan build (the #53 guards
+  take ~9 min there; the job's timeout is 35 min): read it on the first
+  CI run.
+- Next: #110 and #128 together (one API review).
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
