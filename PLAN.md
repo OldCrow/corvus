@@ -109,10 +109,26 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
 measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
 
+**API decisions [DECIDED, user, 2026-12-21]**
+- #110: scalar entry points for all 19 span-only functions (`erf`, `erfc`,
+  `lgamma`, `erfinv`, `erfcinv`, `lbeta`, `digamma`, `trigamma`, `i0`,
+  `i1`, `i0e`, `i1e`, `exp`, `expm1`, `log`, `log1p`, `log1pmx`, `cos`,
+  `sin`), `[[nodiscard]] double f(double...) noexcept`, same bits as a
+  span of one. Method: #42's dispatched `ScalarImpl` (broadcast, the same
+  kernel, lane 0); no narrow-lane kernel in v1.3.0 (a speed change for
+  v1.5.0 if wanted). Document the `std::` name hazard for
+  `using namespace corvus` callers.
+- #128: by target name, `[[nodiscard]] bool limit_target(const char*
+  name) noexcept` with the names `active_target()` prints, and
+  `void clear_target_limit() noexcept`; unknown or uncompiled name →
+  false, nothing changed. No Highway type in the public header. API only:
+  no environment variable.
+
 **Not yet known [OPEN]**
-- #128's API shape: a cap by target name, by Highway bitmask, or by
-  "highest allowed"; its interaction with concurrent calls; whether a cap
-  below the machine's baseline (SSE2 on x86-64, NEON on arm64) is legal.
+- #128's concurrency contract (Highway's dispatch state is one process-wide
+  atomic, shared with any other Highway user in the process, libstats'
+  own kernels included); whether a cap below the baseline (SSE2 on
+  x86-64, NEON on arm64) is refused or clamps.
 - Whether the audit evidence (`build-audit-evidence/`, git-ignored in the
   audit worktree) should be copied into `docs/bench-evidence/` so #132's
   probes are reproducible from the repo, or rewritten as tests.
