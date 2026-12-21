@@ -110,7 +110,12 @@ user adding `/arch:AVX2` (natural for a SIMD library) would silently fuse
 the dd layer's TwoSum/Fast2Sum. Rejecting user `/arch:` flags at
 configure was considered and declined: on the enforced floor
 `/fp:precise` does not contract regardless of `/arch:`, so the flag is
-harmless there and policing it adds nothing. The IntelLLVM branch of the
+harmless there and policing it adds nothing. It does change what is
+compiled, though: since #131 (audit F6) configure names any `/arch:`,
+`-march`, `-mcpu` or `-m<isa>` flag corvus's targets inherit, because
+the flag raises every Highway target's baseline (below it nothing is
+built; SSE4 and SSSE3 come out VEX-encoded). The check is
+`corvus_isa_flags` in `cmake/ToolchainGuard.cmake`. The IntelLLVM branch of the
 contraction regex is unvalidated, because no icpx machine is in the
 fleet. Since #78 it gets `-fno-fast-math` against icpx's default
 `-fp-model=fast`, and `src/fp_guard.h` refuses the build if that override
@@ -202,7 +207,10 @@ Manual alternative (no preset): `cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ni
 - Highway: uses system install (1.4+) if `find_package(hwy)` succeeds, else
   FetchContent of a pinned version (network on first configure). The pin
   tracks the version the accuracy audit ran against — bump only with a
-  revalidation pass.
+  revalidation pass. `CORVUS_HWY_PIN` in `cmake/FindOrFetchHighway.cmake`
+  holds it; a system Highway at any other version configures with a
+  warning (#131, audit F10). `-DCMAKE_DISABLE_FIND_PACKAGE_hwy=ON` skips
+  the system install and fetches the pin.
 
 ## CMake standard
 

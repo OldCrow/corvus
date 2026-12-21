@@ -171,7 +171,18 @@ measurement); #110 is surface, not speed, after v1.2.1 (Milestones below).
   warnings. Criterion 6 on Z: the audit's Part 3 probe (1,888,260 cases)
   run under `limit_target` at AVX3_ZEN4, AVX2, SSE4, SSSE3 and SSE2 is
   byte-identical to the compile-time-capped dumps.
-- Next: CI run 50849221143 on `82419bd`, then #131.
+- #131 done on the branch [DERIVED 2026-12-21, Z], awaiting CI.
+  `corvus_isa_flags` and `corvus_highway_pin_verdict`
+  (cmake/ToolchainGuard.cmake, script-tested in `toolchain_guard`, which
+  fails on wrong expectations) feed two configure messages in
+  CMakeLists.txt, WARNING top-level and NOTICE from a consumer: an ISA
+  flag in `CMAKE_CXX_FLAGS[_<CONFIG>]` or the directory's compile options
+  (F6), and a system Highway other than `CORVUS_HWY_PIN` (F10). Z: plain
+  preset silent; `/arch:AVX2` warns; a stand-in Highway 1.5.0 package
+  warns; a consumer's `add_compile_options(/clang:-mavx2)` gets the
+  NOTICE. USER-GUIDE §5 and ENVIRONMENT.md updated. The NEON CI leg
+  (Homebrew Highway) will warn once Homebrew passes 1.4.0, by design.
+- Next: CI on #131, then #130.
 
 **Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
 #125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors

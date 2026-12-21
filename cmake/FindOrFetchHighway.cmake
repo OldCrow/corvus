@@ -11,6 +11,11 @@
 # together with the pin and a revalidation pass, here and in
 # cmake/corvus-config.cmake.in's find_dependency.
 
+# The version every accuracy bound was measured against. A system Highway
+# at the floor but not this version is accepted with a warning (#131,
+# CMakeLists.txt beside the toolchain guard).
+set(CORVUS_HWY_PIN 1.4.0)
+
 find_package(hwy 1.4 CONFIG QUIET)
 
 if(hwy_FOUND)
@@ -58,12 +63,12 @@ else()
   # (installed Highway is an imported target and gets this implicitly).
   FetchContent_Declare(highway
     GIT_REPOSITORY https://github.com/google/highway.git
-    GIT_TAG        1.4.0
+    GIT_TAG        ${CORVUS_HWY_PIN}
     GIT_SHALLOW    TRUE
     SYSTEM)
   FetchContent_MakeAvailable(highway)
   set(CORVUS_HWY_PROVIDER "fetched")
-  message(STATUS "corvus: fetched Highway 1.4.0 via FetchContent")
+  message(STATUS "corvus: fetched Highway ${CORVUS_HWY_PIN} via FetchContent")
 endif()
 
 if(TARGET hwy AND NOT TARGET hwy::hwy)

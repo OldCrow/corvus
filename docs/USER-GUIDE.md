@@ -243,6 +243,9 @@ Things worth knowing:
   `noexcept`, so the promise is compile-checked, not just
   documented.
 - **One binary serves every CPU.** Dispatch happens on the first call.
+  Unless you raise the baseline: a global `/arch:AVX2` or `-march=...`
+  reaches corvus's targets too, so the binary then needs that CPU, and
+  configure says so. Put such flags on your own targets instead.
 
 ---
 

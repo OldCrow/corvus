@@ -343,6 +343,55 @@ elseif(corvus_toolchain STREQUAL "MSVC_CAP")
     "cap without upstream support.")
 endif()
 
+# Two choices that build and pass but leave corvus off its validated state
+# (#131, audit F6 and F10). Both are the builder's to make, so neither is
+# fatal; top-level they are WARNINGs, from a consuming project NOTICEs.
+if(PROJECT_IS_TOP_LEVEL)
+  set(corvus_notice_level WARNING)
+else()
+  set(corvus_notice_level NOTICE)
+endif()
+
+# F6: a flag that raises the ISA baseline reaches every Highway target. Read
+# what corvus's own targets inherit: the global flags (each config's too,
+# under a multi-config generator) and this directory's compile options,
+# which include a parent's add_compile_options().
+set(corvus_inherited_flags "${CMAKE_CXX_FLAGS}")
+if(CMAKE_CONFIGURATION_TYPES)
+  set(corvus_flag_configs ${CMAKE_CONFIGURATION_TYPES})
+else()
+  set(corvus_flag_configs ${CMAKE_BUILD_TYPE})
+endif()
+foreach(corvus_cfg IN LISTS corvus_flag_configs)
+  string(TOUPPER "${corvus_cfg}" corvus_cfg)
+  string(APPEND corvus_inherited_flags " ${CMAKE_CXX_FLAGS_${corvus_cfg}}")
+endforeach()
+get_directory_property(corvus_dir_options COMPILE_OPTIONS)
+string(APPEND corvus_inherited_flags " ${corvus_dir_options}")
+corvus_isa_flags(corvus_isa "${corvus_inherited_flags}")
+if(corvus_isa)
+  list(JOIN corvus_isa " " corvus_isa)
+  message(${corvus_notice_level}
+    "corvus: ${corvus_isa} raises the instruction-set baseline of every SIMD "
+    "target corvus compiles. Targets below it are not built, and those named "
+    "for an older tier (SSE4, SSSE3) are compiled with the newer encoding, so "
+    "active_target() can name a tier the code cannot run on. Results are "
+    "unchanged; the binary just needs the flag's CPU. To keep every tier, "
+    "apply the flag to your own targets rather than globally.")
+endif()
+
+# F10: a system Highway other than the pin.
+if(CORVUS_HWY_PROVIDER STREQUAL "system")
+  corvus_highway_pin_verdict(corvus_hwy_pin "${hwy_VERSION}" "${CORVUS_HWY_PIN}")
+  if(corvus_hwy_pin STREQUAL "OTHER")
+    message(${corvus_notice_level}
+      "corvus: using system Highway ${hwy_VERSION}; every corvus accuracy bound "
+      "was measured with Highway ${CORVUS_HWY_PIN}. Results should hold, but "
+      "they are not validated: run the test suite on this build, or hide the "
+      "system Highway (-DCMAKE_DISABLE_FIND_PACKAGE_hwy=ON) to fetch the pin.")
+  endif()
+endif()
+
 if(corvus_disabled_targets)
   list(APPEND CORVUS_HWY_TARGET_DEFS
     "HWY_DISABLED_TARGETS=(${corvus_disabled_targets})")
