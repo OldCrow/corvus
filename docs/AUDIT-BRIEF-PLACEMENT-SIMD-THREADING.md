@@ -227,6 +227,97 @@ Each item: what happened in libstats, then the corvus question.
       use. How does `HWY_DYNAMIC_DISPATCH` behave under concurrent first
       calls? Is corvus reentrant from a libstats pool worker?
 
+## Part 3: cross-target comparison with NEON (added 2026-12-21)
+
+A NEON-only audit ran on M while this one ran on Z. Its report,
+`docs/NEON-AUDIT.md`, and its probes, `audit-neon/`, are on branch
+`claude/audit-neon-336e11` (commit `f3884b6`), not on `main`. It found no
+wrong result on NEON. Part 1's "same answer on every target" has to include
+NEON, so Z produces dumps that can be compared line for line with M's.
+
+**Use M's probe, not one of your own.** `audit-neon/probe_edge.cpp` fixes
+the input pool (`basePool()`), the two- and three-argument tuples
+(`subPool`) and the order of the lines. A dump from any other harness will
+not line up. The probe uses only the public API and standard C++.
+
+1. **Get the files without switching branch** (into a scratch directory;
+   PowerShell's `>` writes UTF-16, so don't use `git show ... > file`):
+
+   ```powershell
+   git fetch origin claude/audit-neon-336e11
+   git archive --format=zip -o $env:TEMP\neon.zip origin/claude/audit-neon-336e11 audit-neon docs/NEON-AUDIT.md
+   Expand-Archive $env:TEMP\neon.zip -DestinationPath <scratch>\neon
+   ```
+
+2. **Build it once per tier**, from a vcvars64 shell with clang-cl, in new
+   build directories. A wrapper project pulls corvus in with its own flags
+   and Highway, so no link paths need guessing. `<scratch>\probe\CMakeLists.txt`:
+
+   ```cmake
+   cmake_minimum_required(VERSION 3.25)
+   project(neon_cmp CXX)
+   set(CORVUS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+   set(CORVUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+   add_subdirectory(${CORVUS_SRC} corvus)
+   add_executable(probe_edge ${CMAKE_CURRENT_SOURCE_DIR}/../neon/audit-neon/probe_edge.cpp)
+   target_link_libraries(probe_edge PRIVATE corvus::corvus)
+   target_compile_options(probe_edge PRIVATE /clang:-ffp-contract=off)
+   ```
+
+   Then, per tier (the caps are `$caps` in `tools/sweep_tiers.ps1`; native
+   takes no cap):
+
+   ```powershell
+   cmake -S <scratch>\probe -B <scratch>\b-<tier> -G Ninja -DCMAKE_BUILD_TYPE=Release `
+     -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl `
+     -DCORVUS_SRC=<corvus checkout> "-DCORVUS_DISABLED_TARGETS=<cap>"
+   cmake --build <scratch>\b-<tier>
+   <scratch>\b-<tier>\probe_edge.exe --dump <scratch>\z-<tier>-edge.tsv
+   ```
+
+   Do it for native (AVX3_ZEN4), AVX2, SSE4, SSSE3 and SSE2. The probe
+   prints `active target:` first: check that it names the tier you capped
+   to, or discard the dump. It also exits 1 if any shape (span of one, lane
+   position, tail, in place) differs from span of one on that tier; that is
+   a Part 1 finding by itself.
+
+3. **Compare each dump with `neon/audit-neon/out/neon-edge.tsv`.** The
+   Windows dump has CRLF line endings (the probe opens it in text mode), so
+   compare lines, not bytes:
+
+   ```python
+   import sys, collections
+   a = open(sys.argv[1]).read().splitlines()   # neon-edge.tsv
+   b = open(sys.argv[2]).read().splitlines()   # z-<tier>-edge.tsv
+   assert len(a) == len(b) == 16969, (len(a), len(b))
+   diff = collections.defaultdict(list)
+   for x, y in zip(a, b):
+       fx, fy = x.split(), y.split()
+       assert fx[:-1] == fy[:-1], (x, y)       # same function and inputs
+       if fx[-1] != fy[-1]:
+           diff[fx[0]].append((fx[1:-1], fx[-1], fy[-1]))
+   for f, rows in diff.items():
+       print(f, len(rows), rows[:3])
+   ```
+
+   Each line is `function arg... result`, all as 64-bit hex.
+
+4. **Classify every differing line.**
+   - A finding whatever ACCURACY.md says: NaN on one target and a number on
+     the other; a different infinity or zero sign; a different result for a
+     NaN, ±inf or ±0 input.
+   - A NaN on both sides with a different payload or sign: record it and
+     check it against the NaN contract in `include/corvus/corvus.h`.
+   - A finite difference: expected only where ACCURACY.md gives that
+     function different bounds or results per tier (the tiers without FMA,
+     SSE2 to SSE4, are the usual case). Elsewhere ACCURACY.md records NEON
+     as identical to native AVX3_ZEN4, so any difference there is a finding.
+
+5. **Report** the per-tier differences in the Part 1 section of the
+   deliverable, and merge NEON-AUDIT.md's findings into it. NEON-AUDIT.md
+   also corrects a claim this brief relied on: on A64, Highway's Min/Max
+   are FMINNM/FMAXNM, which ignore NaN (NUMERICAL-DOCTRINE.md now says so).
+
 ## Constraints
 
 - Read-only except the report and scratch files: no edits to tracked files.
