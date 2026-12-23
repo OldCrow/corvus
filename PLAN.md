@@ -105,7 +105,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. |
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; note K is below both compiler floors (configure warns, still builds). |
 | **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | Both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). |
-| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time (EMU128? none?) is not known yet. |
+| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
 Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
@@ -130,7 +130,6 @@ after v1.2.1 (Milestones below).
   no environment variable.
 
 **Not yet known [OPEN]**
-- #128 on NEON: which names below NEON a NEON build accepts (M owes).
 - Whether the audit evidence (`build-audit-evidence/`, git-ignored in the
   audit worktree) should be copied into `docs/bench-evidence/` so #132's
   probes are reproducible from the repo, or rewritten as tests.
@@ -240,8 +239,19 @@ after v1.2.1 (Milestones below).
 - #131 and #130 closed [DERIVED 2026-12-21]: CI run 50854652043 on
   `8080629` green on every leg (the NEON job re-run after its first
   attempt got no runner).
-- #132 still owes: M (NEON on Z's edge rows), I (GCC build flags and
-  contraction diff, x86 TSan); optional SDE run on Z.
+- M's leg done at `42e62cd` [DERIVED 2026-12-22, M]: evidence
+  `docs/bench-evidence/2026-12-21-m1-v1.3.0/`. 44/44 on NEON, `fp_env` ran
+  (27 functions, 21,816 rows, 0 failures). Criterion 4: 18 gates, 0
+  differ. #132: 87,927 edge rows, 0 path mismatches, all 27 function
+  hashes equal Z's AVX3_ZEN4. #128: a NEON build accepts `NEON` only, bits
+  equal; `NEON_WITHOUT_AES`, `EMU128` and `SCALAR` are refused, so there
+  is no lower tier to limit to. #137's timing: Open items below.
+- [OPEN] `tools/audit/CMakeLists.txt` does not configure with an installed
+  Highway: the imported `hwy::hwy` is scoped to corvus's subdirectory. M
+  passed `-DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON` (user-approved). Fix the
+  file or its README; I meets it if it has a system Highway >= 1.4.
+- #132 still owes: I (GCC build flags and contraction diff, x86 TSan);
+  optional SDE run on Z.
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
   `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0
   differ. 6 holds over all 87,927 edge rows on all 7 tiers:
@@ -593,8 +603,13 @@ and Z's core classes need a quiet sitting.
   sweep's 87,927 rows x 7 tiers identical to the default-mode results.
   Timing (quiet, 3 rounds): default mode 0.5-2.5 ns a call, batches
   unchanged; FTZ on about 10-12 ns more a call. Evidence:
-  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`. Owed: M
-  (FPCR path untested: `test_fp_env` on NEON, timing), CI.
+  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`.
+- #137 closed [DERIVED 2026-12-21]: CI run 50928230049 on `af4baca`, all
+  jobs green. M [DERIVED 2026-12-22]: `test_fp_env` passes on NEON (FPCR
+  path); timing (quiet, 3 rounds): default mode at most 1.2 ns a call,
+  batches unchanged; FTZ on about 42-79 ns more a call (Zen 4: 10-12), so
+  a single `erf` or `exp` call costs 6-8 times as much there. Evidence:
+  `docs/bench-evidence/2026-12-21-m1-v1.3.0/fp-env-guard/`.
 - #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
   entry, measured [DECIDED, user, 2026-12-21: pulled into v1.3.0, so the
   pinned release libstats and libhmm adopt is correct in `-ffast-math`

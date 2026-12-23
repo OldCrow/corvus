@@ -1,0 +1,9 @@
+21:04:47 quiet_bench.sh  build=/private/tmp/claude-501/s/766725046863/scratchpad/before/build  expect=NEON  targets=1
+21:04:47 gate          : ambient < 8% over two consecutive 10s windows
+21:04:47 machine       : Apple M1; macOS 27.3
+21:04:58 ambient sample : 7.42%
+21:05:08 ambient sample : 6.81%
+21:05:08 gate passed at: 7.42 6.81%
+21:05:18 bench_span1: noise before 3.89%  top: 11.3%mDNSResponder 7.1%networkserviceproxy 5.8%airportd 
+21:05:19 bench_span1: rc=0 1s target=NEON
+21:05:19 done fail=0. Raw per-target output: /private/tmp/claude-501/s/766725046863/scratchpad/before/build/quiet_bench/quiet_bench_<target>.txt

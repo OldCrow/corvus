@@ -1,0 +1,2 @@
+native active target: NEON
+FAIL: limit_target(SCALAR) refused or not in effect (NEON)

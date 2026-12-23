@@ -1,0 +1,25 @@
+corvus active SIMD target: NEON
+tests/data/digamma_reference.txt: 20356 rows gated in 66 strata, 0 deferred
+pos (0,1)     n=  3862  max ULP=  1 (gate 1)  not-CR: 12 (0.31%)  worst x=0.95157858436903142
+BOUND digamma|pos (0,1)|ulp|1
+PIN digamma|pos (0,1)|fma|0.542552|1.25
+  real pos (0,1)                        max=0.5426  contract 1.25  pin 0.57
+pos zone      n=  3614  max ULP=  1 (gate 1)  not-CR: 182 (5.04%)  worst x=1.7589368570227941
+BOUND digamma|pos zone|ulp|1
+PIN digamma|pos zone|fma|0.628153|1.25
+  real pos zone                         max=0.6282  contract 1.25  pin 0.65
+pos walk      n=  3189  max ULP=  1 (gate 1)  not-CR: 71 (2.23%)  worst x=2.7884760934393675
+BOUND digamma|pos walk|ulp|1
+PIN digamma|pos walk|fma|0.635176|1.25
+  real pos walk                         max=0.6352  contract 1.25  pin 0.66
+pos asym      n=  2767  max ULP=  1 (gate 1)  not-CR: 6 (0.22%)  worst x=8
+BOUND digamma|pos asym|ulp|1
+PIN digamma|pos asym|fma|0.533746|1.25
+  real pos asym                         max=0.5337  contract 1.25  pin 0.56
+neg abs(psi)>=1 n=  5263  max ULP=  1 (gate 1)  not-CR: 16 (0.30%)  worst x=-6.9999999999999964
+BOUND digamma|neg abs(psi)>=1|ulp|1
+PIN digamma|neg abs(psi)>=1|fma|0.516404|1.25
+  real neg abs(psi)>=1                  max=0.5164  contract 1.25  pin 0.54
+neg |psi|<1   n=  1661  max abs=1.110e-16 = 1.00 x 2^-53 (gate 1.0)  not-CR: 876 (52.74%)  worst x=-3.558033666515878
+BOUND digamma|neg abs(psi)<1|abs53|1
+PASS: all regions within gates

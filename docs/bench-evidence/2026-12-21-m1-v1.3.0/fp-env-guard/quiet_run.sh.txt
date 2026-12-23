@@ -1,0 +1,73 @@
+#!/bin/bash
+# corvus v1.3.0, M (NEON): cost of #137's FTZ/DAZ guard, bench_span1. Adapted from
+# ../../2026-11-26-m1-v1.2.1/quiet_run.sh.txt. Three rounds; "before" first on
+# rounds 1 and 3, "after" first on round 2; "after" runs again with
+# CORVUS_BENCH_FTZ=1. Each run gates itself (ambient CPU below 8% over two
+# consecutive 10 s windows). The user's own processes in SUSPEND are stopped before
+# each run and resumed after each round, on a failed gate, and on any exit.
+# usage: quiet_run.sh <before tree>
+set -u
+AFTER=/Users/wolfman/Development/corvus
+BEFORE=$1
+O=$AFTER/docs/bench-evidence/2026-12-21-m1-v1.3.0/fp-env-guard
+LOG=$O/run.log
+SUSPEND='mediaanalysisd corespotlightd spotlightknowledged spotlightknowledged.updater mdworker_shared storeuid CGPDFService VTEncoderXPCService VTDecoderXPCService photolibraryd photoanalysisd OneDrive contactsd AddressBookSourceSync'
+DEADLINE=$(( $(date +%s) + 4*3600 ))
+caffeinate -is -w $$ &
+
+top3() { /bin/ps -Ao pcpu,comm -r | sed -n '2,4p' | awk '{n=$2; sub(/.*\//,"",n); printf "%s%%%s ", $1, n}'; }
+log() { echo "$(date -u '+%FT%TZ') load=$(sysctl -n vm.loadavg | awk '{print $2}') $*" >> "$LOG"; }
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT
+trap 'exit 1' INT TERM
+
+run_item() { # <label> <tree> <ftz: 0|1>
+  local label=$1 tree=$2 ftz=$3 rc a fails=0
+  while :; do
+    [ "$(date +%s)" -gt "$DEADLINE" ] && { log "$label: DEADLINE passed, SKIPPED"; return 1; }
+    hold STOP
+    log "$label: gate start top: $(top3)"
+    /bin/rm -rf "$tree/build/quiet_bench"
+    if [ "$ftz" = 1 ]; then export CORVUS_BENCH_FTZ=1; else unset CORVUS_BENCH_FTZ; fi
+    "$AFTER/tools/quiet_bench.sh" -b "$tree/build" -t NEON -m 8 -w 5 bench_span1 > /dev/null 2>&1; rc=$?
+    if [ $rc -eq 3 ]; then
+      a=$O/aborted/$label-$(date +%H%M); mkdir -p "$a"
+      /bin/cp -Rf "$tree/build/quiet_bench/" "$a/"
+      hold CONT; fails=$((fails+1))
+      [ $fails -ge 3 ] && { log "$label: gate failed 3 times in a row; STOPPING"; exit 4; }
+      log "$label: no window in 5 min; resumed, retry in 2 min"; sleep 120
+      continue
+    fi
+    /bin/cp -f "$tree/build/quiet_bench/quiet_bench_bench_span1.txt" "$O/$label.txt"
+    /bin/cp -f "$tree/build/quiet_bench/quiet_bench.log" "$O/$label.log"
+    log "$label: rc=$rc $(grep -E 'gate passed|noise before|target=' "$O/$label.log" | sed 's/^[^ ]* //' | tr '\n' ';')"
+    return 0
+  done
+}
+
+{
+  echo "after:    $(git -C "$AFTER" rev-parse --short HEAD), before: 1bf1e73 (git archive) with the current tests/bench_span1.cpp"
+  echo "machine:  $(sysctl -n hw.model) $(sysctl -n machdep.cpu.brand_string), macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+  echo "compiler: $(c++ --version | head -1)"
+  echo "build:    cmake --preset release -G Ninja -DCORVUS_WERROR=ON, both trees, system Highway 1.4.0"
+  echo "power:    $(pmset -g batt | head -1)"
+  echo "uptime:   $(uptime)"
+  echo "suspended during the runs: $SUSPEND"
+  echo "present at start:$(for d in $SUSPEND; do pgrep -u "$(id -u)" -x "$d" >/dev/null && printf ' %s' "$d"; done)"
+  shasum -a 256 "$BEFORE/build/libcorvus.a" "$AFTER/build/libcorvus.a" "$BEFORE/build/tests/bench_span1" "$AFTER/build/tests/bench_span1"
+} > "$O/environment.txt" 2>&1
+
+# Keep any earlier local logs: run_item clears build/quiet_bench before each run.
+for t in "$BEFORE" "$AFTER"; do
+  [ -d "$t/build/quiet_bench" ] && /bin/mv "$t/build/quiet_bench" "$t/build/quiet_bench.prior-$(date +%Y%m%d%H%M%S)"
+done
+log "sitting start"
+for r in 1 2 3; do
+  if [ $r = 2 ]; then
+    run_item r${r}_after "$AFTER" 0; run_item r${r}_after_ftz "$AFTER" 1; run_item r${r}_before "$BEFORE" 0
+  else
+    run_item r${r}_before "$BEFORE" 0; run_item r${r}_after "$AFTER" 0; run_item r${r}_after_ftz "$AFTER" 1
+  fi
+  hold CONT; sleep 20
+done
+log "DONE"

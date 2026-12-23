@@ -1,0 +1,20 @@
+2026-12-23T02:01:16Z load=2.23 sitting start
+2026-12-23T02:01:16Z load=2.23 r1_before: gate start top: 30.4%it.murus.VallumES.VES 26.4%WindowServer 13.4%trustd 
+2026-12-23T02:01:58Z load=2.64 r1_before: rc=0 gate passed at: 7.37 4.61%;bench_span1: noise before 4.72%  top: 10.5%locationd 4.0%airportd 2.0%python3 ;bench_span1: rc=0 0s target=NEON;
+2026-12-23T02:01:58Z load=2.64 r1_after: gate start top: 21.7%it.murus.VallumES.VES 11.5%trustd 3.2%Application 
+2026-12-23T02:02:30Z load=2.02 r1_after: rc=0 gate passed at: 4.48 3.78%;bench_span1: noise before 3.10%  top: 13.3%locationd 5.1%airportd 2.6%python3 ;bench_span1: rc=0 0s target=NEON;
+2026-12-23T02:02:30Z load=2.02 r1_after_ftz: gate start top: 22.9%it.murus.VallumES.VES 10.4%trustd 3.4%Application 
+2026-12-23T02:03:02Z load=1.70 r1_after_ftz: rc=0 gate passed at: 3.31 5.79%;bench_span1: noise before 4.62%  top: 16.9%locationd 10.0%loginwindow 6.5%airportd ;bench_span1: rc=0 1s target=NEON;
+2026-12-23T02:03:23Z load=1.95 r2_after: gate start top: 27.5%it.murus.VallumES.VES 11.1%trustd 3.6%bash 
+2026-12-23T02:03:54Z load=1.73 r2_after: rc=0 gate passed at: 3.45 3.79%;bench_span1: noise before 3.05%  top: 5.5%locationd 2.4%airportd 1.4%python3 ;bench_span1: rc=0 0s target=NEON;
+2026-12-23T02:03:54Z load=1.73 r2_after_ftz: gate start top: 22.0%it.murus.VallumES.VES 9.1%trustd 3.2%Application 
+2026-12-23T02:04:47Z load=1.32 r2_after_ftz: rc=0 gate passed at: 3.41 4.15%;bench_span1: noise before 3.69%  top: 6.5%trustd 6.4%cloudd 2.1%python3 ;bench_span1: rc=0 1s target=NEON;
+2026-12-23T02:04:47Z load=1.32 r2_before: gate start top: 25.8%it.murus.VallumES.VES 11.3%trustd 11.2%cloudd 
+2026-12-23T02:05:19Z load=1.44 r2_before: rc=0 gate passed at: 7.42 6.81%;bench_span1: noise before 3.89%  top: 11.3%mDNSResponder 7.1%networkserviceproxy 5.8%airportd ;bench_span1: rc=0 1s target=NEON;
+2026-12-23T02:05:39Z load=1.90 r3_before: gate start top: 26.8%it.murus.VallumES.VES 11.7%trustd 9.2%locationd 
+2026-12-23T02:06:11Z load=1.81 r3_before: rc=0 gate passed at: 3.32 2.90%;bench_span1: noise before 6.40%  top: 98.3%duetexpertd 6.8%python3 1.2%locationd ;bench_span1: rc=0 0s target=NEON;
+2026-12-23T02:06:11Z load=1.81 r3_after: gate start top: 99.3%duetexpertd 22.4%it.murus.VallumES.VES 9.4%trustd 
+2026-12-23T02:06:53Z load=1.53 r3_after: rc=0 gate passed at: 4.04 4.38%;bench_span1: noise before 3.03%  top: 1.2%python3 0.4%locationd 0.3%it.murus.VallumES.VES ;bench_span1: rc=0 0s target=NEON;
+2026-12-23T02:06:53Z load=1.53 r3_after_ftz: gate start top: 20.7%it.murus.VallumES.VES 8.8%trustd 2.8%Application 
+2026-12-23T02:07:25Z load=1.59 r3_after_ftz: rc=0 gate passed at: 3.23 3.66%;bench_span1: noise before 3.90%  top: 4.5%authd 2.4%SystemUIServer 1.8%python3 ;bench_span1: rc=0 1s target=NEON;
+2026-12-23T02:07:45Z load=2.28 DONE

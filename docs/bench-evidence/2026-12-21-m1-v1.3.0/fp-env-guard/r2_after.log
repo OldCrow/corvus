@@ -1,0 +1,9 @@
+21:03:23 quiet_bench.sh  build=/Users/wolfman/Development/corvus/build  expect=NEON  targets=1
+21:03:23 gate          : ambient < 8% over two consecutive 10s windows
+21:03:23 machine       : Apple M1; macOS 27.3
+21:03:33 ambient sample : 3.45%
+21:03:43 ambient sample : 3.79%
+21:03:43 gate passed at: 3.45 3.79%
+21:03:54 bench_span1: noise before 3.05%  top: 5.5%locationd 2.4%airportd 1.4%python3 
+21:03:54 bench_span1: rc=0 0s target=NEON
+21:03:54 done fail=0. Raw per-target output: /Users/wolfman/Development/corvus/build/quiet_bench/quiet_bench_<target>.txt
