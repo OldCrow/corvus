@@ -416,9 +416,12 @@ corvus_test_target(test_edge_paths)
 add_test(NAME edge_paths COMMAND test_edge_paths)
 
 # Run-time target limit (#128): limit_target() moves active_target() and the
-# kernels, a refused name changes nothing, clear_target_limit() restores.
+# kernels, a refused name changes nothing, clear_target_limit() restores, and
+# threads that start right after it stay on the limited target.
+find_package(Threads REQUIRED)
 add_executable(test_target_limit test_target_limit.cpp)
 corvus_test_target(test_target_limit)
+target_link_libraries(test_target_limit PRIVATE Threads::Threads)
 add_test(NAME target_limit COMMAND test_target_limit)
 
 # FTZ/DAZ (#137): every entry point returns the same bits with the flush

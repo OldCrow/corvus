@@ -284,23 +284,25 @@ surface, not speed, after v1.2.1 (Milestones below).
   Highway call, so this is mainly a rule for tests and tools
   (ENVIRONMENT.md, src/target.cpp), with a short note in USER-GUIDE §9 for
   programs that also use Highway directly.
-- **#128: threads that start right after `limit_target()` can run at the
-  best tier [OPEN, fix owed before release; found 2026-12-23, K].** The limit
-  returns with dispatch unresolved, so the first call resolves it, and between
-  Highway's unmasked and masked stores another thread's call takes the best
-  tier. This happens inside corvus.h's contract (no other thread in corvus
-  during the call). Probe on K, limit SSE4, 20,000 rounds: wrong-tier calls in
-  9,035 rounds at 2 threads and 19,315 at 6; none at 2, 4 or 6 with one
-  `active_target()` call after the limit (K's `limit-rerun/limit_race.*`).
-  Proposed: resolve dispatch inside `limit_target()` before it returns, on
-  the refusal path too, plus a threaded case in `test_target_limit`.
+- #128: threads that started right after `limit_target()` could run at the
+  best tier [fixed on the branch 2026-12-23, K; OPEN: CI, and `target_limit`
+  on M, I and Z]. The limit returned with dispatch unresolved, and the first
+  call resolves it in two stores, unmasked then masked, so another thread's
+  call between them took the best tier, inside corvus.h's contract. Probe on
+  K, limit SSE4, 20,000 rounds: wrong-tier calls in 9,035 rounds at 2 threads
+  and 19,315 at 6 (`limit-rerun/limit_race.*`). `limit_target()` now resolves
+  dispatch before it returns, on the refusal path too (`ApplyLimit`,
+  src/target.cpp). `test_target_limit` has a threaded case, which fails
+  without the fix on both paths. No kernel changed. On K: 44 of 44 at AVX2,
+  SSE4, SSSE3 and SSE2, 0 warnings; edge-row hashes under a limit equal Z's.
 - `tools/audit` fixes [DERIVED 2026-12-23, K]: from `daad9e4` until this
   fix, `edge_probe --limit` called `hwy::SupportedTargets()` after setting
   the limit, so on K it ran AVX2 under the SSE4 and SSSE3 names. It now
   queries only for `--tiers=all`, and fails if the tier is not still active
   after its rows (with the call put back, it fails). `fleet_check.sh` takes
   the SSE2 rows from a capped build where the compiler's baseline is above
-  SSE2. M's and I's step 1 ran before `daad9e4`.
+  SSE2. The whole script gives `ALL PASS` on K at `58482d6`. M's and I's
+  step 1 ran before `daad9e4`.
 - #132 still owes: optional SDE run on Z.
 - FTZ by machine [OPEN: Z's startup column]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs

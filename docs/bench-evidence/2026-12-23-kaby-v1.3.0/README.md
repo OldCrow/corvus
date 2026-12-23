@@ -56,6 +56,8 @@ another thread's call takes the best tier. `limit-rerun/limit_race.txt` (source
 threads: of 20,000 rounds, 9,035 had a wrong-tier `cos(1)` at 2 threads, 10,455
 at 4 and 19,315 at 6. With one `active_target()` call before the release
 (`primed=1`), none did.
+This run predates the fix, which makes `limit_target` resolve dispatch before
+it returns.
 
 ## Step 3 (`ftz_startup.txt`, `ftz_startup_quiet.txt`)
 

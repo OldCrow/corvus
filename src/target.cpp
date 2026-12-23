@@ -49,6 +49,17 @@ int64_t CompiledTarget(const char* name) {
 // limit_target or clear_target_limit concurrently with any corvus call.
 int64_t g_disabled = 0;
 
+// Puts g_disabled in force and resolves dispatch before returning.
+// DisableTargets alone leaves dispatch unresolved, and the first call then
+// resolves it in two stores: the CPU's unmasked targets, then the masked set
+// (Highway 1.4.0, hwy/targets.cc, SupportedTargets). A thread calling corvus
+// between the two would run at the best target, so make that first call here,
+// where the contract says no other thread is inside corvus.
+void ApplyLimit() {
+  hwy::DisableTargets(g_disabled);
+  (void)active_target();
+}
+
 }  // namespace
 
 bool limit_target(const char* name) noexcept {
@@ -59,7 +70,7 @@ bool limit_target(const char* name) noexcept {
   // DisableTargets mask, so lift it for the question and restore on refusal.
   hwy::DisableTargets(0);
   if ((hwy::SupportedTargets() & bit) == 0) {
-    hwy::DisableTargets(g_disabled);
+    ApplyLimit();
     return false;
   }
   // Highway orders targets best-first by bit value: every bit below `bit`
@@ -73,10 +84,11 @@ bool limit_target(const char* name) noexcept {
   // HWY_DYNAMIC_DISPATCH does that; a direct caller does not. The rule for
   // tests and tools is in docs/ENVIRONMENT.md, Build detail.
   g_disabled = bit - 1;
-  hwy::DisableTargets(g_disabled);
+  ApplyLimit();
   return true;
 }
 
+// No ApplyLimit: with no mask, the two stores above are the same.
 void clear_target_limit() noexcept {
   g_disabled = 0;
   hwy::DisableTargets(0);

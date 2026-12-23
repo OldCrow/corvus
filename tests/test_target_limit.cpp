@@ -8,11 +8,14 @@
 // on SSE4, SSSE3 and SSE2. So a limit that moved only the reported name would
 // fail here. That the limited results equal a compile-time-capped build's,
 // bit for bit, is shown by the v1.3.0 validation (PLAN.md), not here.
+#include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <span>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "corvus/corvus.h"
 #include "expect_target.h"
@@ -43,6 +46,37 @@ uint64_t ExpectedCos1(const std::string& t) {
       t.rfind("NEON", 0) == 0)
     return 0x3FE14A280FB5068Bull;
   return 0;
+}
+
+// Threads whose first corvus calls come right after `set` returns must all run
+// at `want`. The workers wait outside corvus while `set` runs, as the contract
+// asks. Returns the number of rounds in which some call ran elsewhere.
+template <class Set>
+int WrongRounds(const char* want, Set set) {
+  constexpr int kThreads = 4, kRounds = 500, kCalls = 20;
+  std::atomic<int> round{0}, done{0};
+  std::atomic<bool> wrong{false};
+  std::vector<std::thread> workers;
+  for (int i = 0; i < kThreads; ++i)
+    workers.emplace_back([&] {
+      for (int r = 1; r <= kRounds; ++r) {
+        while (round.load() < r) std::this_thread::yield();
+        for (int k = 0; k < kCalls; ++k)
+          if (std::strcmp(corvus::active_target(), want) != 0) wrong = true;
+        ++done;
+      }
+    });
+  int bad = 0;
+  for (int r = 1; r <= kRounds; ++r) {
+    set();
+    wrong = false;
+    done = 0;
+    round = r;
+    while (done.load() < kThreads) std::this_thread::yield();
+    if (wrong) ++bad;
+  }
+  for (std::thread& t : workers) t.join();
+  return bad;
 }
 
 }  // namespace
@@ -88,6 +122,27 @@ int main() {
           n);
   }
   Check(!corvus::limit_target(nullptr), "null name accepted", "nullptr");
+
+  // First calls from several threads right after a limit, and right after a
+  // refusal. A name this build has but the CPU cannot run takes the refusal
+  // path that lifts the limit and restores it. Only a target below the
+  // starting one can show the fault.
+  for (const char* n : names) {
+    if (start == n || !corvus::limit_target(n)) continue;
+    const int set = WrongRounds(n, [n] { (void)corvus::limit_target(n); });
+    Check(set == 0, "a thread's first call missed the limit", n);
+    int kept = 0;
+    for (const char* u : names) {
+      if (corvus::limit_target(u)) continue;
+      (void)corvus::limit_target(n);
+      kept += WrongRounds(n, [u] { (void)corvus::limit_target(u); });
+    }
+    Check(kept == 0, "a thread's first call escaped a refused limit", n);
+    std::printf(
+        "  threads after limit_target(%s): %d wrong rounds, %d after "
+        "refusals\n",
+        n, set, kept);
+  }
 
   corvus::clear_target_limit();
   Check(start == corvus::active_target(), "clear did not restore the start",
