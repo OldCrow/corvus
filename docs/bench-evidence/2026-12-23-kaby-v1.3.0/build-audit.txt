@@ -1,0 +1,53 @@
+-- The CXX compiler identification is AppleClang 15.0.0.15000100
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Warning at /Users/wolfman/Development/corvus/cmake/CompilerFloor.cmake:45 (message):
+  AppleClang 15.0.0.15000100 is below the supported floor (16.0, Xcode 16):
+  it builds, but is unsupported
+Call Stack (most recent call first):
+  /Users/wolfman/Development/corvus/cmake/CompilerFloor.cmake:58 (corvus_check_compiler_floor)
+  /Users/wolfman/Development/corvus/CMakeLists.txt:27 (corvus_check_compiler_floors)
+
+
+CMake Warning at /Users/wolfman/Development/corvus/cmake/CompilerFloor.cmake:102 (message):
+  This macOS host (Darwin 22.6.0) is below the supported floor (macOS 15.0):
+  it builds, but is unsupported
+Call Stack (most recent call first):
+  /Users/wolfman/Development/corvus/CMakeLists.txt:28 (corvus_check_macos_floor)
+
+
+-- corvus: using system Highway 1.4.0
+-- corvus: Highway include /usr/local/include is implicit for this compiler; passing -isystem explicitly so its headers stay system headers (#62)
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (2.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/wolfman/corvus-v130/audit
+[1/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/exp_dd_data.cpp.o
+[2/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/erf_data.cpp.o
+[3/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/erf.cpp.o
+[4/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/bessel.cpp.o
+[5/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/digamma.cpp.o
+[6/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/log_dd_data.cpp.o
+[7/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/exp.cpp.o
+[8/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/erfc.cpp.o
+[9/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/trig_ph_data.cpp.o
+[10/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/target.cpp.o
+[11/24] Building CXX object CMakeFiles/edge_probe.dir/edge_probe.cpp.o
+[12/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/erfinv.cpp.o
+[13/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/trig.cpp.o
+[14/24] Building CXX object CMakeFiles/conc_probe.dir/conc_probe.cpp.o
+[15/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/trigamma.cpp.o
+[16/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/log.cpp.o
+[17/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/lgamma.cpp.o
+[18/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/gamma.cpp.o
+[19/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/gammainv.cpp.o
+[20/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/betainv.cpp.o
+[21/24] Building CXX object corvus/CMakeFiles/corvus.dir/src/beta.cpp.o
+[22/24] Linking CXX static library corvus/libcorvus.a
+[23/24] Linking CXX executable edge_probe
+[24/24] Linking CXX executable conc_probe

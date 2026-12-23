@@ -1,0 +1,9 @@
+SSE4 beta_p_inv: DIFFERS from SSE4 (rows 18816 vs 18816)
+SSE4 beta_q_inv: DIFFERS from SSE4 (rows 18816 vs 18816)
+SSE4 cos: DIFFERS from SSE4 (rows 333 vs 333)
+SSE4 digamma: DIFFERS from SSE4 (rows 463 vs 463)
+SSE4 erf: DIFFERS from SSE4 (rows 267 vs 267)
+SSE4 lgamma: DIFFERS from SSE4 (rows 521 vs 521)
+SSE4 sin: DIFFERS from SSE4 (rows 333 vs 333)
+SSE4 trigamma: DIFFERS from SSE4 (rows 399 vs 399)
+27 (tier, function) groups compared, 8 differ

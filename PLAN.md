@@ -103,7 +103,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 | Machine | Tiers | Owes beyond the common gates |
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. **Still owed: the FTZ probe (#137), `tools/audit/README.md`, "Z: the flush-to-zero probe".** |
-| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). |
+| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). **Done 2026-12-23, all pass, with one finding on #128** (Status below). |
 | **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass** (Status below). |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
@@ -271,8 +271,27 @@ surface, not speed, after v1.2.1 (Milestones below).
   scoped to corvus's subdirectory. Installed and fetched 1.4.0 both build,
   and both reproduce Z's 27 hashes; the installed build's `edge_probe` is
   byte-identical to the one M's results came from.
-- #132 still owes: K's edge rows (its leg); optional SDE run on Z.
-- FTZ by machine [OPEN: K, and Z's startup column]. The user guide has
+- K's leg done at `fd9c966` [DERIVED 2026-12-23, K]: evidence
+  `docs/bench-evidence/2026-12-23-kaby-v1.3.0/`. 44/44, 0 warnings, 18 gates
+  0 differ on AVX2 and the SSE4, SSSE3, SSE2 caps; 87,927 edge rows, 0 path
+  mismatches, 27 of 27 hashes equal Z's on each tier; the SSE tiers' ULP
+  reports are identical to I's. SSE2 is not a run-time tier on macOS x86-64
+  (AppleClang's baseline is SSSE3), so its rows come from a capped build.
+- **#128: a Highway query cancels the limit [OPEN, decision owed before
+  release; found 2026-12-23, K].** After `limit_target("SSE4")`, a call to
+  the public `hwy::SupportedTargets()` anywhere in the process puts dispatch
+  back on the best tier, silently (`active_target()` and `cos(1)` both move;
+  Highway 1.4.0, reproduction in K's `limit-rerun/`). corvus.h says the
+  limit is shared with other users of the same Highway library, not that a
+  query ends it. Choose: document it, or make the limit hold.
+- `tools/audit` fixes owed [OPEN, 2026-12-23]: `edge_probe` calls
+  `hwy::SupportedTargets()` after `--limit` (since `daad9e4`), so on K it ran
+  AVX2 under the SSE4 and SSSE3 names; read it only for `--tiers=all`, and
+  re-check `active_target()` against the limit after the rows. M's and I's
+  step 1 ran before `daad9e4`. `fleet_check.sh` expects SSE2 to be accepted in
+  an uncapped build, which macOS x86-64 cannot do.
+- #132 still owes: optional SDE run on Z.
+- FTZ by machine [OPEN: Z's startup column]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide
   gains a snippet for turning the mode off around a loop if every machine
@@ -283,7 +302,7 @@ surface, not speed, after v1.2.1 (Milestones below).
   |---|---|---|---|
   | M: M1, macOS 27, AppleClang 21 | no | no | 42-79 ns |
   | Z: Zen 4, Windows, clang-cl 22 | owed | owed | about 2-12 ns |
-  | K: Kaby Lake, macOS 13, AppleClang 15 | owed | owed | owed |
+  | K: Kaby Lake, macOS 13, AppleClang 15 | no | no | about 2-7 ns |
   | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | yes, set at the link step; a `-ffast-math` shared library also sets it under clang 18, not GCC 13 | yes | about 2-7 ns (clang 18) |
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
   `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0

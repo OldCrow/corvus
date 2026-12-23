@@ -1,0 +1,25 @@
+corvus active SIMD target: SSE2
+tests/data/exp_reference.txt: 17087 rows gated in 29 strata, 0 deferred
+exp (tests/data/exp_reference.txt):
+  normal     n= 12489  max ULP=  0 (gate 0)  not-CR: 1 (0.01%), near-ties 1  worst x=0
+  subnormal  n=  3905  max ULP=  1 (gate 1)  not-CR: 71 (1.82%), near-ties 0  worst x=-710.37086521975118
+  inf        n=   351  exact-match fails=0
+  zero       n=   342  exact-match fails=0
+BOUND exp|normal|ulp|0
+PIN exp|normal|nofma|0.500000|0.50
+  real normal                           max=0.5000  contract 0.50  pin 0.50
+BOUND exp|subnormal|ulp|1
+PIN exp|subnormal|nofma|0.746419|1.25
+  real subnormal                        max=0.7464  contract 1.25  pin 0.77
+tests/data/expm1_reference.txt: 18536 rows gated in 12 strata, 0 deferred
+expm1 (tests/data/expm1_reference.txt):
+  series     n=  9592  max ULP=  0 (gate 0)  not-CR: 0 (0.00%), near-ties 0  worst x=0
+  exp        n=  8754  max ULP=  0 (gate 0)  not-CR: 0 (0.00%), near-ties 0  worst x=0
+  inf        n=   190  exact-match fails=0
+BOUND expm1|series|ulp|0
+PIN expm1|series|nofma|0.499922|0.50
+  real series                           max=0.4999  contract 0.50  pin 0.50
+BOUND expm1|exp|ulp|0
+PIN expm1|exp|nofma|0.499953|0.50
+  real exp                              max=0.5000  contract 0.50  pin 0.50
+PASS

@@ -1,0 +1,10 @@
+#include <corvus/corvus.h>
+#include "hwy/targets.h"
+#include <cstdio>
+#include <cmath>
+static void show(const char* w){ printf("%-46s active=%-6s cos(1)=%a\n", w, corvus::active_target(), corvus::cos(1.0)); }
+int main(){ show("start");
+ for(const char* t : {"SSE4","SSSE3"}){ printf("limit_target(%s)=%d\n",t,corvus::limit_target(t)); show("  after limit"); show("  again");
+  long long s=hwy::SupportedTargets(); printf("  SupportedTargets()=%#llx\n",s); show("  after hwy::SupportedTargets() in the exe"); }
+ (void)corvus::limit_target("SSE4"); corvus::limit_target("AVX3") ? puts("AVX3 accepted?!") : puts("AVX3 refused"); show("limit SSE4, then a refused limit_target(AVX3)");
+ corvus::clear_target_limit(); show("cleared"); }

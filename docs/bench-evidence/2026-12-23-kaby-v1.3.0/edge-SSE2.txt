@@ -1,0 +1,2 @@
+native active target: AVX2
+FAIL: limit_target(SSE2) refused or not in effect (AVX2)

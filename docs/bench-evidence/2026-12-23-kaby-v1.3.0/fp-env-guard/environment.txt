@@ -1,0 +1,9 @@
+before: /Users/wolfman/corvus-v130/before/build
+after:  /Users/wolfman/corvus-v130/new-AVX2 (fd9c966)
+tier AVX2, gate 8%, 3 rounds, Darwin 22.6.0 x86_64
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++
+CMAKE_CXX_FLAGS:STRING=
+suspended during runs: mediaanalysisd corespotlightd spotlightknowledged mdworker_shared mdbulkimport storeuid CGPDFService VTEncoderXPCService VTDecoderXPCService photolibraryd photoanalysisd OneDrive contactsd AddressBookSourceSync cloudd bird suggestd ScreenSaverEngine
+943490561 479400 /Users/wolfman/corvus-v130/before/build/tests/bench_span1
+3631014169 479408 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_span1

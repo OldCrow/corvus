@@ -1,0 +1,14 @@
+start                                          active=AVX2   cos(1)=0x1.14a280fb5068bp-1
+limit_target(SSE4)=1
+  after limit                                  active=SSE4   cos(1)=0x1.14a280fb5068cp-1
+  again                                        active=SSE4   cos(1)=0x1.14a280fb5068cp-1
+  SupportedTargets()=0x6000000000005800
+  after hwy::SupportedTargets() in the exe     active=AVX2   cos(1)=0x1.14a280fb5068bp-1
+limit_target(SSSE3)=1
+  after limit                                  active=SSSE3  cos(1)=0x1.14a280fb5068cp-1
+  again                                        active=SSSE3  cos(1)=0x1.14a280fb5068cp-1
+  SupportedTargets()=0x6000000000005000
+  after hwy::SupportedTargets() in the exe     active=AVX2   cos(1)=0x1.14a280fb5068bp-1
+AVX3 refused
+limit SSE4, then a refused limit_target(AVX3)  active=SSE4   cos(1)=0x1.14a280fb5068cp-1
+cleared                                        active=AVX2   cos(1)=0x1.14a280fb5068bp-1

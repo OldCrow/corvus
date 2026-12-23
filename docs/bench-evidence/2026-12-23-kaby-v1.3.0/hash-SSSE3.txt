@@ -1,0 +1,9 @@
+SSSE3 beta_p_inv: DIFFERS from SSSE3 (rows 18816 vs 18816)
+SSSE3 beta_q_inv: DIFFERS from SSSE3 (rows 18816 vs 18816)
+SSSE3 cos: DIFFERS from SSSE3 (rows 333 vs 333)
+SSSE3 digamma: DIFFERS from SSSE3 (rows 463 vs 463)
+SSSE3 erf: DIFFERS from SSSE3 (rows 267 vs 267)
+SSSE3 lgamma: DIFFERS from SSSE3 (rows 521 vs 521)
+SSSE3 sin: DIFFERS from SSSE3 (rows 333 vs 333)
+SSSE3 trigamma: DIFFERS from SSSE3 (rows 399 vs 399)
+27 (tier, function) groups compared, 8 differ

@@ -1,0 +1,45 @@
+== 2026-12-23 09:43:56 start, HEAD fd9c966
+corvus fd9c966 against v1.2.1; Darwin 22.6.0 x86_64; tiers: AVX2 SSE4 SSSE3 SSE2
+-- The CXX compiler identification is AppleClang 15.0.0.15000100 -- corvus: using system Highway 1.4.0 
+PASS  AVX2: both trees build (compiler warnings: 0)
+PASS  AVX2: 100% tests passed out of 44
+PASS  AVX2: fp_env ran, not skipped
+PASS  AVX2: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSE4: both trees build (compiler warnings: 0)
+PASS  SSE4: 100% tests passed out of 44
+PASS  SSE4: fp_env ran, not skipped
+PASS  SSE4: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSSE3: both trees build (compiler warnings: 0)
+PASS  SSSE3: 100% tests passed out of 44
+PASS  SSSE3: fp_env ran, not skipped
+PASS  SSSE3: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSE2: both trees build (compiler warnings: 0)
+PASS  SSE2: 100% tests passed out of 44
+PASS  SSE2: fp_env ran, not skipped
+PASS  SSE2: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  tools/audit builds
+PASS  edge rows generated
+PASS  AVX2: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  AVX2 against Z's AVX2: 27 (tier, function) groups compared, 0 differ
+PASS  SSE4: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+FAIL  SSE4 against Z's SSE4: 27 (tier, function) groups compared, 8 differ
+PASS  SSSE3: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+FAIL  SSSE3 against Z's SSSE3: 27 (tier, function) groups compared, 8 differ
+FAIL  SSE2: edge_probe --limit, 
+FAIL  SSE2 against Z's SSE2: 0 (tier, function) groups compared, 1 differ
+PASS  limit_target(AVX3_ZEN4) refused (exit 2)
+PASS  limit_target(AVX3_DL) refused (exit 2)
+PASS  limit_target(AVX3) refused (exit 2)
+PASS  limit_target(NEON) refused (exit 2)
+PASS  limit_target(NEON_WITHOUT_AES) refused (exit 2)
+PASS  limit_target(EMU128) refused (exit 2)
+PASS  limit_target(SCALAR) refused (exit 2)
+SOME FAILED: keep the output, do not work around it
+== 2026-12-23 10:13:58 step 1 fleet_check exit 1 (2 FAIL lines expected, both SSE2 edge rows)
+== 2026-12-23 10:14:09 SSE2-capped audit build exit 0
+== 2026-12-23 10:27:01 SSE2 edge rows (capped build) exit 0: TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+== 2026-12-23 10:27:01 SSE2 against Z's SSE2 exit 0: 27 (tier, function) groups compared, 0 differ
+== 2026-12-23 10:27:15 step 3 ftz_startup exit 0
+== 2026-12-23 10:31:19 step 4 before-tree build exit 0, warnings 0
+== 2026-12-23 10:31:19 checkout: 0 changed files
+== 2026-12-23 10:31:19 UNATTENDED PART FINISHED; quiet run not started

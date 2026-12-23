@@ -1,0 +1,17 @@
+#!/bin/bash
+# K's v1.3.0 runbook step 4 (#137 guard timing), then the FTZ cost table on the
+# quiet machine. Suspension list approved by the user for this run, 2026-12-23.
+set -u
+W=$HOME/corvus-v130; E=$W/evidence; G=$E/fp-env-guard
+cd /Users/wolfman/Development/corvus || exit 2
+exec > "$W/k_quiet.log" 2>&1
+caffeinate -is -w $$ &
+echo "start $(date); settling 120 s"; sleep 120
+SUSPEND='mediaanalysisd corespotlightd spotlightknowledged mdworker_shared mdbulkimport storeuid CGPDFService VTEncoderXPCService VTDecoderXPCService photolibraryd photoanalysisd OneDrive contactsd AddressBookSourceSync cloudd bird suggestd ScreenSaverEngine' \
+  tools/audit/guard_bench.sh "$W/before/build" "$W/new-AVX2" AVX2 "$G"; rc=$?
+echo "guard_bench exit $rc $(date)"
+[ $rc -eq 0 ] && { "$HOME/.venvs/oracle/bin/python" -B tools/audit/guard_medians.py "$G" | tee "$G/medians.txt"; echo "medians exit ${PIPESTATUS[0]}"; }
+tools/audit/ftz_startup.sh clang++ > "$E/ftz_startup_quiet.txt" 2>&1; echo "ftz_startup exit $?"
+echo "still stopped: $(ps -Ao stat,comm -u "$(id -u)" | awk '$1 ~ /^T/' | tr '\n' ';')"
+echo "QUIET RUN FINISHED $(date)"
+exit $rc

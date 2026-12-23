@@ -1,0 +1,54 @@
+UpdateCTestConfiguration  from :/Users/wolfman/corvus-v130/new-SSSE3/DartConfiguration.tcl
+Test project /Users/wolfman/corvus-v130/new-SSSE3
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 3
+    Start  3: compiler_floor
+
+3: Test command: /usr/local/bin/cmake "-P" "/Users/wolfman/Development/corvus/tests/cmake/compiler_floor_test.cmake"
+3: Working Directory: /Users/wolfman/corvus-v130/new-SSSE3/tests
+3: Test timeout computed to be: 10000000
+3: -- compiler_floor_test: all cases pass
+1/4 Test  #3: compiler_floor ...................   Passed    1.67 sec
+test 41
+    Start 41: edge_paths
+
+41: Test command: /Users/wolfman/corvus-v130/new-SSSE3/tests/test_edge_paths
+41: Working Directory: /Users/wolfman/corvus-v130/new-SSSE3/tests
+41: Test timeout computed to be: 10000000
+41: corvus active SIMD target: SSSE3
+41: test_edge_paths: PASS (0 failures)
+2/4 Test #41: edge_paths .......................   Passed   46.00 sec
+test 42
+    Start 42: target_limit
+
+42: Test command: /Users/wolfman/corvus-v130/new-SSSE3/tests/test_target_limit
+42: Working Directory: /Users/wolfman/corvus-v130/new-SSSE3/tests
+42: Test timeout computed to be: 10000000
+42: corvus active SIMD target: SSSE3
+42:   limit_target(SSSE3): accepted
+42: test_target_limit: PASS (1 accepted targets, 0 failures)
+3/4 Test #42: target_limit .....................   Passed    0.05 sec
+test 43
+    Start 43: fp_env
+
+43: Test command: /Users/wolfman/corvus-v130/new-SSSE3/tests/test_fp_env
+43: Working Directory: /Users/wolfman/corvus-v130/new-SSSE3/tests
+43: Test timeout computed to be: 10000000
+43: corvus active SIMD target: SSSE3
+43: fp_env: 27 functions, 21816 rows, span and scalar: 0 failures
+4/4 Test #43: fp_env ...........................   Passed    1.59 sec
+
+The following tests passed:
+	compiler_floor
+	edge_paths
+	target_limit
+	fp_env
+
+100% tests passed out of 4
+
+Total Test time (real) =  49.33 sec

@@ -1,0 +1,19 @@
+test_exp_dd: exit 0/0, 6 lines, same
+test_log_dd: exit 0/0, 5 lines, same
+test_dd_special: exit 0/0, 6 lines, same
+test_erf_ulp: exit 0/0, 9 lines, same
+test_erfc_ulp: exit 0/0, 15 lines, same
+test_lgamma_ulp: exit 0/0, 27 lines, same
+test_erfinv_ulp: exit 0/0, 24 lines, same
+test_gamma_ulp: exit 0/0, 52 lines, same
+test_beta_ulp: exit 0/0, 115 lines, same
+test_digamma_ulp: exit 0/0, 25 lines, same
+test_trigamma_ulp: exit 0/0, 25 lines, same
+test_gammainv_ulp: exit 0/0, 54 lines, same
+test_betainv_ulp: exit 0/0, 70 lines, same
+test_bessel_ulp: exit 0/0, 76 lines, same
+test_lbeta_ulp: exit 0/0, 19 lines, same
+test_trig_ulp: exit 0/0, 38 lines, same
+test_exp_ulp: exit 0/0, 25 lines, same
+test_log_ulp: exit 0/0, 48 lines, same
+SSE2: 18 gates, 0 differ, 0 with a non-zero exit

@@ -1,0 +1,11 @@
+2026-12-23T16:18:22Z start
+2026-12-23T16:18:56Z r1_before: rc=0 gate passed at: 2.73 2.58%;bench_span1: noise before 3.70%  top: 6.6%sandboxd 1.5%tccd 1.5%trustd ;bench_span1: rc=0 0s target=AVX2;
+2026-12-23T16:19:31Z r1_after: rc=0 gate passed at: 3.35 2.72%;bench_span1: noise before 2.47%  top: 11.2%launchd 2.2%[user-app] 1.6%opendirectoryd ;bench_span1: rc=0 1s target=AVX2;
+2026-12-23T16:20:05Z r1_after_ftz: rc=0 gate passed at: 3.15 4.04%;bench_span1: noise before 2.89%  top: 3.1%opendirectoryd 1.7%locationd 1.4%bluetoothd ;bench_span1: rc=0 0s target=AVX2;
+2026-12-23T16:20:39Z r2_after: rc=0 gate passed at: 2.60 2.60%;bench_span1: noise before 2.87%  top: 1.3%sandboxd 0.6%bluetoothd 0.4%opendirectoryd ;bench_span1: rc=0 0s target=AVX2;
+2026-12-23T16:21:13Z r2_after_ftz: rc=0 gate passed at: 3.45 2.69%;bench_span1: noise before 2.68%  top: 1.2%opendirectoryd 1.2%[user-app] 1.1%WindowServer ;bench_span1: rc=0 1s target=AVX2;
+2026-12-23T16:21:47Z r2_before: rc=0 gate passed at: 4.19 3.34%;bench_span1: noise before 2.61%  top: 5.0%sandboxd 3.4%opendirectoryd 1.2%locationd ;bench_span1: rc=0 1s target=AVX2;
+2026-12-23T16:22:21Z r3_before: rc=0 gate passed at: 2.90 2.90%;bench_span1: noise before 2.69%  top: 0.7%opendirectoryd 0.6%WindowServer 0.4%[user-app] ;bench_span1: rc=0 0s target=AVX2;
+2026-12-23T16:22:55Z r3_after: rc=0 gate passed at: 6.69 6.03%;bench_span1: noise before 8.59%  top: 2.6%sandboxd 1.1%opendirectoryd 0.7%WindowServer ;bench_span1: rc=0 1s target=AVX2;
+2026-12-23T16:23:29Z r3_after_ftz: rc=0 gate passed at: 3.33 2.78%;bench_span1: noise before 2.67%  top: 5.1%sandboxd 1.8%opendirectoryd 1.0%[user-app] ;bench_span1: rc=0 1s target=AVX2;
+2026-12-23T16:23:30Z DONE
