@@ -240,4 +240,7 @@ is a finding: send its rows to Z for a row-level diff.
   its count is the fusions requested in source (`ops::MulAdd`).
 - ThreadSanitizer: configure with
   `-DCMAKE_CXX_FLAGS=-fsanitize=thread -DCMAKE_BUILD_TYPE=RelWithDebInfo`
-  and run `build-audit/conc_probe 3000`. Expected: no TSan report and exit 0.
+  and run `setarch "$(uname -m)" -R build-audit/conc_probe 3000`. Expected: no
+  TSan report and exit 0. `setarch -R` turns address randomization off for that
+  process: without it GCC 13's runtime can stop before `main` with "unexpected
+  memory mapping" (exit 66).

@@ -234,8 +234,15 @@ int main(int argc, char** argv) {
   std::vector<Tier> tiers(std::begin(kTiers), std::end(kTiers));
   if (!all) tiers.assign(1, Tier{0, corvus::active_target()});
   size_t evaluated = 0;
+  // Read before the first mock below: SetSupportedTargetsForTest replaces CPU
+  // detection, so a tier this CPU lacks would dispatch and die on SIGILL.
+  const int64_t supported = hwy::SupportedTargets();
   for (const Tier& t : tiers) {
     if (all) {
+      if ((supported & t.bit) == 0) {
+        std::printf("tier %s: not supported by this CPU, skipped\n", t.name);
+        continue;
+      }
       hwy::SetSupportedTargetsForTest(t.bit);
       if (std::strcmp(corvus::active_target(), t.name) != 0) {
         std::printf(

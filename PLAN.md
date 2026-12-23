@@ -247,6 +247,26 @@ surface, not speed, after v1.2.1 (Milestones below).
   hashes equal Z's AVX3_ZEN4. #128: a NEON build accepts `NEON` only, bits
   equal; `NEON_WITHOUT_AES`, `EMU128` and `SCALAR` are refused, so there
   is no lower tier to limit to. #137's timing: Open items below.
+- I's leg, steps 0 to 3 done at `2ea73e5` [DERIVED 2026-12-23, I]; step 4
+  (guard timing) and step 5 (evidence) are owed. Raw evidence:
+  `~/corvus-v130-clang/evidence/` and `~/corvus-v130-gcc/evidence/` on I.
+  Clang 18.1.3 and GCC 13.3.0 alike, on SSE4 native and the SSSE3, SSE2
+  caps: 44/44, 0 warnings, 18 gates 0 differ, 87,927 rows 0 path
+  mismatches, 27 of 27 hashes equal Z's; the two compilers' ULP reports are
+  identical. GCC: `-ffp-contract=off` on all 19 TUs, and last after a
+  consumer's `=fast`, whose edge rows equal the default build's; FMA
+  instructions 28,812 in both, 37,283 with the flag deleted. TSan:
+  `conc_probe 3000` 0 reports, 0 mismatches.
+  Two fixes in `tools/audit`: `edge_probe --tiers=all` ran tiers the CPU
+  lacks (SIGILL on I; Highway's test hook skips detection) and now skips
+  them; the README runs the TSan probe under `setarch -R`, because GCC 13's
+  runtime rejects this kernel's address randomization.
+  FTZ on I: `-ffast-math` or `-Ofast` at the LINK step starts the program
+  with 0x8040, compile-only does not; a plain program that loads a
+  `-ffast-math` shared library starts with it under clang 18 and not under
+  GCC 13; new threads inherit; `fesetenv` clears and restores.
+  Next: `~/corvus-v130-clang/step4.sh` from a plain terminal with Claude
+  closed, then step 5.
 - `tools/audit` configures with an installed Highway [DERIVED 2026-12-22,
   M]: its CMakeLists.txt sets `CMAKE_FIND_PACKAGE_TARGETS_GLOBAL`, which M
   had passed by hand (user-approved), because the imported `hwy::hwy` was
