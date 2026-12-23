@@ -13,6 +13,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CORVUS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(CORVUS_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+# An installed Highway is an imported target, visible by default only in the
+# subdirectory that finds it; the probes below link hwy::hwy from here.
+set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../.. corvus)
 
 find_package(Threads REQUIRED)

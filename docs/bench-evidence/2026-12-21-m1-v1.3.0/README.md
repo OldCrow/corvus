@@ -36,7 +36,7 @@ source changed.
    With the user's approval it was configured with
    `-DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON`
    (`edge-rows/build_audit_with_flag.txt`), which changes the target's
-   visibility only. The file still needs the fix.
+   visibility only. Fixed afterwards: the file now sets it.
 2. `gen_edges.py` needs `mpmath`; it ran under an existing venv (Python
    3.15.3, mpmath 1.4.1). The edges file's hash equals Z's.
 3. The first timing sitting produced nothing (`fp-env-guard/README.md`).

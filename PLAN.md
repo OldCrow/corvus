@@ -246,10 +246,12 @@ after v1.2.1 (Milestones below).
   hashes equal Z's AVX3_ZEN4. #128: a NEON build accepts `NEON` only, bits
   equal; `NEON_WITHOUT_AES`, `EMU128` and `SCALAR` are refused, so there
   is no lower tier to limit to. #137's timing: Open items below.
-- [OPEN] `tools/audit/CMakeLists.txt` does not configure with an installed
-  Highway: the imported `hwy::hwy` is scoped to corvus's subdirectory. M
-  passed `-DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON` (user-approved). Fix the
-  file or its README; I meets it if it has a system Highway >= 1.4.
+- `tools/audit` configures with an installed Highway [DERIVED 2026-12-22,
+  M]: its CMakeLists.txt sets `CMAKE_FIND_PACKAGE_TARGETS_GLOBAL`, which M
+  had passed by hand (user-approved), because the imported `hwy::hwy` was
+  scoped to corvus's subdirectory. Installed and fetched 1.4.0 both build,
+  and both reproduce Z's 27 hashes; the installed build's `edge_probe` is
+  byte-identical to the one M's results came from.
 - #132 still owes: I (GCC build flags and contraction diff, x86 TSan);
   optional SDE run on Z.
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
