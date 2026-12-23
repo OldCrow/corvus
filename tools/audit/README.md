@@ -157,6 +157,52 @@ the results in PLAN.md: the machine's row, #132, and the FTZ table under
 issues to the release docs pass. Ask the user before you commit and push:
 both need their YubiKey.
 
+## Z: the flush-to-zero probe
+
+Z owes only this: its guard timing is done, its startup behaviour is not
+measured. `ftz_startup.sh` is for macOS and Linux, so build the probe by
+hand. Check out `dev/v1.3.0`, pull, and run this from the repo root in
+`pwsh` 7, inside a vcvars64 environment:
+
+```powershell
+$W = Join-Path $env:TEMP "corvus-ftz"
+New-Item -ItemType Directory -Force $W | Out-Null
+$out = & {
+  clang-cl --version | Select-Object -First 1
+  $variants = [ordered]@{
+    "plain" = @(); "/fp:fast" = @("/fp:fast")
+    "-ffast-math" = @("/clang:-ffast-math"); "-Ofast" = @("/clang:-Ofast")
+  }
+  foreach ($v in $variants.Keys) {
+    $exe = Join-Path $W "probe.exe"
+    Remove-Item $exe -ErrorAction SilentlyContinue
+    $flags = $variants[$v]
+    clang-cl /nologo /std:c++20 /O2 /EHsc /MD @flags tools/audit/ftz_probe.cpp "/Fo$W\probe.obj" "/Fe$exe" 2>&1 | ForEach-Object { "$_" }
+    "--- $v"
+    if (Test-Path $exe) { & $exe state } else { "DOES NOT BUILD" }
+  }
+  clang-cl /nologo /std:c++20 /O2 /EHsc /MD tools/audit/ftz_probe.cpp "/Fo$W\probe.obj" "/Fe$W\plain.exe"
+  "--- cost, ns per iteration, three processes"
+  1..3 | ForEach-Object { & "$W\plain.exe" cost }
+}
+$out | Tee-Object docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/ftz_startup.txt
+```
+
+- Four `state` blocks and three cost tables. `-Ofast` prints a deprecation
+  warning. On x86 the flush bits read `0x8040` (DAZ and FTZ); one bit alone
+  is `0x40` or `0x8000`, and is worth reporting.
+- The state lines are the result and need no quiet machine. The cost table
+  explains the guard timing already taken; run it with nothing else busy, on
+  the Turbo power plan as for that timing.
+- If a variant starts with a bit set, build that variant again with the
+  flag on the compile step only (`/c`), then link without it, to see which
+  step sets it.
+- Not covered: a DLL built with `-ffast-math`, and MSVC `cl` (the probe
+  needs GCC or Clang inline assembly).
+
+Fill in Z's row of "FTZ by machine" in PLAN.md and mention the new file in
+that folder's README.md. Ask the user before you commit and push.
+
 ## M (NEON): edge rows against Z (done 2026-12-22)
 
 ```sh
