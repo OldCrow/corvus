@@ -73,6 +73,8 @@ Expect `ALL PASS`, and in `evidence/summary.txt`:
   equal to Z's for the same tier. A function that differs is a finding: keep
   `edge-<tier>.tsv` and send its rows to Z for a row-level diff.
 - Every tier above the native one refused by `limit_target`.
+- K only: SSE2 refused too, and its edge rows run in an SSE2-capped build.
+  AppleClang's x86-64 baseline is SSSE3, so an uncapped build has no SSE2 tier.
 
 I also compares its two compilers' reports; expect no output:
 

@@ -49,16 +49,31 @@ for t in "$@"; do
   for f in "$W/ulp-$t/new"/*.txt; do /bin/cp -f "$f" "$E/ulp-reports/$t-$(basename "$f")"; done
 done
 
-# Edge rows: one process per tier through limit_target(), side by side.
+# Edge rows: one process per tier through limit_target(), side by side. Where
+# the compiler's baseline is above SSE2 (AppleClang on x86-64: SSSE3), an
+# uncapped build has no SSE2 tier: those rows come from an SSE2-capped build,
+# and limit_target(SSE2) must be refused.
+capped=""
+case " $* " in *" SSE2 "*)
+  "${CXX:-c++}" -dM -E -x c++ /dev/null | grep -q '__SSSE3__' && capped=SSE2;; esac
 { cmake -S "$A" -B "$W/audit" -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build "$W/audit"; } > "$E/build-audit.txt" 2>&1
 check $? "tools/audit builds"
 "$PYTHON" -B "$A/gen_edges.py" "$R" > "$W/edges.txt"; check $? "edge rows generated"
 P=$W/audit/edge_probe
+if [ -n "$capped" ]; then
+  { cmake -S "$A" -B "$W/audit-$capped" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_DISABLED_TARGETS="$(cap $capped)" &&
+    cmake --build "$W/audit-$capped"; } > "$E/build-audit-$capped.txt" 2>&1
+  check $? "tools/audit builds, capped to $capped (not in this compiler's uncapped build)"
+fi
 if [ -x "$P" ]; then
-  for t in "$@"; do ( "$P" "$W/edges.txt" "$W/edge-$t.tsv" --limit="$t" > "$E/edge-$t.txt" 2>&1; echo $? > "$W/edge-$t.rc" ) & done
+  for t in "$@"; do (
+    p=$P; how=--limit=$t
+    [ "$t" = "$capped" ] && { p=$W/audit-$t/edge_probe; how=--tiers=native; }
+    "$p" "$W/edges.txt" "$W/edge-$t.tsv" $how > "$E/edge-$t.txt" 2>&1; echo $? > "$W/edge-$t.rc" ) & done
   wait
   for t in "$@"; do
-    check "$(cat "$W/edge-$t.rc")" "$t: edge_probe --limit, $(grep 'TOTAL' "$E/edge-$t.txt" | tr '\n' ' ')"
+    how=--limit; [ "$t" = "$capped" ] && how="in the capped build"
+    check "$(cat "$W/edge-$t.rc")" "$t: edge_probe $how, $(grep 'TOTAL' "$E/edge-$t.txt" | tr '\n' ' ')"
     as=$t; [ "$t" = NEON ] && as=AVX3_ZEN4
     "$PYTHON" -B "$A/hash_edges.py" "$W/edges.txt" "$W/edge-$t.tsv" --expect "$A/z_edge_hashes.txt" --as $as > "$E/hash-$t.txt" 2>&1
     check $? "$t against Z's $as: $(tail -1 "$E/hash-$t.txt")"
@@ -67,7 +82,7 @@ if [ -x "$P" ]; then
   # Every other name must be refused (exit 2): nothing above the native tier,
   # and nothing that is not compiled in.
   for t in AVX3_ZEN4 AVX3_DL AVX3 AVX2 SSE4 SSSE3 SSE2 NEON NEON_WITHOUT_AES EMU128 SCALAR; do
-    case " $* " in *" $t "*) continue;; esac
+    [ "$t" = "$capped" ] || case " $* " in *" $t "*) continue;; esac
     "$P" "$W/edges.txt" "$W/refused.tsv" --limit=$t --paths=0 > /dev/null 2>&1; x=$?
     [ $x -eq 2 ]; check $? "limit_target($t) refused (exit $x)"
   done

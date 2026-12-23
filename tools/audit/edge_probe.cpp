@@ -17,7 +17,8 @@
 // --tiers=native: it runs whatever tier is active, by that tier's own name.
 // --limit=<tier> calls corvus::limit_target() first and then runs that tier
 // as native does (#128: a run-time limit must give a capped build's bits).
-// A run that evaluates no row fails.
+// A run that evaluates no row fails, and so does one whose tier is no longer
+// the active target after its rows.
 #include <corvus/corvus.h>
 
 #include <algorithm>
@@ -235,8 +236,10 @@ int main(int argc, char** argv) {
   if (!all) tiers.assign(1, Tier{0, corvus::active_target()});
   size_t evaluated = 0;
   // Read before the first mock below: SetSupportedTargetsForTest replaces CPU
-  // detection, so a tier this CPU lacks would dispatch and die on SIGILL.
-  const int64_t supported = hwy::SupportedTargets();
+  // detection, so a tier this CPU lacks would dispatch and die on SIGILL. Only
+  // for --tiers=all: this call resets Highway's dispatch to the best target,
+  // which would cancel --limit (#128).
+  const int64_t supported = all ? hwy::SupportedTargets() : 0;
   for (const Tier& t : tiers) {
     if (all) {
       if ((supported & t.bit) == 0) {
@@ -286,6 +289,12 @@ int main(int argc, char** argv) {
       std::printf("  %-12s rows=%6zu path mismatches=%lld\n", f.name, M,
                   g_mismatch - before);
       std::fflush(stdout);
+    }
+    if (std::strcmp(corvus::active_target(), t.name) != 0) {
+      std::printf("FAIL: tier %s ended on %s\n", t.name,
+                  corvus::active_target());
+      std::fclose(res);
+      return 1;
     }
   }
   if (all) hwy::SetSupportedTargetsForTest(0);

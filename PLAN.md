@@ -284,12 +284,13 @@ surface, not speed, after v1.2.1 (Milestones below).
   Highway 1.4.0, reproduction in K's `limit-rerun/`). corvus.h says the
   limit is shared with other users of the same Highway library, not that a
   query ends it. Choose: document it, or make the limit hold.
-- `tools/audit` fixes owed [OPEN, 2026-12-23]: `edge_probe` calls
-  `hwy::SupportedTargets()` after `--limit` (since `daad9e4`), so on K it ran
-  AVX2 under the SSE4 and SSSE3 names; read it only for `--tiers=all`, and
-  re-check `active_target()` against the limit after the rows. M's and I's
-  step 1 ran before `daad9e4`. `fleet_check.sh` expects SSE2 to be accepted in
-  an uncapped build, which macOS x86-64 cannot do.
+- `tools/audit` fixes [DERIVED 2026-12-23, K]: from `daad9e4` until this
+  fix, `edge_probe --limit` called `hwy::SupportedTargets()` after setting
+  the limit, so on K it ran AVX2 under the SSE4 and SSSE3 names. It now
+  queries only for `--tiers=all`, and fails if the tier is not still active
+  after its rows (with the call put back, it fails). `fleet_check.sh` takes
+  the SSE2 rows from a capped build where the compiler's baseline is above
+  SSE2. M's and I's step 1 ran before `daad9e4`.
 - #132 still owes: optional SDE run on Z.
 - FTZ by machine [OPEN: Z's startup column]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
