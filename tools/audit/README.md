@@ -10,7 +10,7 @@ here gates, and CI does not build them.
 | `gen_edges.py` | Writes the IEEE edge-case inputs (87,927 rows) from the repo's hunt families. Deterministic: the same repo gives the same file on every machine. |
 | `edge_probe.cpp` | Evaluates every row as a span of one on each tier and holds every other path to those bits: each lane of full vectors and tails, span lengths 1–17, 33 and 1001, shuffled order, in place, and the scalar entry point. Writes `tier, line, bits`. |
 | `hash_edges.py` | Hashes the results per tier and function, and compares them with a reference. |
-| `z_edge_hashes.txt` | Z's hashes (Zen 4, clang-cl 22.1.3, all 7 x86 tiers, default FP mode, 0 path mismatches), at the commit that added this folder. |
+| `z_edge_hashes.txt` | Z's hashes (Zen 4, clang-cl 23.1.7, all 7 x86 tiers, default FP mode, 0 path mismatches), at the commit that added this folder. |
 | `conc_probe.cpp`, `fns.h` | Concurrent first calls: resets Highway's chosen target, releases all threads at once, each thread's first call through a different function. Every result must equal the single-threaded bits. |
 | `fleet_check.sh` | Everything that needs no quiet machine, in one run: builds, gates, ULP reports against v1.2.1, edge rows, run-time limits, on every tier named. |
 | `ulp_compare.sh` | The 18 ULP-report gates on two build trees, compared. `fleet_check.sh` calls it. |
@@ -159,10 +159,9 @@ the results in PLAN.md: the machine's row, #132, and the FTZ table under
 issues to the release docs pass. Ask the user before you commit and push:
 both need their YubiKey.
 
-## Z: the flush-to-zero probe
+## Z: the flush-to-zero probe (done 2026-12-23)
 
-Z owes this and `target_limit` at `92af9d8` or later (#128). Its guard timing
-is done, its startup behaviour is not measured. `ftz_startup.sh` is for macOS and Linux, so build the probe by
+`ftz_startup.sh` is for macOS and Linux, so build the probe by
 hand. Check out `dev/v1.3.0`, pull, and run this from the repo root in
 `pwsh` 7, inside a vcvars64 environment:
 

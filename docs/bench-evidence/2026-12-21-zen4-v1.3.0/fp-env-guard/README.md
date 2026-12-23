@@ -1,7 +1,7 @@
 # Zen 4, #137: cost of the FTZ/DAZ entry guard
 
 2026-12-21, Asus TUF A16 (Ryzen 7 7445HS, Windows 11), active target
-`AVX3_ZEN4`, clang-cl 22.1.3, Release. Power plan Turbo, screen locked.
+`AVX3_ZEN4`, clang-cl 23.1.7, Release. Power plan Turbo, screen locked.
 
 - **Before:** `dev/v1.3.0` at `1bf1e73` (no guard), built from `git archive`.
 - **After:** the guard as committed: `src/fp_env.h`, a guard in all 54
@@ -42,3 +42,19 @@ compiler barriers), 1.01 to 1.05x on the heavier functions and up to
 A first run of an earlier version of the guard (no `Fence()`) was
 discarded: the SSE2 cap's `test_fp_env` showed that version let a
 single-target build move arithmetic outside the guard.
+
+## Who turns FTZ on (`ftz_startup.txt`), 2026-12-23
+
+`tools/audit/ftz_probe.cpp`, clang-cl 23.1.7, Turbo plan.
+
+| | clang-cl 23.1.7, Windows 11 |
+|---|---|
+| plain, `/fp:fast`, `-ffast-math`, `-Ofast` | all start with FTZ and DAZ off |
+| new thread | does not inherit |
+| `fesetenv(FE_DFL_ENV)`, then `fesetenv(saved)` | clears, restores |
+
+One switch around no work (`switch` less `no switch`, k = 0) costs 9.5 to
+10.9 ns, in line with the 10 to 12 ns above. The machine was not quiet: total
+CPU read 17.6 and 20.2% just before the cost tables. The three processes agree
+within 0.3 ns, except the third's k = 0 `no switch` (4.9 against 3.3). Not
+covered: a `-ffast-math` DLL, and MSVC `cl`.

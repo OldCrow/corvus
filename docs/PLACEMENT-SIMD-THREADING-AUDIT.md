@@ -7,7 +7,7 @@ reached (§6).** Brief: `docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md`.
 |---|---|
 | tree | `00f1ca2` (tag `v1.2.1` plus the unreleased dependency floors) |
 | machine | Z: Ryzen 7 7445HS (Zen 4), Windows 11, 12 logical CPUs, 16 GB |
-| compiler | clang-cl 22.1.3, Release, preset `windows-clang-cl` |
+| compiler | clang-cl 23.1.7, Release, preset `windows-clang-cl` |
 | Highway | 1.4.0 (fetched) |
 | tiers run | AVX3_ZEN4, AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 — each as a capped build and by run-time selection |
 | NEON | M (Apple M1, AppleClang), run separately: `docs/NEON-AUDIT.md` on branch `claude/audit-neon-336e11` (`f3884b6`); merged here in §3.5–§3.6 |
@@ -969,7 +969,7 @@ show the microcoded `vmaskmovpd` case; the fleet has none.
 
 ## Appendix: what was built and run
 
-Build directories in the worktree, all Release, clang-cl 22.1.3, preset
+Build directories in the worktree, all Release, clang-cl 23.1.7, preset
 `windows-clang-cl` with `-B`, from a vcvars64 environment:
 
 | directory | configuration |
