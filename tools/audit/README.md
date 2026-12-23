@@ -161,8 +161,8 @@ both need their YubiKey.
 
 ## Z: the flush-to-zero probe
 
-Z owes only this: its guard timing is done, its startup behaviour is not
-measured. `ftz_startup.sh` is for macOS and Linux, so build the probe by
+Z owes this and `target_limit` at `92af9d8` or later (#128). Its guard timing
+is done, its startup behaviour is not measured. `ftz_startup.sh` is for macOS and Linux, so build the probe by
 hand. Check out `dev/v1.3.0`, pull, and run this from the repo root in
 `pwsh` 7, inside a vcvars64 environment:
 

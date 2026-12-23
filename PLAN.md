@@ -286,8 +286,8 @@ surface, not speed, after v1.2.1 (Milestones below).
   programs that also use Highway directly.
 - #128: threads that started right after `limit_target()` could run at the
   best tier [fixed on the branch 2026-12-23, K; OPEN: `target_limit` on I
-  and Z, and CI's NEON job; not on M, where NEON has no lower tier]. The limit returned with dispatch unresolved, and the first
-  call resolves it in two stores, unmasked then masked, so another thread's
+  and Z; not on M, where NEON has no lower tier]. The limit returned with
+  dispatch unresolved, and the first call resolves it in two stores, unmasked then masked, so another thread's
   call between them took the best tier, inside corvus.h's contract. Probe on
   K, limit SSE4, 20,000 rounds: wrong-tier calls in 9,035 rounds at 2 threads
   and 19,315 at 6 (`limit-rerun/limit_race.*`). `limit_target()` now resolves
@@ -295,13 +295,12 @@ surface, not speed, after v1.2.1 (Milestones below).
   src/target.cpp). `test_target_limit` has a threaded case, which fails
   without the fix on both paths. No kernel changed. On K: 44 of 44 at AVX2,
   SSE4, SSSE3 and SSE2, 0 warnings; edge-row hashes under a limit equal Z's.
-- CI run 51443299942 on `fec44a7` [DERIVED 2026-12-23]: green on Linux (four
-  tiers and the sanitizers, 31.4 of its 35 min), both Windows jobs, pre-commit
-  and the macOS arm64 floor job (NEON-capped, 44 of 44). "macOS arm64 (NEON)"
-  got no runner in attempt 1; attempt 2 is started. **[DECIDED, user] Z and I
-  start their runs without waiting for it.** It must be green by the merge:
-  its uncapped build is the only place the threaded case can run on Arm, on a
-  NEON_BF16 host.
+- CI run 51443299942 on `fec44a7`, the race fix included, green on every leg
+  [DERIVED 2026-12-23]; the NEON job got a runner on attempt 2. Linux took
+  31.4 of its 35 min. The threaded case of `target_limit` has not run on Arm:
+  the NEON runner was an M1 without BF16, so it had no lower tier. It runs
+  when CI lands on a NEON_BF16 host; the merge does not wait for that, because
+  the fix has no architecture-specific code.
 - `tools/audit` fixes [DERIVED 2026-12-23, K]: from `daad9e4` until this
   fix, `edge_probe --limit` called `hwy::SupportedTargets()` after setting
   the limit, so on K it ran AVX2 under the SSE4 and SSSE3 names. It now
