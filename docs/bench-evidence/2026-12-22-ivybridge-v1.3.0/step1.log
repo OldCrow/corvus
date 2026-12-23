@@ -1,0 +1,69 @@
+Tue 22 Dec 2026 11:14:38 PM EST
+corvus 2ea73e5 against v1.2.1; Linux 7.0.0-56-generic x86_64; tiers: SSE4 SSSE3 SSE2
+-- The CXX compiler identification is Clang 18.1.3 -- corvus: fetched Highway 1.4.0 via FetchContent 
+PASS  SSE4: both trees build (compiler warnings: 0)
+PASS  SSE4: 100% tests passed out of 44
+PASS  SSE4: fp_env ran, not skipped
+PASS  SSE4: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSSE3: both trees build (compiler warnings: 0)
+PASS  SSSE3: 100% tests passed out of 44
+PASS  SSSE3: fp_env ran, not skipped
+PASS  SSSE3: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSE2: both trees build (compiler warnings: 0)
+PASS  SSE2: 100% tests passed out of 44
+PASS  SSE2: fp_env ran, not skipped
+PASS  SSE2: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  tools/audit builds
+PASS  edge rows generated
+PASS  SSE4: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSE4 against Z's SSE4: 27 (tier, function) groups compared, 0 differ
+PASS  SSSE3: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSSE3 against Z's SSSE3: 27 (tier, function) groups compared, 0 differ
+PASS  SSE2: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSE2 against Z's SSE2: 27 (tier, function) groups compared, 0 differ
+PASS  limit_target(AVX3_ZEN4) refused (exit 2)
+PASS  limit_target(AVX3_DL) refused (exit 2)
+PASS  limit_target(AVX3) refused (exit 2)
+PASS  limit_target(AVX2) refused (exit 2)
+PASS  limit_target(NEON) refused (exit 2)
+PASS  limit_target(NEON_WITHOUT_AES) refused (exit 2)
+PASS  limit_target(EMU128) refused (exit 2)
+PASS  limit_target(SCALAR) refused (exit 2)
+ALL PASS
+clang exit 0
+Wed 23 Dec 2026 12:19:06 AM EST
+corvus 2ea73e5 against v1.2.1; Linux 7.0.0-56-generic x86_64; tiers: SSE4 SSSE3 SSE2
+-- The CXX compiler identification is GNU 13.3.0 -- corvus: fetched Highway 1.4.0 via FetchContent 
+PASS  SSE4: both trees build (compiler warnings: 0)
+PASS  SSE4: 100% tests passed out of 44
+PASS  SSE4: fp_env ran, not skipped
+PASS  SSE4: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSSE3: both trees build (compiler warnings: 0)
+PASS  SSSE3: 100% tests passed out of 44
+PASS  SSSE3: fp_env ran, not skipped
+PASS  SSSE3: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  SSE2: both trees build (compiler warnings: 0)
+PASS  SSE2: 100% tests passed out of 44
+PASS  SSE2: fp_env ran, not skipped
+PASS  SSE2: 18 gates, 0 differ, 0 with a non-zero exit
+PASS  tools/audit builds
+PASS  edge rows generated
+PASS  SSE4: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSE4 against Z's SSE4: 27 (tier, function) groups compared, 0 differ
+PASS  SSSE3: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSSE3 against Z's SSSE3: 27 (tier, function) groups compared, 0 differ
+PASS  SSE2: edge_probe --limit, TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+PASS  SSE2 against Z's SSE2: 27 (tier, function) groups compared, 0 differ
+PASS  limit_target(AVX3_ZEN4) refused (exit 2)
+PASS  limit_target(AVX3_DL) refused (exit 2)
+PASS  limit_target(AVX3) refused (exit 2)
+PASS  limit_target(AVX2) refused (exit 2)
+PASS  limit_target(NEON) refused (exit 2)
+PASS  limit_target(NEON_WITHOUT_AES) refused (exit 2)
+PASS  limit_target(EMU128) refused (exit 2)
+PASS  limit_target(SCALAR) refused (exit 2)
+ALL PASS
+gcc exit 0
+Wed 23 Dec 2026 01:02:29 AM EST
+report diff exit 0
+STEP1-DONE

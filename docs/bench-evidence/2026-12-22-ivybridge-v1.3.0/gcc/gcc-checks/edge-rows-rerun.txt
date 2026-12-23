@@ -1,0 +1,5 @@
+default: 27 functions, exits:      27 0 rows (3 tiers) 263781, mismatches 0, skipped tiers: AVX2: AVX3_DL: AVX3: AVX3_ZEN4: 
+default against Z: exit 0, 81 (tier, function) groups compared, 0 differ
+fast: 27 functions, exits:      27 0 rows (3 tiers) 263781, mismatches 0, skipped tiers: AVX2: AVX3_DL: AVX3: AVX3_ZEN4: 
+fast against Z: exit 0, 81 (tier, function) groups compared, 0 differ
+fast against default: exit 0, 81 (tier, function) groups compared, 0 differ

@@ -1,0 +1,6 @@
+corvus active SIMD target: SSSE3
+dd relative    n=  6692  worst=2^-68.45 (gate 2^-68.40)  worst x=-696.99410956350516
+normal         n=  6692  max ULP=  1 (gate 1)  not-CR: 10 (0.15%)  worst x=-707.37746691160396
+subnormal      n=   931  max ULP=  1 (gate 1)  not-CR: 9 (0.97%)  worst x=-710.92754680299765
+zero/inf       n=    28  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+PASS: all regions within gates

@@ -104,7 +104,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. **Still owed: the FTZ probe (#137), `tools/audit/README.md`, "Z: the flush-to-zero probe".** |
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass** (Status below). |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
@@ -247,9 +247,8 @@ surface, not speed, after v1.2.1 (Milestones below).
   hashes equal Z's AVX3_ZEN4. #128: a NEON build accepts `NEON` only, bits
   equal; `NEON_WITHOUT_AES`, `EMU128` and `SCALAR` are refused, so there
   is no lower tier to limit to. #137's timing: Open items below.
-- I's leg, steps 0 to 3 done at `2ea73e5` [DERIVED 2026-12-23, I]; step 4
-  (guard timing) and step 5 (evidence) are owed. Raw evidence:
-  `~/corvus-v130-clang/evidence/` and `~/corvus-v130-gcc/evidence/` on I.
+- I's leg done at `2ea73e5` [DERIVED 2026-12-23, I]: evidence
+  `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/`.
   Clang 18.1.3 and GCC 13.3.0 alike, on SSE4 native and the SSSE3, SSE2
   caps: 44/44, 0 warnings, 18 gates 0 differ, 87,927 rows 0 path
   mismatches, 27 of 27 hashes equal Z's; the two compilers' ULP reports are
@@ -265,17 +264,15 @@ surface, not speed, after v1.2.1 (Milestones below).
   with 0x8040, compile-only does not; a plain program that loads a
   `-ffast-math` shared library starts with it under clang 18 and not under
   GCC 13; new threads inherit; `fesetenv` clears and restores.
-  Next: `~/corvus-v130-clang/step4.sh` from a plain terminal with Claude
-  closed, then step 5.
+  #137's timing: Open items below.
 - `tools/audit` configures with an installed Highway [DERIVED 2026-12-22,
   M]: its CMakeLists.txt sets `CMAKE_FIND_PACKAGE_TARGETS_GLOBAL`, which M
   had passed by hand (user-approved), because the imported `hwy::hwy` was
   scoped to corvus's subdirectory. Installed and fetched 1.4.0 both build,
   and both reproduce Z's 27 hashes; the installed build's `edge_probe` is
   byte-identical to the one M's results came from.
-- #132 still owes: I (GCC build flags and contraction diff, x86 TSan);
-  optional SDE run on Z.
-- FTZ by machine [OPEN: K, I, and Z's startup column]. The user guide has
+- #132 still owes: K's edge rows (its leg); optional SDE run on Z.
+- FTZ by machine [OPEN: K, and Z's startup column]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide
   gains a snippet for turning the mode off around a loop if every machine
@@ -287,7 +284,7 @@ surface, not speed, after v1.2.1 (Milestones below).
   | M: M1, macOS 27, AppleClang 21 | no | no | 42-79 ns |
   | Z: Zen 4, Windows, clang-cl 22 | owed | owed | about 2-12 ns |
   | K: Kaby Lake, macOS 13, AppleClang 15 | owed | owed | owed |
-  | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | owed | owed | owed |
+  | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | yes, set at the link step; a `-ffast-math` shared library also sets it under clang 18, not GCC 13 | yes | about 2-7 ns (clang 18) |
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
   `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0
   differ. 6 holds over all 87,927 edge rows on all 7 tiers:
@@ -646,6 +643,10 @@ and Z's core classes need a quiet sitting.
   batches unchanged; FTZ on about 42-79 ns more a call (Zen 4: 10-12), so
   a single `erf` or `exp` call costs 6-8 times as much there. Evidence:
   `docs/bench-evidence/2026-12-21-m1-v1.3.0/fp-env-guard/`.
+  I [DERIVED 2026-12-23]: timing (quiet, 3 rounds, two sittings): default
+  mode 0.4-4.2 ns per one-value call pinned and warmed, batches unchanged;
+  FTZ on about 2-7 ns more. Evidence:
+  `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/clang/fp-env-guard/`.
 - #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
   entry, measured [DECIDED, user, 2026-12-21: pulled into v1.3.0, so the
   pinned release libstats and libhmm adopt is correct in `-ffast-math`

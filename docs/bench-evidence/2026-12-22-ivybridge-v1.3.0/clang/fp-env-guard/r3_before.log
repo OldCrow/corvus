@@ -1,0 +1,9 @@
+07:50:44 quiet_bench.sh  build=/home/wolfman/corvus-v130-clang/before/build  expect=SSE4  targets=1
+07:50:44 gate          : ambient < 8% over two consecutive 10s windows
+07:50:44 machine       : Intel(R) Core(TM) i7-3820QM CPU @ 2.70GHz; Linux Mint 22.3
+07:50:54 ambient sample : 0.00%
+07:51:04 ambient sample : 1.00%
+07:51:04 gate passed at: 0.00 1.00%
+07:51:15 bench_span1: noise before 0.00%  top: 2.9%top 0.0%systemd 0.0%kthreadd 
+07:51:16 bench_span1: rc=0 1s target=SSE4
+07:51:16 done fail=0. Raw per-target output: /home/wolfman/corvus-v130-clang/before/build/quiet_bench/quiet_bench_<target>.txt

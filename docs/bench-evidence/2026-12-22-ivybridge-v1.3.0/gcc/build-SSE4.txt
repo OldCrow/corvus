@@ -1,0 +1,250 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-13 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Warning (deprecated) at /home/wolfman/corvus-v130-gcc/new-SSE4/_deps/highway-src/CMakeLists.txt:28 (cmake_policy):
+  The OLD behavior for policy CMP0111 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS - Success
+-- Performing Test HWY_EMSCRIPTEN
+-- Performing Test HWY_EMSCRIPTEN - Failed
+-- Performing Test HWY_RISCV
+-- Performing Test HWY_RISCV - Failed
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Looking for sys/auxv.h
+-- Looking for sys/auxv.h - found
+-- Looking for asm/hwcap.h
+-- Looking for asm/hwcap.h - not found
+-- corvus: fetched Highway 1.4.0 via FetchContent
+-- Found Python3: /usr/bin/python3.12 (found version "3.12.3") found components: Interpreter
+-- corvus: Highway was fetched, not found — 'install' target disabled
+-- Configuring done (9.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/wolfman/corvus-v130-gcc/new-SSE4
+[1/195] Building CXX object CMakeFiles/corvus.dir/src/exp_dd_data.cpp.o
+[2/195] Building CXX object CMakeFiles/corvus.dir/src/erf_data.cpp.o
+[3/195] Building CXX object CMakeFiles/corvus.dir/src/erf.cpp.o
+[4/195] Building CXX object CMakeFiles/corvus.dir/src/digamma.cpp.o
+[5/195] Building CXX object CMakeFiles/corvus.dir/src/exp.cpp.o
+[6/195] Building CXX object CMakeFiles/corvus.dir/src/log_dd_data.cpp.o
+[7/195] Building CXX object CMakeFiles/corvus.dir/src/erfc.cpp.o
+[8/195] Building CXX object CMakeFiles/corvus.dir/src/bessel.cpp.o
+[9/195] Building CXX object CMakeFiles/corvus.dir/src/trig_ph_data.cpp.o
+[10/195] Building CXX object CMakeFiles/corvus.dir/src/erfinv.cpp.o
+[11/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/abort.cc.o
+[12/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/aligned_allocator.cc.o
+[13/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/nanobenchmark.cc.o
+[14/195] Building CXX object CMakeFiles/corvus.dir/src/target.cpp.o
+[15/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/perf_counters.cc.o
+[16/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/print.cc.o
+[17/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/profiler.cc.o
+[18/195] Building CXX object CMakeFiles/corvus.dir/src/trigamma.cpp.o
+[19/195] Building CXX object CMakeFiles/corvus.dir/src/gamma.cpp.o
+[20/195] Building CXX object CMakeFiles/corvus.dir/src/lgamma.cpp.o
+[21/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/targets.cc.o
+[22/195] Building CXX object CMakeFiles/corvus.dir/src/trig.cpp.o
+[23/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/timer.cc.o
+[24/195] Building CXX object CMakeFiles/corvus.dir/src/log.cpp.o
+[25/195] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/per_target.cc.o
+[26/195] Linking CXX static library _deps/highway-build/libhwy.a
+[27/195] Building CXX object CMakeFiles/corvus.dir/src/gammainv.cpp.o
+[28/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f16d.cc.o
+[29/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f16a.cc.o
+[30/195] Building CXX object CMakeFiles/corvus.dir/src/beta.cpp.o
+[31/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_128a.cc.o
+[32/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_128d.cc.o
+[33/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f64a.cc.o
+[34/195] Building CXX object CMakeFiles/corvus.dir/src/betainv.cpp.o
+[35/195] Linking CXX static library libcorvus.a
+[36/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f32d.cc.o
+[37/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f32a.cc.o
+[38/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_f64d.cc.o
+[39/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i16d.cc.o
+[40/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i16a.cc.o
+[41/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_kv128a.cc.o
+[42/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i32a.cc.o
+[43/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i64a.cc.o
+[44/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_kv128d.cc.o
+[45/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i64d.cc.o
+[46/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/image/image.cc.o
+[47/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_kv64a.cc.o
+[48/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort.cc.o
+[49/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/thread_pool/thread_pool.cc.o
+[50/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_test.dir/hwy/tests/test_util.cc.o
+[51/195] Linking CXX static library _deps/highway-build/libhwy_test.a
+[52/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/thread_pool/topology.cc.o
+[53/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_i32d.cc.o
+[54/195] Building CXX object tests/CMakeFiles/fp_guard_override.dir/fp_guard_probe.cpp.o
+[55/195] Linking CXX executable tests/fp_guard_override
+[56/195] Building CXX object tests/CMakeFiles/hunt_probe.dir/hunt_probe.cpp.o
+[57/195] Linking CXX executable tests/hunt_probe
+[58/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_kv64d.cc.o
+[59/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_list_targets.dir/hwy/tests/list_targets.cc.o
+[60/195] Linking CXX executable _deps/highway-build/hwy_list_targets
+Compiler: GCC 1303
+Target attributes: sse2,ssse3,sse4.1,sse4.2,pclmul,aes
+Config: emu128:0 scalar:0 static:0 all_attain:0 is_test:0
+Have: constexpr_lanes:1 runtime_dispatch:1 auxv:1 scalable:0 tuple:1 f16 type:1/ops1 bf16 type:1/ops0
+Registers:16 Native: fma:0 mask:0 dotBF16:0 interleaveWhole:1
+Compiled HWY_TARGETS:   AVX3_SPR AVX3_ZEN4 AVX3_DL AVX3 AVX2 SSE4 SSSE3 SSE2
+HWY_ATTAINABLE_TARGETS: AVX3_SPR AVX3_ZEN4 AVX3_DL AVX3 AVX2 SSE4 SSSE3 SSE2 SCALAR
+HWY_BASELINE_TARGETS:   SSE2 SCALAR
+HWY_STATIC_TARGET:      SSE2
+HWY_BROKEN_TARGETS:     AVX10_2 LASX LSX
+HWY_DISABLED_TARGETS:  
+CPU supports:           SSE4 SSSE3 SSE2 EMU128 SCALAR
+CPU:       Intel(R) Core(TM) i7-3820QM CPU @ 2.70GHz
+[61/195] Building CXX object tests/CMakeFiles/test_erf.dir/test_erf.cpp.o
+[62/195] Linking CXX executable tests/test_erf
+[63/195] Building CXX object tests/CMakeFiles/test_log_dd.dir/test_log_dd.cpp.o
+[64/195] Linking CXX executable tests/test_log_dd
+[65/195] Building CXX object tests/CMakeFiles/test_exp_dd.dir/test_exp_dd.cpp.o
+[66/195] Building CXX object tests/CMakeFiles/bench_erf.dir/bench_erf.cpp.o
+[67/195] Linking CXX executable tests/test_exp_dd
+[68/195] Linking CXX executable tests/bench_erf
+[69/195] Building CXX object tests/CMakeFiles/test_erfc.dir/test_erfc.cpp.o
+[70/195] Linking CXX executable tests/test_erfc
+[71/195] Building CXX object tests/CMakeFiles/test_erfc_ulp.dir/test_erfc_ulp.cpp.o
+[72/195] Building CXX object tests/CMakeFiles/test_erf_ulp.dir/test_erf_ulp.cpp.o
+[73/195] Linking CXX executable tests/test_erfc_ulp
+[74/195] Linking CXX executable tests/test_erf_ulp
+[75/195] Building CXX object tests/CMakeFiles/test_dd_special.dir/test_dd_special.cpp.o
+[76/195] Linking CXX executable tests/test_dd_special
+[77/195] Building CXX object tests/CMakeFiles/bench_erfc.dir/bench_erfc.cpp.o
+[78/195] Linking CXX executable tests/bench_erfc
+[79/195] Building CXX object tests/CMakeFiles/test_lgamma.dir/test_lgamma.cpp.o
+[80/195] Linking CXX executable tests/test_lgamma
+[81/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u64a.cc.o
+[82/195] Building CXX object tests/CMakeFiles/bench_lgamma.dir/bench_lgamma.cpp.o
+[83/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u64d.cc.o
+[84/195] Linking CXX executable tests/bench_lgamma
+[85/195] Building CXX object tests/CMakeFiles/test_lgamma_ulp.dir/test_lgamma_ulp.cpp.o
+[86/195] Building CXX object tests/CMakeFiles/test_erfinv.dir/test_erfinv.cpp.o
+[87/195] Linking CXX executable tests/test_lgamma_ulp
+[88/195] Linking CXX executable tests/test_erfinv
+[89/195] Building CXX object tests/CMakeFiles/bench_erfinv.dir/bench_erfinv.cpp.o
+[90/195] Linking CXX executable tests/bench_erfinv
+[91/195] Building CXX object tests/CMakeFiles/test_gamma.dir/test_gamma.cpp.o
+[92/195] Linking CXX executable tests/test_gamma
+[93/195] Building CXX object tests/CMakeFiles/test_erfinv_ulp.dir/test_erfinv_ulp.cpp.o
+[94/195] Linking CXX executable tests/test_erfinv_ulp
+[95/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u16a.cc.o
+[96/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u16d.cc.o
+[97/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u32d.cc.o
+[98/195] Building CXX object _deps/highway-build/CMakeFiles/hwy_contrib.dir/hwy/contrib/sort/vqsort_u32a.cc.o
+[99/195] Linking CXX static library _deps/highway-build/libhwy_contrib.a
+[100/195] Building CXX object tests/CMakeFiles/bench_gamma.dir/bench_gamma.cpp.o
+[101/195] Linking CXX executable tests/bench_gamma
+[102/195] Building CXX object tests/CMakeFiles/test_beta_smoke.dir/test_beta_smoke.cpp.o
+[103/195] Linking CXX executable tests/test_beta_smoke
+[104/195] Building CXX object tests/CMakeFiles/test_gamma_ulp.dir/test_gamma_ulp.cpp.o
+[105/195] Building CXX object tests/CMakeFiles/test_digamma_smoke.dir/test_digamma_smoke.cpp.o
+[106/195] Linking CXX executable tests/test_gamma_ulp
+[107/195] Linking CXX executable tests/test_digamma_smoke
+[108/195] Building CXX object tests/CMakeFiles/test_trigamma_smoke.dir/test_trigamma_smoke.cpp.o
+[109/195] Building CXX object tests/CMakeFiles/bench_beta.dir/bench_beta.cpp.o
+[110/195] Linking CXX executable tests/test_trigamma_smoke
+[111/195] Linking CXX executable tests/bench_beta
+[112/195] Building CXX object tests/CMakeFiles/bench_digamma.dir/bench_digamma.cpp.o
+[113/195] Linking CXX executable tests/bench_digamma
+[114/195] Building CXX object tests/CMakeFiles/test_gammainv_smoke.dir/test_gammainv_smoke.cpp.o
+[115/195] Linking CXX executable tests/test_gammainv_smoke
+[116/195] Building CXX object tests/CMakeFiles/test_digamma_ulp.dir/test_digamma_ulp.cpp.o
+[117/195] Linking CXX executable tests/test_digamma_ulp
+[118/195] Building CXX object tests/CMakeFiles/test_beta_ulp.dir/test_beta_ulp.cpp.o
+[119/195] Building CXX object tests/CMakeFiles/bench_trigamma.dir/bench_trigamma.cpp.o
+[120/195] Linking CXX executable tests/test_beta_ulp
+[121/195] Linking CXX executable tests/bench_trigamma
+[122/195] Building CXX object tests/CMakeFiles/test_betainv_smoke.dir/test_betainv_smoke.cpp.o
+[123/195] Linking CXX executable tests/test_betainv_smoke
+[124/195] Building CXX object tests/CMakeFiles/bench_gammainv.dir/bench_gammainv.cpp.o
+[125/195] Linking CXX executable tests/bench_gammainv
+[126/195] Building CXX object tests/CMakeFiles/test_trigamma_ulp.dir/test_trigamma_ulp.cpp.o
+[127/195] Building CXX object tests/CMakeFiles/test_bessel_smoke.dir/test_bessel_smoke.cpp.o
+[128/195] Linking CXX executable tests/test_trigamma_ulp
+[129/195] Linking CXX executable tests/test_bessel_smoke
+[130/195] Building CXX object tests/CMakeFiles/bench_betainv.dir/bench_betainv.cpp.o
+[131/195] Linking CXX executable tests/bench_betainv
+[132/195] Building CXX object tests/CMakeFiles/test_lbeta_smoke.dir/test_lbeta_smoke.cpp.o
+[133/195] Linking CXX executable tests/test_lbeta_smoke
+[134/195] Building CXX object tests/CMakeFiles/test_gammainv_ulp.dir/test_gammainv_ulp.cpp.o
+[135/195] Linking CXX executable tests/test_gammainv_ulp
+[136/195] Building CXX object tests/CMakeFiles/bench_bessel.dir/bench_bessel.cpp.o
+[137/195] Linking CXX executable tests/bench_bessel
+[138/195] Building CXX object tests/CMakeFiles/test_betainv_ulp.dir/test_betainv_ulp.cpp.o
+[139/195] Building CXX object tests/CMakeFiles/test_bessel_ulp.dir/test_bessel_ulp.cpp.o
+[140/195] Building CXX object tests/CMakeFiles/bench_lbeta.dir/bench_lbeta.cpp.o
+[141/195] Linking CXX executable tests/test_betainv_ulp
+[142/195] Linking CXX executable tests/test_bessel_ulp
+[143/195] Linking CXX executable tests/bench_lbeta
+[144/195] Building CXX object tests/CMakeFiles/test_trig_smoke.dir/test_trig_smoke.cpp.o
+[145/195] Linking CXX executable tests/test_trig_smoke
+[146/195] Building CXX object tests/CMakeFiles/test_exp_smoke.dir/test_exp_smoke.cpp.o
+[147/195] Linking CXX executable tests/test_exp_smoke
+[148/195] Building CXX object tests/CMakeFiles/bench_trig.dir/bench_trig.cpp.o
+[149/195] Building CXX object tests/CMakeFiles/test_lbeta_ulp.dir/test_lbeta_ulp.cpp.o
+[150/195] Building CXX object tests/CMakeFiles/test_log_smoke.dir/test_log_smoke.cpp.o
+[151/195] Linking CXX executable tests/test_lbeta_ulp
+[152/195] Linking CXX executable tests/bench_trig
+[153/195] Linking CXX executable tests/test_log_smoke
+[154/195] Building CXX object tests/CMakeFiles/bench_exp.dir/bench_exp.cpp.o
+[155/195] Building CXX object tests/CMakeFiles/test_trig_ulp.dir/test_trig_ulp.cpp.o
+[156/195] Linking CXX executable tests/bench_exp
+[157/195] Linking CXX executable tests/test_trig_ulp
+[158/195] Building CXX object tests/CMakeFiles/test_edge_paths.dir/test_edge_paths.cpp.o
+[159/195] Linking CXX executable tests/test_edge_paths
+[160/195] Building CXX object tests/CMakeFiles/test_target_limit.dir/test_target_limit.cpp.o
+[161/195] Linking CXX executable tests/test_target_limit
+[162/195] Building CXX object tests/CMakeFiles/test_fp_env.dir/test_fp_env.cpp.o
+[163/195] Building CXX object tests/CMakeFiles/bench_log.dir/bench_log.cpp.o
+[164/195] Linking CXX executable tests/test_fp_env
+[165/195] Building CXX object tests/CMakeFiles/test_exp_ulp.dir/test_exp_ulp.cpp.o
+[166/195] Linking CXX executable tests/bench_log
+[167/195] Linking CXX executable tests/test_exp_ulp
+[168/195] Building CXX object tests/CMakeFiles/test_log_ulp.dir/test_log_ulp.cpp.o
+[169/195] Linking CXX executable tests/test_log_ulp
+[170/195] Building CXX object tests/CMakeFiles/bench_lgamma_components.dir/bench_lgamma_components.cpp.o
+[171/195] Linking CXX executable tests/bench_lgamma_components
+[172/195] Building CXX object examples/CMakeFiles/chi_squared_test.dir/chi_squared_test.cpp.o
+[173/195] Building CXX object examples/CMakeFiles/normal_distribution.dir/normal_distribution.cpp.o
+[174/195] Linking CXX executable examples/normal_distribution
+[175/195] Linking CXX executable examples/chi_squared_test
+[176/195] Building CXX object tests/CMakeFiles/test_masked_const.dir/test_masked_const.cpp.o
+[177/195] Building CXX object tests/CMakeFiles/test_span1.dir/test_span1.cpp.o
+[178/195] Linking CXX executable tests/test_masked_const
+[179/195] Building CXX object tests/CMakeFiles/test_guards.dir/test_guards.cpp.o
+[180/195] Building CXX object tests/CMakeFiles/bench_span1.dir/bench_span1.cpp.o
+[181/195] Linking CXX executable tests/test_span1
+[182/195] Linking CXX executable tests/test_guards
+[183/195] Linking CXX executable tests/bench_span1
+[184/195] Building CXX object examples/CMakeFiles/gamma_mle_fit.dir/gamma_mle_fit.cpp.o
+[185/195] Building CXX object tests/CMakeFiles/bench_cold.dir/bench_cold.cpp.o
+[186/195] Linking CXX executable tests/bench_cold
+[187/195] Linking CXX executable examples/gamma_mle_fit
+[188/195] Building CXX object examples/CMakeFiles/students_t.dir/students_t.cpp.o
+[189/195] Building CXX object examples/CMakeFiles/log_space_counting.dir/log_space_counting.cpp.o
+[190/195] Building CXX object examples/CMakeFiles/von_mises_density.dir/von_mises_density.cpp.o
+[191/195] Linking CXX executable examples/students_t
+[192/195] Linking CXX executable examples/log_space_counting
+[193/195] Linking CXX executable examples/von_mises_density
+[194/195] Building CXX object tests/CMakeFiles/bench_igamma_components.dir/bench_igamma_components.cpp.o
+[195/195] Linking CXX executable tests/bench_igamma_components

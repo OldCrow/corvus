@@ -1,0 +1,50 @@
+#!/bin/bash
+# Step 2 (I only): GCC flags, consumer -ffp-contract=fast, contraction A/B, TSan.
+# Builds run side by side at -j2 each (8 threads); the TSan probe runs alone.
+set -u
+R=/home/wolfman/Development/corvus; A=$R/tools/audit; W=$HOME/corvus-v130-gcc; E=$W/evidence/gcc-checks
+PY="$HOME/corvus-mpv/bin/python -B"; mkdir -p "$E"; : > "$E/summary.txt"
+say() { echo "$*" | tee -a "$E/summary.txt"; }
+export CXX=g++-13
+B="-G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+REL="-DCMAKE_BUILD_TYPE=Release"
+# contraction A/B: a scratch copy with the flag deleted from CORVUS_FP_FLAGS
+C=$W/nocontract-src; mkdir -p "$C"; git -C "$R" archive HEAD | tar -x -C "$C"
+sed -i 's/APPEND CORVUS_FP_FLAGS -fno-fast-math -ffp-contract=off)/APPEND CORVUS_FP_FLAGS -fno-fast-math)/' "$C/CMakeLists.txt"
+diff "$R/CMakeLists.txt" "$C/CMakeLists.txt" > "$E/contraction-ab.diff"
+LIB="-DCORVUS_BUILD_TESTS=OFF -DCORVUS_BUILD_EXAMPLES=OFF"
+( cmake -S "$A" -B "$W/audit-default" $B $REL && cmake --build "$W/audit-default" -j2 ) > "$E/build-default.txt" 2>&1 & p1=$!
+( cmake -S "$A" -B "$W/audit-fast" $B $REL -DCMAKE_CXX_FLAGS=-ffp-contract=fast && cmake --build "$W/audit-fast" -j2 ) > "$E/build-fast.txt" 2>&1 & p2=$!
+( cmake -S "$C" -B "$W/nocontract" $B $REL $LIB && cmake --build "$W/nocontract" --target corvus -j2 ) > "$E/build-nocontract.txt" 2>&1 & p3=$!
+( cmake -S "$A" -B "$W/audit-tsan" $B -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS=-fsanitize=thread && cmake --build "$W/audit-tsan" --target conc_probe -j2 ) > "$E/build-tsan.txt" 2>&1 & p4=$!
+wait $p1; r1=$?; wait $p2; r2=$?; wait $p3; r3=$?; wait $p4; r4=$?
+say "builds: default $r1, fast $r2, flag deleted $r3, tsan $r4"
+# flags: last contraction setting on every corvus TU
+for v in audit-default audit-fast nocontract; do
+  /bin/cp -f "$W/$v/compile_commands.json" "$E/compile_commands-$v.json"
+  $PY - "$W/$v/compile_commands.json" "$v" <<'PYEOF' | tee -a "$E/summary.txt"
+import json, re, sys
+tu = [c for c in json.load(open(sys.argv[1])) if re.search(r"/src/[a-z0-9_]+\.cpp$", c["file"]) and "_deps" not in c["file"]]
+seen = {}
+for c in tu:
+    k = " ".join(re.findall(r"-ffp-contract=\w+", c["command"])) or "(none)"
+    seen[k] = seen.get(k, 0) + 1
+print(f"{sys.argv[2]}: {len(tu)} corvus TUs, contraction flags in order: {seen}")
+PYEOF
+done
+# FMA instructions in the library
+for v in audit-default/corvus audit-fast/corvus nocontract; do
+  L=$(find "$W/$v" -name libcorvus.a | head -1)
+  say "FMA instructions, $v: $(objdump -d "$L" | grep -cE 'vfmadd|vfmsub|vfnmadd|vfnmsub')"
+done
+# edge rows on every tier, both builds side by side
+for v in default fast; do ( "$W/audit-$v/edge_probe" "$W/edges.txt" "$W/all-$v.tsv" --tiers=all > "$E/edge-all-$v.txt" 2>&1; echo $? > "$W/all-$v.rc" ) & done; wait
+$PY "$A/hash_edges.py" "$W/edges.txt" "$W/all-default.tsv" > "$E/hashes-default.txt"
+for v in default fast; do
+  say "edge_probe --tiers=all, $v: exit $(cat "$W/all-$v.rc"), $(grep TOTAL "$E/edge-all-$v.txt" | tr '\n' ' ')"
+  $PY "$A/hash_edges.py" "$W/edges.txt" "$W/all-$v.tsv" --expect "$A/z_edge_hashes.txt" > "$E/hash-$v-vs-z.txt" 2>&1; say "$v against Z: exit $?, $(tail -1 "$E/hash-$v-vs-z.txt")"
+done
+$PY "$A/hash_edges.py" "$W/edges.txt" "$W/all-fast.tsv" --expect "$E/hashes-default.txt" > "$E/hash-fast-vs-default.txt" 2>&1; say "fast against default: exit $?, $(tail -1 "$E/hash-fast-vs-default.txt")"
+# TSan, alone
+"$W/audit-tsan/conc_probe" 3000 > "$E/tsan-conc.txt" 2>&1; say "conc_probe 3000 under TSan: exit $?, $(grep -c 'WARNING: ThreadSanitizer' "$E/tsan-conc.txt") reports, $(tail -1 "$E/tsan-conc.txt")"
+say STEP2-DONE

@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/edge_probe.dir/edge_probe.cpp.o
+[2/2] Linking CXX executable edge_probe

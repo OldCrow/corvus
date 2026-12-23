@@ -1,0 +1,9 @@
+before: /home/wolfman/corvus-v130-clang/warm/before
+after:  /home/wolfman/corvus-v130-clang/warm/after (daad9e4)
+tier SSE4, gate 8%, 3 rounds, Linux 7.0.0-56-generic x86_64
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CMAKE_CXX_FLAGS:STRING=
+suspended during runs: none
+3746164808 249 /home/wolfman/corvus-v130-clang/warm/before/tests/bench_span1
+311520453 245 /home/wolfman/corvus-v130-clang/warm/after/tests/bench_span1
