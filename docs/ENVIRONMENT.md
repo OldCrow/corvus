@@ -256,6 +256,16 @@ section restates rather than deviates. It is self-sufficient for this repo.
   Use it with every cap — a cap that fails to bite otherwise leaves a green
   suite measuring a tier nobody asked for, which is exactly what
   `HWY_BROKEN_MSVC` does silently. CI sets it on every sweep iteration.
+- **Never call `hwy::SupportedTargets()` after `limit_target()`** (#128) in
+  a test, tool or benchmark. In Highway 1.4.0 a bare call puts dispatch back
+  on the CPU's best target, silently, and every later corvus call runs there;
+  `HWY_SUPPORTED_TARGETS` and `hwy::SupportedAndGeneratedTargets()` make the
+  same call. Ordinary `HWY_DYNAMIC_DISPATCH` is safe. Read the targets before
+  setting the limit, and check `active_target()` again after the work, not
+  only before it: `edge_probe` once ran AVX2 under the names SSE4 and SSSE3
+  because it checked only before. Library users cannot reach this through
+  corvus, which exposes no Highway call; USER-GUIDE §9 covers programs that
+  use Highway themselves. Recheck when the Highway pin moves.
 - Naming: Highway's "AVX3" (HWY_AVX3 and its _DL/_ZEN4/_SPR variants) means
   AVX-512 — Highway-internal terminology, not an Intel ISA name. Expect it
   in build output, ActiveTarget() strings, and CORVUS_DISABLED_TARGETS.

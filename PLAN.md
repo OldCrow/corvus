@@ -277,13 +277,23 @@ surface, not speed, after v1.2.1 (Milestones below).
   mismatches, 27 of 27 hashes equal Z's on each tier; the SSE tiers' ULP
   reports are identical to I's. SSE2 is not a run-time tier on macOS x86-64
   (AppleClang's baseline is SSSE3), so its rows come from a capped build.
-- **#128: a Highway query cancels the limit [OPEN, decision owed before
-  release; found 2026-12-23, K].** After `limit_target("SSE4")`, a call to
-  the public `hwy::SupportedTargets()` anywhere in the process puts dispatch
-  back on the best tier, silently (`active_target()` and `cos(1)` both move;
-  Highway 1.4.0, reproduction in K's `limit-rerun/`). corvus.h says the
-  limit is shared with other users of the same Highway library, not that a
-  query ends it. Choose: document it, or make the limit hold.
+- #128: a bare Highway query cancels the limit [DERIVED 2026-12-23, K;
+  documented]. `hwy::SupportedTargets()` stores the unmasked targets as the
+  chosen ones (Highway 1.4.0, hwy/targets.cc:811-828); ordinary dispatch in
+  other code stores the masked set and keeps the limit. corvus exposes no
+  Highway call, so this is mainly a rule for tests and tools
+  (ENVIRONMENT.md, src/target.cpp), with a short note in USER-GUIDE §9 for
+  programs that also use Highway directly.
+- **#128: threads that start right after `limit_target()` can run at the
+  best tier [OPEN, fix owed before release; found 2026-12-23, K].** The limit
+  returns with dispatch unresolved, so the first call resolves it, and between
+  Highway's unmasked and masked stores another thread's call takes the best
+  tier. This happens inside corvus.h's contract (no other thread in corvus
+  during the call). Probe on K, limit SSE4, 20,000 rounds: wrong-tier calls in
+  9,035 rounds at 2 threads and 19,315 at 6; none at 2, 4 or 6 with one
+  `active_target()` call after the limit (K's `limit-rerun/limit_race.*`).
+  Proposed: resolve dispatch inside `limit_target()` before it returns, on
+  the refusal path too, plus a threaded case in `test_target_limit`.
 - `tools/audit` fixes [DERIVED 2026-12-23, K]: from `daad9e4` until this
   fix, `edge_probe --limit` called `hwy::SupportedTargets()` after setting
   the limit, so on K it ran AVX2 under the SSE4 and SSSE3 names. It now

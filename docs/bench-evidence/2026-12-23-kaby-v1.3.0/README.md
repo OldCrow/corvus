@@ -43,6 +43,20 @@ from Homebrew; nothing in it is known to depend on this machine.
 `fleet_check.sh` met it because `edge_probe` calls `hwy::SupportedTargets()`
 after setting the limit, since `daad9e4`. I's step 1 ran before that change.
 
+The cause is in Highway 1.4.0's `hwy/targets.cc`: `SupportedTargets()` stores
+the unmasked targets as the chosen ones and expects its caller to store the
+masked set. Ordinary dispatch does, so other Highway code in the process keeps
+the limit.
+
+## Finding: threads right after `limit_target` can run at the best tier (#128)
+
+The first call after a limit resolves dispatch, and between those two stores
+another thread's call takes the best tier. `limit-rerun/limit_race.txt` (source
+`limit_race.cpp.txt`) sets SSE4 with no thread in corvus, then releases the
+threads: of 20,000 rounds, 9,035 had a wrong-tier `cos(1)` at 2 threads, 10,455
+at 4 and 19,315 at 6. With one `active_target()` call before the release
+(`primed=1`), none did.
+
 ## Step 3 (`ftz_startup.txt`, `ftz_startup_quiet.txt`)
 
 | | AppleClang 15 |

@@ -1,0 +1,10 @@
+start: corvus=AVX2 other=AVX2
+limit, other dispatches first: other=SSE4 corvus=SSE4
+again: other=SSE4 corvus=SSE4
+bare query: other=AVX2 corvus=AVX2
+threads=2 primed=0: 9035 wrong-tier calls in 9035 of 20000 rounds
+threads=2 primed=1: 0 wrong-tier calls in 0 of 20000 rounds
+threads=4 primed=0: 16667 wrong-tier calls in 10455 of 20000 rounds
+threads=4 primed=1: 0 wrong-tier calls in 0 of 20000 rounds
+threads=6 primed=0: 76918 wrong-tier calls in 19315 of 20000 rounds
+threads=6 primed=1: 0 wrong-tier calls in 0 of 20000 rounds

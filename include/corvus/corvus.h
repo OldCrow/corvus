@@ -103,7 +103,9 @@ inline constexpr int kVersionPatch = 1;
 /// Not thread-safe: call it while no other thread is inside corvus, for
 /// example once at startup or between batches. The limit is process-wide and
 /// goes through Highway's own target mask, so it also limits any other code
-/// in the process that dispatches through the same Highway library.
+/// in the process that dispatches through the same Highway library. Within
+/// corvus only clear_target_limit() ends it; code that calls Highway
+/// directly can too (docs/USER-GUIDE.md, section 9).
 [[nodiscard]] bool limit_target(const char* name) noexcept;
 
 /// \brief Removes a limit set by limit_target(); dispatch returns to the

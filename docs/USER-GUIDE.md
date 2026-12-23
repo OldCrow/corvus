@@ -506,6 +506,14 @@ thread-safe: set it while no other thread is inside corvus. It goes through
 Highway's own target mask, so it also limits any other code in your process
 that dispatches through the same Highway library.
 
+corvus exposes no Highway call, so if you use only corvus, nothing but
+`limit_target()` and `clear_target_limit()` changes the limit. If your program, or
+another library in it, also uses Highway through the same Highway library, its
+ordinary dispatch respects the limit, but a direct call to
+`hwy::SupportedTargets()` or `hwy::DisableTargets()` can end it without an
+error. Make those calls first, then `limit_target()`, and check
+`active_target()` if in doubt.
+
 ---
 
 ## 10. Where to go next

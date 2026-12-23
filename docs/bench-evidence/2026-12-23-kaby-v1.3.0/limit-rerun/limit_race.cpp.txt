@@ -1,0 +1,45 @@
+#include <corvus/corvus.h>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+#include <thread>
+#include <vector>
+#include "hwy/targets.h"
+namespace other { const char* Name(); }
+static long trial(bool prime, int rounds, int nt, long* badrounds) {
+  std::atomic<int> gen{0}, done{0}; std::atomic<long> bad{0}; std::atomic<bool> stop{false};
+  std::vector<std::thread> th; double want;
+  (void)corvus::limit_target("SSE4"); want = corvus::cos(1.0);
+  for (int i = 0; i < nt; ++i) th.emplace_back([&] { int seen = 0;
+    for (;;) { int g; while ((g = gen.load()) == seen) if (stop) return; seen = g;
+      for (int k = 0; k < 20; ++k) if (corvus::cos(1.0) != want) ++bad; ++done; } });
+  *badrounds = 0;
+  for (int r = 0; r < rounds; ++r) {
+    if (!corvus::limit_target("SSE4")) std::puts("refused");
+    if (prime) (void)corvus::active_target();
+    long b0 = bad; done = 0; ++gen; while (done != nt) {} if (bad != b0) ++*badrounds; }
+  stop = true; for (auto& t : th) t.join(); return bad;
+}
+int main() {
+  std::printf("start: corvus=%s other=%s\n", corvus::active_target(), other::Name());
+  (void)corvus::limit_target("SSE4");
+  std::printf("limit, other dispatches first: other=%s corvus=%s\n", other::Name(), corvus::active_target());
+  std::printf("again: other=%s corvus=%s\n", other::Name(), corvus::active_target());
+  (void)hwy::SupportedTargets();
+  std::printf("bare query: other=%s corvus=%s\n", other::Name(), corvus::active_target());
+  for (int nt : {2, 4, 6}) for (bool p : {false, true}) { long br; long b = trial(p, 20000, nt, &br);
+    std::printf("threads=%d primed=%d: %ld wrong-tier calls in %ld of 20000 rounds\n", nt, p, b, br); }
+}
+
+// ===== other.cpp (second translation unit) =====
+// Stand-in for other code in the process that uses Highway normally.
+#undef HWY_TARGET_INCLUDE
+#define HWY_TARGET_INCLUDE "other.cpp"
+#include "hwy/foreach_target.h"
+#include "hwy/highway.h"
+HWY_BEFORE_NAMESPACE();
+namespace other { namespace HWY_NAMESPACE { const char* N(){ return hwy::TargetName(HWY_TARGET);} } }
+HWY_AFTER_NAMESPACE();
+#if HWY_ONCE
+namespace other { HWY_EXPORT(N); const char* Name(){ return HWY_DYNAMIC_DISPATCH(N)(); } }
+#endif

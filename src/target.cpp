@@ -66,6 +66,12 @@ bool limit_target(const char* name) noexcept {
   // is a better target. Disabling them leaves `bit` the best runnable one.
   // DisableTargets also resets dispatch, so each HWY_DYNAMIC_DISPATCH
   // re-selects on its next call, in every family's translation unit.
+  //
+  // A later bare hwy::SupportedTargets() undoes this (Highway 1.4.0,
+  // hwy/targets.cc): it stores the unmasked CPU targets as the chosen ones
+  // and leaves it to its caller to store the masked set it returns.
+  // HWY_DYNAMIC_DISPATCH does that; a direct caller does not. The rule for
+  // tests and tools is in docs/ENVIRONMENT.md, Build detail.
   g_disabled = bit - 1;
   hwy::DisableTargets(g_disabled);
   return true;
