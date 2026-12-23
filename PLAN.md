@@ -103,16 +103,17 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 | Machine | Tiers | Owes beyond the common gates |
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. |
-| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; note K is below both compiler floors (configure warns, still builds). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | Both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). |
+| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
 Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
 measurement) except #137's: span-of-one and batch timing, default mode,
-before and after the guard, on Z (MXCSR) and M (FPCR), plus each
-machine's DAZ/FTZ test on its native tier. #110 is surface, not speed,
-after v1.2.1 (Milestones below).
+before and after the guard, on Z (MXCSR) and M (FPCR), extended to K and I
+[DECIDED, user, 2026-12-22: is the FTZ cost the OS, the CPU or the
+compiler?], plus each machine's DAZ/FTZ test on its native tier. #110 is
+surface, not speed, after v1.2.1 (Milestones below).
 
 **API decisions [DECIDED, user, 2026-12-21]**
 - #110: scalar entry points for all 19 span-only functions (`erf`, `erfc`,
@@ -254,6 +255,19 @@ after v1.2.1 (Milestones below).
   byte-identical to the one M's results came from.
 - #132 still owes: I (GCC build flags and contraction diff, x86 TSan);
   optional SDE run on Z.
+- FTZ by machine [OPEN: K, I, and Z's startup column]. The user guide has
+  the advice that holds everywhere (USER-GUIDE §5). At the release docs
+  pass, this table goes into PERFORMANCE.md with the ranges, and the guide
+  gains a snippet for turning the mode off around a loop if every machine
+  shows `fesetenv` clearing and restoring it; corvus.h's "as a -ffast-math
+  program sets at startup" is then corrected to what was measured.
+
+  | Machine | `-ffast-math` starts with FTZ on? | New thread inherits? | Extra per one-value call, FTZ on |
+  |---|---|---|---|
+  | M: M1, macOS 27, AppleClang 21 | no | no | 42-79 ns |
+  | Z: Zen 4, Windows, clang-cl 22 | not measured | not measured | about 2-12 ns |
+  | K: Kaby Lake, macOS 13, AppleClang 15 | owed | owed | owed |
+  | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | owed | owed | owed |
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
   `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0
   differ. 6 holds over all 87,927 edge rows on all 7 tiers:

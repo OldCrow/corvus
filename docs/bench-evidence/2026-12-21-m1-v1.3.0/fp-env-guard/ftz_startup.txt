@@ -1,0 +1,38 @@
+tools/audit/ftz_startup.sh clang++, M1, 2026-12-22, machine not quieted (three cost runs agree within 1 ns)
+=== Apple clang version 21.0.0 (clang-2100.5.3.3); Darwin arm64
+--- plain
+startup: main=0 new thread=0
+after main sets 0x1000000: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x1000000
+--- -ffast-math, compile and link
+startup: main=0 new thread=0
+after main sets 0x1000000: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x1000000
+--- -ffast-math, compile only
+startup: main=0 new thread=0
+after main sets 0x1000000: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x1000000
+--- -Ofast, compile and link
+startup: main=0 new thread=0
+after main sets 0x1000000: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x1000000
+--- plain program, shared library linked with -ffast-math
+startup: main=0 new thread=0
+after main sets 0x1000000: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x1000000
+--- cost, ns per iteration, three processes
+chain   no switch   same value     switch FTZ off once
+k=0           1.7          8.7       28.3          1.7
+k=4           3.0          8.7       32.8          3.0
+k=16          8.1          9.3       60.9          8.1
+k=40         34.2         31.6      117.2         34.1
+chain   no switch   same value     switch FTZ off once
+k=0           1.7          8.7       27.8          1.7
+k=4           3.0          8.7       32.8          3.0
+k=16          8.1          9.3       60.9          8.1
+k=40         34.1         31.5      117.9         34.1
+chain   no switch   same value     switch FTZ off once
+k=0           1.7          8.7       27.8          1.7
+k=4           3.0          8.7       32.8          3.0
+k=16          8.1          9.3       61.4          8.1
+k=40         34.3         31.6      117.7         34.1

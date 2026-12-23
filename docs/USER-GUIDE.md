@@ -252,6 +252,14 @@ Things worth knowing:
   `cos` and `sin` on the oldest x86 tiers (SSSE3, SSE2) go badly wrong,
   and status flags are unspecified everywhere: a valid input can raise
   invalid or underflow, so never call corvus with traps unmasked.
+- **If flush-to-zero is on, avoid one-value calls in a hot loop.** The
+  results stay right, but each call then switches the mode off and back on,
+  and on some CPUs that costs several times as much as a cheap function
+  like `erf` or `exp`. One batch call switches once for the whole array, so
+  its cost disappears. If you must call per value, turn the mode off once
+  around the loop, in the thread that runs it: corvus finds it off and
+  switches nothing. With the mode off, the usual case, none of this
+  applies.
 - **A signalling NaN comes back unchanged**, not quieted as `<cmath>`
   would return it (invalid is raised either way). `lbeta` is the
   exception: it returns a fresh quiet NaN.

@@ -38,9 +38,17 @@ spans (`erfinv` central, n = 1); batch unchanged. Less than Zen 4's 0.5 to
 
 **FTZ on: about 42 to 79 ns more per call**, against 10 to 12 ns on Zen 4;
 batch unchanged. A single `erf` or `exp` call costs 6 to 8 times as much.
-This is the restore path's two FPCR writes. The bench does not say why the
-extra is larger on `erfinv`, `erfcinv` and `lgamma` (about 60 to 79 ns)
-than on `erf` and `exp` (about 42 to 48 ns).
+This is the restore path's two FPCR writes. The extra is larger on `erfinv`,
+`erfcinv` and `lgamma` (about 60 to 79 ns) than on `erf` and `exp` (about 42
+to 48 ns). `tools/audit/ftz_probe.cpp`, run afterwards (`ftz_startup.txt`),
+shows a likely reason: a switch around no work costs about 26 ns, and about
+83 ns around a chain of 40 multiply-adds, so a mode change also stops one
+call overlapping the next. Two writes that change nothing cost 7 ns or less.
+
+AppleClang 21 never starts a program with FTZ on: not with `-ffast-math` or
+`-Ofast`, nor with a shared library linked with `-ffast-math`. New threads
+do not inherit it. So on this platform only code that sets the mode itself
+pays this.
 
 Full tables: `medians.txt`, `r*_*.txt`.
 

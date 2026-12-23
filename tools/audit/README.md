@@ -12,6 +12,10 @@ here gates, and CI does not build them.
 | `hash_edges.py` | Hashes the results per tier and function, and compares them with a reference. |
 | `z_edge_hashes.txt` | Z's hashes (Zen 4, clang-cl 22.1.3, all 7 x86 tiers, default FP mode, 0 path mismatches), at the commit that added this folder. |
 | `conc_probe.cpp`, `fns.h` | Concurrent first calls: resets Highway's chosen target, releases all threads at once, each thread's first call through a different function. Every result must equal the single-threaded bits. |
+| `fleet_check.sh` | Everything that needs no quiet machine, in one run: builds, gates, ULP reports against v1.2.1, edge rows, run-time limits, on every tier named. |
+| `ulp_compare.sh` | The 18 ULP-report gates on two build trees, compared. `fleet_check.sh` calls it. |
+| `ftz_probe.cpp`, `ftz_startup.sh` | Which builds start with flush-to-zero on, whether threads inherit it, and what one switch costs. No corvus code. |
+| `guard_bench.sh`, `guard_medians.py` | #137's guard timing: before, after, after with FTZ on. Needs a quiet machine. |
 
 ## Build
 
@@ -26,7 +30,134 @@ python tools/audit/gen_edges.py . > edges.txt
 `--limit=<tier>` runs one tier through the public `corvus::limit_target()`
 (#128); its results should equal a build capped to that tier.
 
-## M (NEON): edge rows against Z
+## Fleet runbook, v1.3.0: K and I
+
+Do the steps in order. If a check fails or differs, keep the output, report
+it, and do not work around it. Change no source.
+
+**0. Setup.** AGENTS.md session start; `git fetch`, check out `dev/v1.3.0`,
+pull. HEAD must contain this section and the tree must be clean.
+`gen_edges.py` needs mpmath:
+
+```sh
+python3 -m venv "$HOME/corvus-mpv"
+"$HOME/corvus-mpv/bin/pip" install mpmath
+```
+
+**1. Checks that need no quiet machine.** About 5 minutes a tier for the
+edge rows on the M1; the builds come on top, and a 2012 laptop is slower.
+
+K (AppleClang 15):
+
+```sh
+PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130" AVX2 SSE4 SSSE3 SSE2
+```
+
+I, once per compiler, each with its own work folder:
+
+```sh
+CXX=clang++-18 PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130-clang" SSE4 SSSE3 SSE2
+```
+
+```sh
+CXX=g++-13 PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130-gcc" SSE4 SSSE3 SSE2
+```
+
+Expect `ALL PASS`, and in `evidence/summary.txt`:
+- Highway 1.4.0, and 0 compiler warnings. K's configure warns that
+  AppleClang 15 is below the supported floor; that is expected.
+- 44 of 44 tests on every tier (Z's and M's count), `fp_env` run and not
+  skipped.
+- 18 gates, 0 differ, on every tier.
+- 87,927 rows and 0 path mismatches per tier, and every function's hash
+  equal to Z's for the same tier. A function that differs is a finding: keep
+  `edge-<tier>.tsv` and send its rows to Z for a row-level diff.
+- Every tier above the native one refused by `limit_target`.
+
+I also compares its two compilers' reports; expect no output:
+
+```sh
+diff -r "$HOME/corvus-v130-clang/evidence/ulp-reports" "$HOME/corvus-v130-gcc/evidence/ulp-reports"
+```
+
+**2. I only: #132's GCC flags, contraction and TSan.** The list below, "I
+(GCC)".
+
+**3. Flush-to-zero: who turns it on, and what a switch costs.** K:
+
+```sh
+tools/audit/ftz_startup.sh clang++ | tee "$HOME/corvus-v130/evidence/ftz_startup.txt"
+```
+
+I:
+
+```sh
+tools/audit/ftz_startup.sh clang++-18 g++-13 | tee "$HOME/corvus-v130-clang/evidence/ftz_startup.txt"
+```
+
+There is no expected answer; the output is the result. It separates two
+questions that a benchmark alone mixes:
+
+| Question | Decided by | Read it from |
+|---|---|---|
+| Does a program start with FTZ on? | compiler, its link step, the OS | `startup: main=` for each build variant |
+| Do new threads have it? | OS and C library | the two `new thread=` values |
+| Does `fesetenv(FE_DFL_ENV)` clear it, and `fesetenv` restore it? | C library | the last state line |
+| What does one switch cost? | the CPU: the instructions run in user mode | the cost table, `switch` less `no switch` |
+
+K and M share an OS family and differ in CPU; K and I are both Intel and
+differ in OS. So K against M shows the CPU's part, and K against I the
+operating system's (with two different Intel cores, so compare the state
+lines, not the costs).
+
+**4. Guard timing (#137), quiet machine.** Build the tree from before the
+guard, with today's bench:
+
+```sh
+W="$HOME/corvus-v130"
+mkdir -p "$W/before" && git archive 1bf1e73 | tar -x -C "$W/before"
+/bin/cp -f tests/bench_span1.cpp "$W/before/tests/"
+cmake -S "$W/before" -B "$W/before/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_WERROR=ON
+cmake --build "$W/before/build"
+```
+
+On I, set `W` to the clang folder and put `CXX=clang++-18` before the first
+`cmake`. Then STOP and ask the user to quiet the machine, and ask before
+suspending any process. K, with the processes its v1.2.1 leg suspended
+(leave `SUSPEND` out if the user says no):
+
+```sh
+SUSPEND='mediaanalysisd corespotlightd spotlightknowledged mdworker_shared mdbulkimport storeuid CGPDFService VTEncoderXPCService VTDecoderXPCService photolibraryd photoanalysisd OneDrive contactsd AddressBookSourceSync cloudd bird suggestd ScreenSaverEngine' tools/audit/guard_bench.sh "$W/before/build" "$W/new-AVX2" AVX2 "$W/evidence/fp-env-guard"
+```
+
+I:
+
+```sh
+tools/audit/guard_bench.sh "$W/before/build" "$W/new-SSE4" SSE4 "$W/evidence/fp-env-guard"
+```
+
+Then, on both:
+
+```sh
+python3 tools/audit/guard_medians.py "$W/evidence/fp-env-guard" | tee "$W/evidence/fp-env-guard/medians.txt"
+```
+
+Nine runs of about 35 seconds once the machine is quiet. The script stops
+after three failed gates in a row and names the busiest processes. Check
+before you start that no video wallpaper or screen saver is running (it
+cost M's first sitting).
+
+**5. Evidence.** Copy `evidence/` to
+`docs/bench-evidence/<date>-kaby-v1.3.0/` or `<date>-ivybridge-v1.3.0/` (I:
+`clang/` and `gcc/` inside it) and add a README.md: setup, results per step,
+deviations. For the timing, use the table of
+`docs/bench-evidence/2026-12-21-m1-v1.3.0/fp-env-guard/README.md`. Record
+the results in PLAN.md: the machine's row, #132, and the FTZ table under
+"FTZ by machine". Leave ACCURACY.md, PERFORMANCE.md, USER-GUIDE.md and the
+issues to the release docs pass. Ask the user before you commit and push:
+both need their YubiKey.
+
+## M (NEON): edge rows against Z (done 2026-12-22)
 
 ```sh
 build-audit/edge_probe edges.txt m_neon.tsv --tiers=native
