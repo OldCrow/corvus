@@ -72,7 +72,7 @@ are a draft and the handshakes wait for the tag.
 - 54 + 61 inverse-beta edge rows are uncertified by the oracle (timeout or
   overflow).
 
-**Release notes, draft [OPEN until published]**
+**Release notes [DECIDED, user, 2026-12-24: text approved; publish with the tag]**
 
 > **corvus v1.3.0: every function takes a single value, and flush-to-zero no
 > longer changes a result.** No accuracy bound changes, and every ULP report
