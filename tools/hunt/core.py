@@ -22,12 +22,12 @@ from __future__ import annotations
 import json
 import math
 import multiprocessing as mp_
+import os
 import random
-import struct
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
@@ -35,7 +35,8 @@ import mpmath as mp
 from mpmath import mpf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-# Point-selection helpers are shared with the reference generators (#82 T3).
+# Point-selection helpers are shared with the reference generators (#82 T3);
+# the families import them from here.
 from refgen_common import (bits, from_bits, full_mantissa, log_uniform,  # noqa: E402,F401
                            neighbours, ordered, subnormal, cap_process_memory, worker_mb)
 
@@ -126,8 +127,14 @@ def evaluate(lines: Sequence[str], tiers=TIERS) -> dict[str, list[float]]:
     out = {}
     payload = "\n".join(lines) + "\n"
     for tier, build in tiers.items():
-        p = subprocess.run([str(probe_path(build))], input=payload,
-                           capture_output=True, text=True, check=True)
+        # The probe exits 2 if dispatch missed this tier (#129): a build
+        # directory's name is not evidence of the tier it runs.
+        env = dict(os.environ, CORVUS_EXPECT_TARGET=tier)
+        p = subprocess.run([str(probe_path(build))], input=payload, env=env,
+                           capture_output=True, text=True)
+        if p.returncode != 0:
+            raise RuntimeError(f"{tier}: hunt_probe in {build} exited "
+                               f"{p.returncode}: {p.stderr.strip()}")
         vals = p.stdout.split()
         if len(vals) != len(lines) or "?" in vals:
             bad = vals.index("?") if "?" in vals else -1

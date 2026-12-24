@@ -141,13 +141,3 @@ def worst_m_for_exponent(e: int, count: int = 2):
                 best[m] = d.denominator.bit_length() - d.numerator.bit_length()
     ranked = sorted(best.items(), key=lambda kv: -kv[1])
     return ranked[:count]
-
-
-def reduce_exact(m: int, e: int):
-    """Simulate the table-backed reduction EXACTLY (rational arithmetic):
-    returns (n mod 4, r_table as Fraction * (pi/2 NOT applied), i.e. the
-    exact f - n). The kernel's fp rounding is the gates' concern; this
-    isolates the table truncation."""
-    f = (m * window_fraction(e)) % 4
-    n = round(f)
-    return n % 4, f - n

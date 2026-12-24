@@ -1,0 +1,13 @@
+corvus active SIMD target: AVX2
+input range [-6, 6] (core-dominated)
+         n   corvus ns/el     libm ns/el    speedup
+     10000           9.14          27.19      2.97x
+   1000000           8.59          25.05      2.92x
+input range [-6.5, 28] (mixed)
+         n   corvus ns/el     libm ns/el    speedup
+     10000          39.02          24.72      0.63x
+   1000000          40.91          26.11      0.64x
+input range [6, 28] (tail-only)
+         n   corvus ns/el     libm ns/el    speedup
+     10000          30.07          26.23      0.87x
+   1000000          29.66          25.35      0.85x

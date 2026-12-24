@@ -1,0 +1,24 @@
+#!/bin/bash
+# C: how often the 3-element-tail cells read slow, over 20 fresh processes each.
+set -u
+W=$HOME/corvus-v130; O=$W/evidence/fp-env-guard/tail-modes; mkdir -p "$O"
+eval "$(grep '^export SUSPEND=' "$W/run_d.sh")"
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT; trap 'exit 1' INT TERM
+export CORVUS_EXPECT_TARGET=AVX2
+hold STOP
+amb() { /usr/bin/top -l 2 -s 10 -n 0 | grep 'CPU usage' | tail -1; }
+ok=0
+for g in 1 2 3 4 5 6; do a=$(amb); echo "gate: $a"; i=$(echo "$a" | sed -E 's/.* ([0-9.]+)% idle.*/\1/')
+  if awk -v i="$i" 'BEGIN{exit !(100-i<4)}'; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 2 ] && break; done
+[ $ok -ge 2 ] || { echo "GATE FAILED"; exit 3; }
+i=1
+while [ $i -le 20 ]; do
+  n=$(printf '%02d' $i)
+  for v in $( [ $((i%2)) = 0 ] && echo "ftz after before" || echo "before after ftz"); do
+    case $v in before) b=$W/before/build;; *) b=$W/new-AVX2;; esac
+    if [ $v = ftz ]; then export CORVUS_BENCH_FTZ=1; else unset CORVUS_BENCH_FTZ; fi
+    "$b/tests/bench_span1" > "$O/${n}_$v.txt" 2>&1 || { echo "bench failed $n $v"; exit 1; }
+  done; i=$((i+1))
+done
+echo "after: $(amb)"

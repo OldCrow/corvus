@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/exp.cpp"
@@ -12,16 +13,25 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void ExpImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void ExpImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return ExpVec(d, x); }, in, out);
 }
 
-static void Expm1Impl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void Expm1Impl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return Expm1Vec(d, x); }, in, out);
+}
+
+// Scalar entry points (#110): the span-of-one path, without the span.
+static HWY_NOINLINE double ExpScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return ExpVec(d, x); }, v);
+}
+
+static HWY_NOINLINE double Expm1ScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return Expm1Vec(d, x); }, v);
 }
 
 }  // namespace HWY_NAMESPACE
@@ -41,12 +51,27 @@ HWY_EXPORT(Expm1Impl);
 // sweep catches it.
 void exp(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(ExpImpl)(in.data(), out.data(), out.size());
 }
 
 void expm1(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(Expm1Impl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(ExpScalarImpl);
+HWY_EXPORT(Expm1ScalarImpl);
+
+double exp(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(ExpScalarImpl)(detail::Fence(x)));
+}
+
+double expm1(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(Expm1ScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

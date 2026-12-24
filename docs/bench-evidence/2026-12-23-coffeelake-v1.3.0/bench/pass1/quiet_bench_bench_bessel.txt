@@ -1,0 +1,19 @@
+corvus active SIMD target: AVX2
+bessel, series (0,8]: n=4001
+      fn     simd ns/el   scalar ns/el  upper bnd
+      i0          33.88         149.09      4.40x
+      i1          35.27         154.82      4.39x
+     i0e          33.95         149.26      4.40x
+     i1e          35.29         154.99      4.39x
+bessel, tail (8,700]: n=4001
+      fn     simd ns/el   scalar ns/el  upper bnd
+      i0          17.68          75.07      4.25x
+      i1          17.78          76.20      4.29x
+     i0e          17.68          75.03      4.24x
+     i1e          17.80          76.25      4.28x
+bessel, mixed sign, both regions: n=4001
+      fn     simd ns/el   scalar ns/el  upper bnd
+      i0          46.44         125.95      2.71x
+      i1          45.45         129.50      2.85x
+     i0e          46.56         125.52      2.70x
+     i1e          45.43         129.55      2.85x

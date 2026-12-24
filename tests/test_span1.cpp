@@ -29,8 +29,9 @@ using Out = std::span<double>;
 
 int g_failures = 0;
 
+// Exact bits, NaN payload and sign included (#129): a path that canonicalised
+// a NaN would otherwise pass.
 bool SameBits(double a, double b) {
-  if (std::isnan(a) && std::isnan(b)) return true;
   uint64_t ua, ub;
   std::memcpy(&ua, &a, 8);
   std::memcpy(&ub, &b, 8);

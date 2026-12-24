@@ -1,0 +1,7 @@
+corvus active SIMD target: AVX3
+Log1pmxDd |u|>=2^-40  n= 12476  worst rel=2^-67.78 (gate 2^-67.77)  worst u=0.06250979564489445
+Log1pmxDd |u| <2^-40  n=   710  worst abs=2^-187.00 (gate 2^-186.00)  worst u=-6.5454595560728567e-13  [rel there 2^-105.05]
+Log1pmxDd u.lo != 0   n=  2006  worst rel=2^-71.41 (gate 2^-67.77)  worst u=0.11658359198367813
+Expm1Dd               n=  3012  worst rel=2^-64.34 (gate 2^-64.33)  worst w=-0.018668697555253137
+PASS: all gates met
+

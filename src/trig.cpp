@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/trig.cpp"
@@ -12,16 +13,25 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void CosImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void CosImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return CosVec(d, x); }, in, out);
 }
 
-static void SinImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void SinImpl(const double* pin, double* pout, size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return SinVec(d, x); }, in, out);
+}
+
+// Scalar entry points (#110): the span-of-one path, without the span.
+static HWY_NOINLINE double CosScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return CosVec(d, x); }, v);
+}
+
+static HWY_NOINLINE double SinScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return SinVec(d, x); }, v);
 }
 
 }  // namespace HWY_NAMESPACE
@@ -41,12 +51,27 @@ HWY_EXPORT(SinImpl);
 // sweep catches it.
 void cos(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(CosImpl)(in.data(), out.data(), out.size());
 }
 
 void sin(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(SinImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(CosScalarImpl);
+HWY_EXPORT(SinScalarImpl);
+
+double cos(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(CosScalarImpl)(detail::Fence(x)));
+}
+
+double sin(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(SinScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

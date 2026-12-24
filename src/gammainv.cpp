@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/gammainv.cpp"
@@ -19,8 +20,8 @@ namespace HWY_NAMESPACE {
 // would instantiate the whole pipeline -- which itself instantiates all four
 // forward region cores, erfcinv and the dd transcendentals -- twice per
 // target for nothing.
-static void GammaPInvImpl(const double* pa, const double* pp, double* pout,
-                          size_t n) {
+static HWY_NOINLINE void GammaPInvImpl(const double* pa, const double* pp,
+                                       double* pout, size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> p(pp, n);
   const std::span<double> out(pout, n);
@@ -29,8 +30,8 @@ static void GammaPInvImpl(const double* pa, const double* pp, double* pout,
       p, out);
 }
 
-static void GammaQInvImpl(const double* pa, const double* pq, double* pout,
-                          size_t n) {
+static HWY_NOINLINE void GammaQInvImpl(const double* pa, const double* pq,
+                                       double* pout, size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> q(pq, n);
   const std::span<double> out(pout, n);
@@ -40,13 +41,13 @@ static void GammaQInvImpl(const double* pa, const double* pq, double* pout,
 }
 
 // Scalar entry points (#42): the same kernel on a broadcast point.
-static double GammaPInvScalarImpl(double a, double p) {
+static HWY_NOINLINE double GammaPInvScalarImpl(double a, double p) {
   return DriveScalarBinary(
       [](auto d, auto va, auto vp) { return GammaInvVec<false>(d, va, vp); }, a,
       p);
 }
 
-static double GammaQInvScalarImpl(double a, double q) {
+static HWY_NOINLINE double GammaQInvScalarImpl(double a, double q) {
   return DriveScalarBinary(
       [](auto d, auto va, auto vq) { return GammaInvVec<true>(d, va, vq); }, a,
       q);
@@ -70,6 +71,7 @@ HWY_EXPORT(GammaQInvImpl);
 void gamma_p_inv(std::span<const double> a, std::span<const double> p,
                  std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && p.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(GammaPInvImpl)(a.data(), p.data(), out.data(),
                                       out.size());
 }
@@ -77,6 +79,7 @@ void gamma_p_inv(std::span<const double> a, std::span<const double> p,
 void gamma_q_inv(std::span<const double> a, std::span<const double> q,
                  std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && q.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(GammaQInvImpl)(a.data(), q.data(), out.data(),
                                       out.size());
 }
@@ -85,11 +88,15 @@ HWY_EXPORT(GammaPInvScalarImpl);
 HWY_EXPORT(GammaQInvScalarImpl);
 
 double gamma_p_inv(double a, double p) noexcept {
-  return HWY_DYNAMIC_DISPATCH(GammaPInvScalarImpl)(a, p);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(GammaPInvScalarImpl)(
+      detail::Fence(a), detail::Fence(p)));
 }
 
 double gamma_q_inv(double a, double q) noexcept {
-  return HWY_DYNAMIC_DISPATCH(GammaQInvScalarImpl)(a, q);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(GammaQInvScalarImpl)(
+      detail::Fence(a), detail::Fence(q)));
 }
 
 }  // namespace corvus

@@ -279,7 +279,8 @@ void PlusQ() {
 void SymmetricHalf() {
   // #14 N12: DBL_MAX is in-domain for beta_p/beta_q ("Four spans ... a and
   // b finite and positive", corvus.h); the R4-huge-B/prescale work
-  // (docs/ACCURACY.md, "R4 huge-B corner") made huge-parameter rows exact,
+  // (docs/bench-evidence/ACCURACY-HISTORY.md, "R4 huge-B corner") made
+  // huge-parameter rows exact,
   // so the diagonal identity extends all the way to DBL_MAX. Appending it
   // also makes this array's length (17) a non-lane-multiple.
   // clang-format off

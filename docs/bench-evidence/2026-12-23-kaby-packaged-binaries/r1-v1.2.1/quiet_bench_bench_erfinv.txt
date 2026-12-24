@@ -1,0 +1,21 @@
+corvus active SIMD target: AVX2
+erfinv, input range [-0.5, 0.5] (central C)
+         n     simd ns/el   scalar ns/el    speedup
+     10000          10.55          49.70      4.71x
+   1000000          10.22          48.51      4.75x
+erfinv, input range [-0.999, 0.999] (mixed)
+         n     simd ns/el   scalar ns/el    speedup
+     10000          48.35         108.05      2.23x
+   1000000          46.72         105.01      2.25x
+erfcinv, input range [0.5, 1.5] (central C)
+         n     simd ns/el   scalar ns/el    speedup
+     10000          10.73          49.35      4.60x
+   1000000          10.42          47.57      4.56x
+erfcinv, input range [1e-06, 0.5] (T-mid)
+         n     simd ns/el   scalar ns/el    speedup
+     10000          35.62         145.25      4.08x
+   1000000          36.58         148.66      4.06x
+erfcinv, input range [4.94066e-324, 2.2e-308] (T-far, subnormal z)
+         n     simd ns/el   scalar ns/el    speedup
+     10000          67.66         272.06      4.02x
+   1000000          68.74         297.03      4.32x

@@ -1,0 +1,24 @@
+corvus active SIMD target: SSSE3
+tests/data/erfinv_reference.txt: 11616 rows gated in 19 strata, 0 deferred
+erfinv   C             n=  6384  max ULP=  1 (gate 1)  not-CR: 33 (0.52%)  worst x=-0.3638924187538024
+BOUND erfinv|C|ulp|1
+PIN erfinv|C|nofma|0.530744|1.25
+  real C                                max=0.5307  contract 1.25  pin 0.56
+erfinv   T             n=  5232  max ULP=  1 (gate 1)  not-CR: 4 (0.08%)  worst x=-0.68916307037127056
+BOUND erfinv|T|ulp|1
+PIN erfinv|T|nofma|0.508838|1.25
+  real T                                max=0.5088  contract 1.25  pin 0.53
+tests/data/erfcinv_reference.txt: 14362 rows gated in 24 strata, 0 deferred
+erfcinv  C             n=  4888  max ULP=  1 (gate 1)  not-CR: 30 (0.61%)  worst x=0.61541675670869578
+BOUND erfcinv|C|ulp|1
+PIN erfcinv|C|nofma|0.525876|1.25
+  real C                                max=0.5259  contract 1.25  pin 0.55
+erfcinv  T-mid         n=  4915  max ULP=  1 (gate 1)  not-CR: 6 (0.12%)  worst x=0.49999999999999994
+BOUND erfcinv|T-mid|ulp|1
+PIN erfcinv|T-mid|nofma|1.032913|1.25
+  real T-mid                            max=1.0329  contract 1.25  pin 1.06
+erfcinv  T-far         n=  4559  max ULP=  1 (gate 1)  not-CR: 4 (0.09%)  worst x=7.4667973367710239e-288
+BOUND erfcinv|T-far|ulp|1
+PIN erfcinv|T-far|nofma|0.513650|1.25
+  real T-far                            max=0.5136  contract 1.25  pin 0.54
+PASS: all regions within gates

@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/digamma.cpp"
@@ -12,10 +13,16 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void DigammaImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void DigammaImpl(const double* pin, double* pout,
+                                     size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return DigammaVec(d, x); }, in, out);
+}
+
+// Scalar entry points (#110): the span-of-one path, without the span.
+static HWY_NOINLINE double DigammaScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return DigammaVec(d, x); }, v);
 }
 
 }  // namespace HWY_NAMESPACE
@@ -34,7 +41,16 @@ HWY_EXPORT(DigammaImpl);
 // sweep catches it.
 void digamma(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(DigammaImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(DigammaScalarImpl);
+
+double digamma(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(
+      HWY_DYNAMIC_DISPATCH(DigammaScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

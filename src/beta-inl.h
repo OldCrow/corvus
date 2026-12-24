@@ -1178,8 +1178,9 @@ struct BetaR3Out {
 // gamma-limit ridge sits at u = -1 + 4p with p ~ 1e-11, where every lane
 // evaluates the same rows, so their rounding is a fixed per-row error: S read
 // up to +0.92 ulp of the bracket high, all of beta_q's 1.36-ULP real error.
-// This form shrinks that error but does not remove it (ACCURACY.md, beta R3,
-// #80; rounding the k = 0 order once is the open remedy). With x = u =
+// This form shrinks that error but does not remove it (beta R3, #80 in
+// docs/bench-evidence/ACCURACY-HISTORY.md; rounding the k = 0 order once is
+// the open remedy). With x = u =
 // -sg + s, sg = +1 below u = 0 and -1 from it, and d_k = b_k + sg*b_{k+1}:
 //   d_k = c_k + 2s*b_{k+1} - sg*d_{k+1},  b_k = d_k - sg*b_{k+1},
 //   sum = c_0 + s*b_1 - sg*d_1.

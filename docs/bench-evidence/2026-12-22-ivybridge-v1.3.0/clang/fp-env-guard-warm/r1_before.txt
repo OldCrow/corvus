@@ -1,0 +1,16 @@
+warm: cpu2 at 3691702 kHz before exec
+corvus active SIMD target: SSE4
+ns per value                     batch     array     local    scalar
+erfinv  [-0.5, 0.5]               37.0      80.0      81.4      77.5
+erfinv  [-0.999, 0.999]           80.5     116.8     118.8     113.8
+erfcinv [0.5, 1.5]                37.2      79.7      80.9      77.7
+erfcinv (0, 2) (probit)           80.8     117.2     118.3     114.6
+erf     [-3, 3]                    7.6      19.9      21.2      17.8
+lgamma  [1, 21]                   60.4      86.0      87.8      82.7
+exp     [-20, 20]                  7.4      19.3      21.2      17.4
+
+ns per CALL, span in place         n=1       n=2       n=3       n=4       n=7
+erfinv  [-0.5, 0.5]               85.9      90.4     172.3     164.9     311.7
+erfcinv (0, 2) (probit)          122.6     184.4     300.8     347.6     620.0
+erf     [-3, 3]                   28.0      30.0      52.1      42.8      75.6
+exp     [-20, 20]                 23.6      27.0      50.0      41.2      74.8

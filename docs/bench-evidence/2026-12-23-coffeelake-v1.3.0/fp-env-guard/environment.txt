@@ -1,0 +1,9 @@
+before: /Users/wolfman/corvus-v130/before/build
+after:  /Users/wolfman/corvus-v130/new-AVX2 (e520e35)
+tier AVX2, gate 4%, 3 rounds, Darwin 25.6.0 x86_64
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/c++
+CMAKE_CXX_FLAGS:STRING=
+suspended during runs: spotlightknowledged spotlightknowledged.updater corespotlightd mdworker_shared mdbulkimport mediaanalysisd photoanalysisd photolibraryd VTEncoderXPCService VTDecoderXPCService contactsd cloudd bird suggestd duetexpertd IntelligencePlatformComputeService siriinferenced siriknowledged knowledge-agent BiomeAgent biomesyncd studentd peopled postersyncd [user-app] [user-app] [user-app]
+3631128429 454824 /Users/wolfman/corvus-v130/before/build/tests/bench_span1
+2706280900 454832 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_span1

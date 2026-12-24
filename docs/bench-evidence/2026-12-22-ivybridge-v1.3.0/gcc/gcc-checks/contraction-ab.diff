@@ -1,0 +1,4 @@
+220c220
+<   list(APPEND CORVUS_FP_FLAGS -fno-fast-math -ffp-contract=off)
+---
+>   list(APPEND CORVUS_FP_FLAGS -fno-fast-math)

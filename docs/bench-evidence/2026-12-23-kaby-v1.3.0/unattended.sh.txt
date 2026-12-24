@@ -1,0 +1,39 @@
+#!/bin/bash
+# K's v1.3.0 runbook, everything that needs no quiet machine: step 1, the SSE2
+# edge rows from an SSE2-capped audit build (AppleClang's x86-64 baseline is
+# SSSE3, so the uncapped build has no SSE2 tier for limit_target to accept),
+# step 3, and step 4's "before" build. No git command that signs or reaches
+# the remote; no process suspended; nothing written inside the checkout.
+set -u
+R=/Users/wolfman/Development/corvus; W=$HOME/corvus-v130; E=$W/evidence
+PY=$HOME/.venvs/oracle/bin/python; A=$R/tools/audit
+cd "$R" || exit 2
+mkdir -p "$E"; caffeinate -is -w $$ &
+exec > >(tee "$W/k_unattended.log") 2>&1
+stamp() { echo "== $(date '+%F %T') $*"; }
+stamp "start, HEAD $(git rev-parse --short HEAD)"
+
+PYTHON=$PY "$A/fleet_check.sh" "$W" AVX2 SSE4 SSSE3 SSE2
+stamp "step 1 fleet_check exit $? (2 FAIL lines expected, both SSE2 edge rows)"
+
+CAP='HWY_AVX10_2|HWY_AVX3_SPR|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3|HWY_AVX2|HWY_SSE4|HWY_SSSE3'
+{ cmake -S "$A" -B "$W/audit-SSE2" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_DISABLED_TARGETS="$CAP" &&
+  cmake --build "$W/audit-SSE2" --target edge_probe; } > "$E/build-audit-SSE2cap.txt" 2>&1
+stamp "SSE2-capped audit build exit $?"
+"$W/audit-SSE2/edge_probe" "$W/edges.txt" "$W/edge-SSE2cap.tsv" --tiers=native > "$E/edge-SSE2cap.txt" 2>&1
+stamp "SSE2 edge rows (capped build) exit $?: $(grep TOTAL "$E/edge-SSE2cap.txt" | tr '\n' ' ')"
+"$PY" -B "$A/hash_edges.py" "$W/edges.txt" "$W/edge-SSE2cap.tsv" --expect "$A/z_edge_hashes.txt" --as SSE2 > "$E/hash-SSE2cap.txt" 2>&1
+stamp "SSE2 against Z's SSE2 exit $?: $(tail -1 "$E/hash-SSE2cap.txt")"
+"$PY" -B "$A/hash_edges.py" "$W/edges.txt" "$W/edge-SSE2cap.tsv" > "$E/edge_hashes-SSE2cap.txt" 2>&1
+
+"$A/ftz_startup.sh" clang++ > "$E/ftz_startup.txt" 2>&1
+stamp "step 3 ftz_startup exit $?"
+
+mkdir -p "$W/before" && git archive 1bf1e73 | tar -x -C "$W/before"
+/bin/cp -f tests/bench_span1.cpp "$W/before/tests/"
+{ cmake -S "$W/before" -B "$W/before/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_WERROR=ON &&
+  cmake --build "$W/before/build"; } > "$E/build-before.txt" 2>&1
+stamp "step 4 before-tree build exit $?, warnings $(grep -c 'warning:' "$E/build-before.txt")"
+for b in "$W/before/build" "$W/new-AVX2"; do [ -x "$b/tests/bench_span1" ] || stamp "MISSING bench_span1 in $b"; done
+stamp "checkout: $(git status --porcelain | wc -l | tr -d ' ') changed files"
+stamp "UNATTENDED PART FINISHED; quiet run not started"

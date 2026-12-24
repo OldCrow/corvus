@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/betainv.cpp"
@@ -22,8 +23,9 @@ namespace HWY_NAMESPACE {
 // the dd transcendentals -- twice per target for nothing. This is the heaviest
 // TU in the library and gets /d2ReducedOptimizeHugeFunctions on real MSVC
 // (CMakeLists.txt) from day one.
-static void BetaPInvImpl(const double* pa, const double* pb, const double* pp,
-                         double* pout, size_t n) {
+static HWY_NOINLINE void BetaPInvImpl(const double* pa, const double* pb,
+                                      const double* pp, double* pout,
+                                      size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> b(pb, n);
   const std::span<const double> p(pp, n);
@@ -33,8 +35,9 @@ static void BetaPInvImpl(const double* pa, const double* pb, const double* pp,
                a, b, p, out);
 }
 
-static void BetaQInvImpl(const double* pa, const double* pb, const double* pq,
-                         double* pout, size_t n) {
+static HWY_NOINLINE void BetaQInvImpl(const double* pa, const double* pb,
+                                      const double* pq, double* pout,
+                                      size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> b(pb, n);
   const std::span<const double> q(pq, n);
@@ -45,7 +48,7 @@ static void BetaQInvImpl(const double* pa, const double* pb, const double* pq,
 }
 
 // Scalar entry points (#42): the same kernel on a broadcast point.
-static double BetaPInvScalarImpl(double a, double b, double p) {
+static HWY_NOINLINE double BetaPInvScalarImpl(double a, double b, double p) {
   return DriveScalarTernary(
       [](auto d, auto va, auto vb, auto vp) {
         return BetaInvVec<false>(d, va, vb, vp);
@@ -53,7 +56,7 @@ static double BetaPInvScalarImpl(double a, double b, double p) {
       a, b, p);
 }
 
-static double BetaQInvScalarImpl(double a, double b, double q) {
+static HWY_NOINLINE double BetaQInvScalarImpl(double a, double b, double q) {
   return DriveScalarTernary(
       [](auto d, auto va, auto vb, auto vq) {
         return BetaInvVec<true>(d, va, vb, vq);
@@ -80,6 +83,7 @@ void beta_p_inv(std::span<const double> a, std::span<const double> b,
                 std::span<const double> p, std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && b.size() == out.size() &&
               p.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(BetaPInvImpl)(a.data(), b.data(), p.data(), out.data(),
                                      out.size());
 }
@@ -88,6 +92,7 @@ void beta_q_inv(std::span<const double> a, std::span<const double> b,
                 std::span<const double> q, std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && b.size() == out.size() &&
               q.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(BetaQInvImpl)(a.data(), b.data(), q.data(), out.data(),
                                      out.size());
 }
@@ -96,11 +101,15 @@ HWY_EXPORT(BetaPInvScalarImpl);
 HWY_EXPORT(BetaQInvScalarImpl);
 
 double beta_p_inv(double a, double b, double p) noexcept {
-  return HWY_DYNAMIC_DISPATCH(BetaPInvScalarImpl)(a, b, p);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(BetaPInvScalarImpl)(
+      detail::Fence(a), detail::Fence(b), detail::Fence(p)));
 }
 
 double beta_q_inv(double a, double b, double q) noexcept {
-  return HWY_DYNAMIC_DISPATCH(BetaQInvScalarImpl)(a, b, q);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(BetaQInvScalarImpl)(
+      detail::Fence(a), detail::Fence(b), detail::Fence(q)));
 }
 
 }  // namespace corvus

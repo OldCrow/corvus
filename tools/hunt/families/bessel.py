@@ -2,11 +2,9 @@
 in every region on every tier. i0/i0e are even, i1/i1e odd: strata run on
 both signs. Kernel: series for |x| <= 8 (kBesselSplit), Chebyshev tail
 f(1/x)/sqrt(2*pi*x) above (src/bessel-inl.h, src/bessel_data.h)."""
-import math
-
 import mpmath as mp
 
-from core import Stratum, bits, from_bits, full_mantissa, log_uniform, neighbours, subnormal
+from core import Stratum, bits, full_mantissa, log_uniform, neighbours, subnormal
 
 FNS = ("i0", "i1", "i0e", "i1e")
 DBL_MAX = 1.7976931348623157e308

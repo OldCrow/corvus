@@ -1223,17 +1223,6 @@ N_SMALL_TAU_RESCUED = [0]
 N_SMALL_TAU_NONCONVERGENT = [0]
 
 
-SMALL_TAU_LNGAMMA_RATIO = mp.mpf("1e-8")  # tau <= B*this -> analytic Taylor
-# Sanity ratio for the 3rd-Taylor-term bound check (see
-# _lngamma_diff_b_tau's own comment for why this is a fixed, RELATIVE-to-
-# the-first-term ratio and not a dps- or DISAGREE_100_60-scaled absolute
-# bound -- both of those were tried and both broke on real points). The
-# series' own structure keeps third_term/first_term ~ (tau/B)^2 <=
-# SMALL_TAU_LNGAMMA_RATIO^2 = 1e-16 by construction whenever this branch is
-# entered; 1e-10 leaves five orders of margin as a misconfiguration net.
-TAYLOR_BOUND_TOL = mp.mpf("1e-10")
-
-
 def _lngamma_diff_b_tau(tau_m, B_m, dps):
     """lnGamma(B+tau) - lnGamma(B): at fixed working dps this difference
     goes IDENTICALLY to 0 in mpf
@@ -1244,51 +1233,12 @@ def _lngamma_diff_b_tau(tau_m, B_m, dps):
     because at whatever dps this generator used, B+tau rounded to exactly B
     before loggamma ever saw the difference.
 
-    Two regimes:
-      tau <= B*1e-8: analytic Taylor tau*psi0(B) + tau^2/2*psi1(B) -- exact
-      in the mpf sense that psi0/psi1 are each evaluated at FULL working
-      precision (no B+tau addition, hence no cancellation possible) --
-      plus a tau^3/6*psi2(B) bound check asserting the truncated term is
-      below the OUTPUT precision -- if the bound check fails this is a real
-      accuracy problem, not something to paper over, so it raises.
-      tau > B*1e-8: the direct difference is fine in PRINCIPLE (no identical
-      cancellation to guard against) but needs escalated PRECISION to keep
-      it accurate to the caller's own dps once B/tau is not astronomically
-      large -- computed at dps + log10(B/tau) + 20, then rounded back to
-      the caller's working dps on return
-      (mp.mpf's own value carries however much precision it was computed
-      at; the caller's ambient dps governs everything downstream).
-
-    BOUND-CHECK TOLERANCE, reasoned:
-      v1 gated at 10^-dps: WRONG, this is a SERIES TRUNCATION (dropping the
-      tau^3 term), not a rounding error -- it does not shrink as the
-      caller's dps grows (the same two Taylor terms are exact to the same
-      ~tau^3*psi2(B)/6 regardless of how many digits mp.psi carries), so a
-      dps-scaled bound fails perfectly good points once dps passes ~44
-      digits (witness: tau=0.05, B=2^65).
-      v2 gated at a FIXED absolute tolerance (scaled off DISAGREE_100_60,
-      floored at 1 when lg_diff was tiny): WRONG the other direction --
-      flooring "scale" at 1 turned a RELATIVE bound into an ABSOLUTE one
-      whenever lg_diff itself is legitimately tiny (witness: tau=1e-12,
-      B=2.5e-4, lg_diff~-4e-9 -- third_term~-2.1e-26 is 5.3e-18 RELATIVE to
-      lg_diff, utterly negligible, but larger in ABSOLUTE terms than the
-      fixed 8.47e-30 floor).
-      v3 (this one): the Taylor series' OWN structure makes third_term/
-      first_term ~ O((tau/B)^2) UNIVERSALLY, independent of B's absolute
-      scale or the caller's dps -- since SMALL_TAU_LNGAMMA_RATIO=1e-8
-      already bounds tau/B, this ratio is bounded by ~1e-16 by
-      CONSTRUCTION whenever the branch is even entered (confirmed against
-      both witnesses above: v1's case measured ~1e-42, v2's case measured
-      ~5e-18, both far inside 1e-16). The check is therefore a SANITY net
-      on that ratio holding (catching a misconfigured SMALL_TAU_LNGAMMA_
-      RATIO, not tuning per-point precision), not a per-point precision
-      budget -- fixed at 1e-10, five orders of magnitude of margin below
-      where the ratio naturally sits, scaled against the FIRST Taylor term
-      (tau*psi0(B)) specifically, which is what third_term is actually
-      small RELATIVE TO.
+    So it is computed at dps + log10(B/tau) + 20 digits, which keeps every
+    digit of B+tau for any (tau, B); the caller's ambient dps governs
+    everything downstream.
     """
-    # The Taylor branch above is DELETED here. v3's bound was correct
-    # about lg_diff's own accuracy and still WRONG about the assembly's:
+    # Never a Taylor series tau*psi0(B) + tau^2/2*psi1(B), however small tau/B:
+    # its truncation error is negligible against lg_diff but not against y.
     # w's terms CANCEL against tau*sigma downstream, and the result y can
     # be 15+ orders below lg_diff's scale, so a truncation that is 1e-18
     # OF LG_DIFF can be 70% OF THE RESULT (tau=1e-10, B=20: dropped

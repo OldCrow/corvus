@@ -1,0 +1,28 @@
+$S='C:\Users\gdwol\AppData\Local\Temp\claude\s\961437684925\scratchpad'
+. "$S\vcenv.ps1" 2>$null; $ErrorActionPreference='Continue'
+Set-Location 'C:\Users\gdwol\Development\corvus\.claude\worktrees\corvus-audit-validation-reruns-3a5938'
+$E="$S\tiers"; New-Item -ItemType Directory -Force $E | Out-Null
+$b='HWY_AVX10_2|HWY_AVX3_SPR'
+$caps=[ordered]@{ AVX3_ZEN4=''; AVX3_DL="$b|HWY_AVX3_ZEN4"; AVX3="$b|HWY_AVX3_ZEN4|HWY_AVX3_DL"; AVX2="$b|HWY_AVX3_ZEN4|HWY_AVX3_DL|HWY_AVX3" }
+$caps.SSE4="$($caps.AVX2)|HWY_AVX2"; $caps.SSSE3="$($caps.SSE4)|HWY_SSE4"; $caps.SSE2="$($caps.SSSE3)|HWY_SSSE3"
+$items=$caps.GetEnumerator() | ForEach-Object { [pscustomobject]@{T=$_.Key;Cap=$_.Value;Dir=$(if($_.Key -eq 'AVX3_ZEN4'){'build-clangcl'}else{"build-cap-$($_.Key.ToLower())"})} }
+"start $(Get-Date -Format s) HEAD $(git rev-parse HEAD)"
+$items | ForEach-Object -ThrottleLimit 3 -Parallel {
+  $E=$using:E; $i=$_
+  cmake --fresh -S . -B $i.Dir -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCORVUS_WERROR=ON "-DCORVUS_DISABLED_TARGETS=$($i.Cap)" *> "$E\$($i.T)-configure.txt"; $c=$LASTEXITCODE
+  cmake --build $i.Dir -j 4 *> "$E\$($i.T)-build.txt"; $r=$LASTEXITCODE
+  $n=(Select-String -Path "$E\$($i.T)-build.txt" -Pattern 'warning').Count
+  "$($i.T) configure=$c build=$r warnings=$n $(Get-Date -Format s)"
+}
+foreach ($i in $items) {
+  $env:CORVUS_EXPECT_TARGET=$i.T
+  ctest --test-dir $i.Dir -j 8 --output-on-failure *> "$E\$($i.T)-ctest.txt"
+  "$($i.T) ctest exit=$LASTEXITCODE $((Select-String -Path "$E\$($i.T)-ctest.txt" -Pattern 'tests passed|Skipped').Line -join '; ')"
+}
+foreach ($i in $items) {
+  $env:CORVUS_EXPECT_TARGET=$i.T
+  & "$($i.Dir)\tests\test_target_limit.exe" *> "$E\$($i.T)-target_limit.txt"; $a=$LASTEXITCODE
+  & "$($i.Dir)\tests\test_fp_env.exe" *> "$E\$($i.T)-fp_env.txt"
+  "$($i.T) target_limit exit=$a; fp_env exit=$LASTEXITCODE"
+}
+"end $(Get-Date -Format s)"

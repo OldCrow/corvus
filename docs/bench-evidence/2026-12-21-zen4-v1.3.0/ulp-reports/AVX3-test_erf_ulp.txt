@@ -1,0 +1,10 @@
+corvus active SIMD target: AVX3
+erf_reference.txt: 19439 rows gated in 23 strata, 0 deferred
+points: 19439   max ULP: 1   not-correctly-rounded: 28 (0.144%)
+worst: x=-1.554054  got=-0.972034  want=-0.972034
+BOUND erf|all|ulp|1
+PIN erf|all|fma|0.858396|1.25
+  real all                              max=0.8584  contract 1.25  pin 0.88
+worst real: x=-0.0022020541626535106  got=-0.0024847480257372372  want=-0.0024847480257372367
+PASS: max ULP <= 1; real error within contract and pin
+

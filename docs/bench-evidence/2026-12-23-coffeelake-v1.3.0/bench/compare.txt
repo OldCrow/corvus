@@ -1,0 +1,42 @@
+rows {'C1': 111, 'C2': 111, 'K': 111, 'M': 111} missing in K 0 in M 0
+pass2/pass1 corvus: median -0.0%, within 5%: 108 of 111
+   +5.1% ('trig', '', '10000 cos') 2.37->2.49
+   +5.2% ('bessel', 'bessel, series (0,8]', 'i1e') 35.29->37.11
+   +5.5% ('trigamma', 'trigamma, [8,2^89) asymptotic', '4001') 13.14->13.86
+C/K corvus time: median 0.82, 10-90% 0.76-0.86
+lowest [(0.646370582617001, ('lgamma', 'input range [0.01, 100] (mixed positive)', '10000')), (0.7084713677236157, ('log', '', '100000 log1p')), (0.7152610949551144, ('trigamma', 'trigamma, negative axis (reflection)', '4001')), (0.731408573928259, ('erfinv', 'erfcinv, input range [0.5, 1.5] (central C)', '10000')), (0.7327922769325415, ('gammainv', 'gammainv, beyond resolution', '4001'))]
+highest [(0.8617764471057885, ('digamma', 'digamma, [8,inf) asymptotic', '4001')), (0.8632558139534883, ('bessel', 'bessel, tail (8,700]', 'i1')), (0.8632686084142395, ('digamma', 'digamma, [2,8) down-walk', '4001')), (0.8635633161825278, ('beta', 'beta_q, R4 tiny-min', '4001')), (0.865265760197775, ('digamma', 'digamma, (0,1) up-step', '4001')), (0.8673230192217535, ('bessel', 'bessel, tail (8,700]', 'i0')), (0.8690866510538641, ('bessel', 'bessel, series (0,8]', 'i1e')), (0.8891108891108892, ('erfinv', 'erfinv, input range [-0.5, 0.5] (central C)', '10000'))]
+C/K second column: median 0.81 0.74-0.86
+C/M corvus: median 0.88, faster on C in 76 of 111
+lowest [(0.4635222259925348, ('lgamma', 'input range [0.5, 2.5] (zone (the zeros))', '10000')), (0.5382220146349058, ('bessel', 'bessel, series (0,8]', 'i0')), (0.5452011150935882, ('lgamma', 'input range [0.5, 2.5] (zone (the zeros))', '1000000')), (0.6016883020163132, ('gammainv', 'gammainv, beyond resolution', '4001')), (0.6201215768730377, ('gammainv', 'gammainv, a >= a_T ridge', '4001')), (0.624561403508772, ('erfinv', 'erfinv, input range [-0.5, 0.5] (central C)', '10000'))]
+highest [(2.396153846153846, ('exp', '', '100000 exp')), (2.4017467248908297, ('erf', '', '100000')), (2.762114537444934, ('exp', '', '1000000 exp')), (2.763819095477387, ('erf', '', '1000000')), (3.4456521739130435, ('lgamma', 'input range [2.5, 8] (table)', '10000')), (3.619651347068146, ('lgamma', 'input range [2.5, 8] (table)', '1000000'))]
+
+libm families, largest n: C ns(ratio) K ns(ratio) M ns(ratio)
+  erf  1000000                                                 C 5.50 (20.70, 3.77x) K 6.69 (24.34, 3.64x) M 1.99 (12.97, 6.52x)
+  erfc input range [-6, 6] (core-dominated) 1000000            C 6.48 (19.94, 3.08x) K 7.78 (24.96, 3.21x) M 3.91 (12.81, 3.28x)
+  erfc input range [-6.5, 28] (mixed) 1000000                  C 33.00 (20.55, 0.62x) K 41.00 (26.11, 0.64x) M 27.80 (11.70, 0.42x)
+  erfc input range [6, 28] (tail-only) 1000000                 C 23.32 (20.89, 0.90x) K 29.95 (25.54, 0.85x) M 26.68 (10.18, 0.38x)
+  lgamma input range [0.5, 2.5] (zone (the zeros)) 1000000     C 13.69 (12.57, 0.92x) K 16.55 (15.09, 0.91x) M 25.11 (11.83, 0.47x)
+  lgamma input range [2.5, 8] (table) 1000000                  C 22.84 (9.01, 0.39x) K 27.20 (11.93, 0.44x) M 6.31 (8.79, 1.39x)
+  lgamma input range [8, 1000] (Stirling) 1000000              C 20.14 (16.75, 0.83x) K 24.74 (20.52, 0.83x) M 21.84 (8.82, 0.40x)
+  lgamma input range [0.01, 100] (mixed positive) 1000000      C 28.23 (16.77, 0.59x) K 34.02 (19.92, 0.59x) M 23.32 (9.39, 0.40x)
+  lgamma input range [-30, -0.01] (reflection) 1000000         C 64.59 (37.30, 0.58x) K 79.49 (46.86, 0.59x) M 54.15 (31.99, 0.59x)
+  trig  1000000 cos                                            C 2.56 (17.28, 6.76x) K 3.05 (21.94, 7.20x) M 2.50 (13.03, 5.21x)
+  trig  1000000 sin                                            C 2.52 (16.73, 6.64x) K 3.26 (21.81, 6.68x) M 2.61 (13.08, 5.02x)
+  exp  1000000 exp                                             C 6.27 (4.33, 0.69x) K 8.32 (5.79, 0.70x) M 2.27 (5.90, 2.59x)
+  exp  1000000 expm1                                           C 8.34 (7.87, 0.94x) K 11.07 (10.71, 0.97x) M 6.78 (3.08, 0.45x)
+  log  1000000 log                                             C 8.01 (3.77, 0.47x) K 10.28 (4.52, 0.44x) M 4.11 (2.72, 0.66x)
+  log  1000000 log1p                                           C 15.21 (6.18, 0.41x) K 18.81 (7.33, 0.39x) M 13.76 (4.35, 0.32x)
+  log  1000000 log1pmx                                         C 27.39 (7.68, 0.28x) K 33.66 (8.86, 0.26x) M 27.11 (6.15, 0.23x)
+
+repeats: spread of min/max over pass1,2,rep1-4
+  1.07x ('digamma', 'digamma, (0,1) up-step', '4001') [20.53, 21.0, 20.09, 20.09, 21.46, 20.52]
+  1.07x ('digamma', 'digamma, [1,2) zone', '4001') [20.51, 20.98, 20.08, 20.07, 21.45, 20.51]
+  1.07x ('digamma', 'digamma, [2,8) down-walk', '4001') [31.28, 32.01, 30.62, 30.63, 32.67, 31.27]
+  1.08x ('digamma', 'digamma, [8,inf) asymptotic', '4001') [16.89, 17.27, 16.53, 16.54, 17.82, 17.04]
+  1.07x ('digamma', 'digamma, negative axis (reflection)', '4001') [56.9, 58.18, 55.7, 55.67, 59.45, 56.88]
+  1.06x ('trigamma', 'trigamma, [8,2^89) asymptotic', '4001') [13.14, 13.86, 13.13, 13.56, 13.14, 13.42]
+  1.07x ('trigamma', 'trigamma, negative axis (reflection)', '4001') [54.15, 56.57, 52.9, 55.38, 54.12, 55.35]
+  1.05x ('bessel', 'bessel, series (0,8]', 'i1e') [35.29, 37.11, 36.72, 35.29, 36.05, 36.86]
+  1.07x ('bessel', 'bessel, mixed sign, both regions', 'i0') [46.44, 45.4, 48.54, 46.66, 47.46, 48.72]
+  1.07x ('bessel', 'bessel, mixed sign, both regions', 'i0e') [46.56, 45.4, 48.67, 46.65, 46.58, 48.74]

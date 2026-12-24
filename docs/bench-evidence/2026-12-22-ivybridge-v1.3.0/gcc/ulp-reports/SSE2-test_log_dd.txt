@@ -1,0 +1,5 @@
+corvus active SIMD target: SSE2
+dd relative    n=  7273  worst=2^-67.88 (gate 2^-67.80)  worst x=1.0078046875
+  of which 0.5<x<2   n=   652  worst=2^-67.88  worst x=1.0078046875
+rounded        n=  7273  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst x=0
+PASS: all regions within gates

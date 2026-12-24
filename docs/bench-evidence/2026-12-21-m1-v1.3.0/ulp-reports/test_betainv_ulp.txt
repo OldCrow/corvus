@@ -1,0 +1,70 @@
+corvus active SIMD target: NEON
+tests/data/betainv_p_reference.txt: 12900 rows gated in 40 strata, 0 deferred
+--- beta_p_inv (p side) ---
+deep-small closed form         n=  3794  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  back=inf rel  worst a=0 b=0 s=0
+BOUND beta_p_inv|deep-small closed form|ulp|1
+PIN beta_p_inv|deep-small closed form|fma|0.499835|1.25
+  real deep-small closed form           max=0.4998  contract 1.25  pin 0.52
+huge-nu (formula bucket)       n=   726  max ULP=   1 (gate 1)  not-CR: 50 (6.89%)  back=1.92e+293 rel  worst a=2.1615015028526468e+35 b=1.8957114186314009e+39 s=0.50000000000000011
+BOUND beta_p_inv|huge-nu (formula bucket)|ulp|1
+PIN beta_p_inv|huge-nu (formula bucket)|fma|0.959485|1.25
+  real huge-nu (formula bucket)         max=0.9595  contract 1.25  pin 0.98
+kappa > 2^18 (backward)        n=   370  max ULP=12324631 (backward contract)  not-CR: 216 (58.38%)  back=0.00e+00 rel  worst a=4.3478917599833484e-16 b=1.3176987588134291e-16 s=0.23257924384787218
+ridge (S1 territory)           n=  2456  max ULP=   1 (gate 1)  not-CR: 68 (2.77%)  back=3.08e-11 rel  worst a=756052.39322043408 b=512512.98373257951 s=0.99999999999999989
+BOUND beta_p_inv|ridge (S1 territory)|ulp|1
+PIN beta_p_inv|ridge (S1 territory)|fma|0.745814|1.25
+  real ridge (S1 territory)             max=0.7458  contract 1.25  pin 0.77
+gamma-limit transfer           n=  3490  max ULP=   1 (gate 1)  not-CR: 43 (1.23%)  back=inf rel  worst a=185347860.02320343 b=34913157.461034849 s=3.6357718255373803e-316
+BOUND beta_p_inv|gamma-limit transfer|ulp|1
+PIN beta_p_inv|gamma-limit transfer|fma|0.745279|1.25
+  real gamma-limit transfer             max=0.7453  contract 1.25  pin 0.77
+small-parameter remainder      n=  1747  max ULP=   1 (gate 1)  not-CR: 25 (1.43%)  back=2.49e-10 rel  worst a=0.00042498498150764772 b=0.001034418696366718 s=0.70906324111592223
+BOUND beta_p_inv|small-parameter remainder|ulp|1
+PIN beta_p_inv|small-parameter remainder|fma|0.743110|1.25
+  real small-parameter remainder        max=0.7431  contract 1.25  pin 0.77
+B rows (neighbour semantics)   n=   316  max ULP=   2 (gate 2)  not-CR: 280 (88.61%)  back=9.99e+02 rel  worst a=4.8346657397545592e+36 b=1.5408934345726529e+42 s=0.999
+BOUND beta_p_inv|B rows (neighbour semantics)|ulp|2
+PIN beta_p_inv|B rows (neighbour semantics)|fma|1.028448|2.25
+  real B rows (neighbour semantics)     max=1.0284  contract 2.25  pin 1.05
+P rows (backward error)        n=     1  worst |fwd(x) - sigma| = 0.000 ulp(sigma) (corvus forward, report only; the gate is the certified intervals at 1.0)  worst a=0 b=0 s=0
+kappa > 2^18 (backward)        n=   370  worst |fwd(x) - sigma| = 0.000 ulp(sigma) (corvus forward, report only; the gate is the certified intervals at 1.0)  worst a=0 b=0 s=0
+  ... s > 1/2 (input flip)     n=  2037  max ULP=5612660 (report only)  not-CR: 274 (13.45%)  back=1.00e+00 rel  worst a=1.2729024959753704e-16 b=2.147307004204135e-16 s=0.62782908593506814
+  ... subnormal x              n=   944  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=1.10e-01 rel  worst a=0 b=0 s=0
+  ... x = 0                    n=   183  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=1.00e+00 rel  worst a=0 b=0 s=0
+  ... x = 1                    n=   346  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=inf rel  worst a=0 b=0 s=0
+tests/data/betainv_q_reference.txt: 12566 rows gated in 40 strata, 0 deferred
+--- beta_q_inv (q side) ---
+deep-small closed form         n=  3757  max ULP=   0 (gate 1)  not-CR: 0 (0.00%)  back=1.00e+300 rel  worst a=0 b=0 s=0
+BOUND beta_q_inv|deep-small closed form|ulp|1
+PIN beta_q_inv|deep-small closed form|fma|0.490279|1.25
+  real deep-small closed form           max=0.4903  contract 1.25  pin 0.52
+huge-nu (formula bucket)       n=   720  max ULP=   1 (gate 1)  not-CR: 71 (9.86%)  back=3.47e+299 rel  worst a=8.7069698810207681e+36 b=1.1944710588733379e+42 s=0.29999999999999999
+BOUND beta_q_inv|huge-nu (formula bucket)|ulp|1
+PIN beta_q_inv|huge-nu (formula bucket)|fma|1.000800|1.25
+  real huge-nu (formula bucket)         max=1.0008  contract 1.25  pin 1.03
+kappa > 2^18 (backward)        n=   361  max ULP=46235848 (backward contract)  not-CR: 206 (57.06%)  back=0.00e+00 rel  worst a=1.6582729965916081e-16 b=1.5558874347708466e-16 s=0.51592726374541309
+ridge (S1 territory)           n=  2743  max ULP=   1 (gate 1)  not-CR: 62 (2.26%)  back=4.31e+01 rel  worst a=16.88567010421346 b=61.979162530480203 s=4.6009199909951137e-42
+BOUND beta_q_inv|ridge (S1 territory)|ulp|1
+PIN beta_q_inv|ridge (S1 territory)|fma|0.746447|1.25
+  real ridge (S1 territory)             max=0.7464  contract 1.25  pin 0.77
+gamma-limit transfer           n=  2559  max ULP=   1 (gate 1)  not-CR: 42 (1.64%)  back=inf rel  worst a=2941861.0782703734 b=1773847.8033122735 s=0.99999863124033428
+BOUND beta_q_inv|gamma-limit transfer|ulp|1
+PIN beta_q_inv|gamma-limit transfer|fma|0.748285|1.25
+  real gamma-limit transfer             max=0.7483  contract 1.25  pin 0.77
+small-parameter remainder      n=  2075  max ULP=   1 (gate 1)  not-CR: 44 (2.12%)  back=7.65e+03 rel  worst a=0.2606400599608536 b=31.792236395307562 s=2.0375759997034447e-30
+BOUND beta_q_inv|small-parameter remainder|ulp|1
+PIN beta_q_inv|small-parameter remainder|fma|0.745760|1.25
+  real small-parameter remainder        max=0.7458  contract 1.25  pin 0.77
+B rows (neighbour semantics)   n=   331  max ULP=   2 (gate 2)  not-CR: 307 (92.75%)  back=9.99e+02 rel  worst a=3.489277318354897e+35 b=2.4606209794856917e+41 s=0.999
+BOUND beta_q_inv|B rows (neighbour semantics)|ulp|2
+PIN beta_q_inv|B rows (neighbour semantics)|fma|0.948944|2.25
+  real B rows (neighbour semantics)     max=0.9489  contract 2.25  pin 0.97
+P rows (backward error)        n=    20  worst |fwd(x) - sigma| = 0.000 ulp(sigma) (corvus forward, report only; the gate is the certified intervals at 1.0)  worst a=0 b=0 s=0
+kappa > 2^18 (backward)        n=   361  worst |fwd(x) - sigma| = 0.000 ulp(sigma) (corvus forward, report only; the gate is the certified intervals at 1.0)  worst a=0 b=0 s=0
+  ... s > 1/2 (input flip)     n=  2182  max ULP=46235848 (report only)  not-CR: 324 (14.85%)  back=1.00e+00 rel  worst a=1.6582729965916081e-16 b=1.5558874347708466e-16 s=0.51592726374541309
+  ... subnormal x              n=    11  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=9.20e-15 rel  worst a=0 b=0 s=0
+  ... x = 0                    n=    23  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=1.00e+300 rel  worst a=0 b=0 s=0
+  ... x = 1                    n=  3618  max ULP=   0 (report only)  not-CR: 0 (0.00%)  back=1.00e+00 rel  worst a=0 b=0 s=0
+beta_p_inv backward (certified)     n=   371  outside certified interval: 0 (worst 0 ulp outside, a=0 b=0 s=0)
+beta_q_inv backward (certified)     n=   381  outside certified interval: 0 (worst 0 ulp outside, a=0 b=0 s=0)
+PASS: all buckets within gates

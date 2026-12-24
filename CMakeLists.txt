@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)  # 3.25: FetchContent SYSTEM keyword
-project(corvus VERSION 1.2.1 LANGUAGES CXX
+project(corvus VERSION 1.3.0 LANGUAGES CXX
   DESCRIPTION "SIMD-vectorized statistical special functions"
   HOMEPAGE_URL "https://github.com/OldCrow/corvus")
 
@@ -272,6 +272,10 @@ endif()
 # capped library measured by an uncapped test is the failure mode
 # CORVUS_EXPECT_TARGET exists to catch.
 set(CORVUS_HWY_TARGET_DEFS "")
+# The version src/ops-inl.h checks its Highway headers against (#140).
+if(CORVUS_HWY_EXPECTED)
+  list(APPEND CORVUS_HWY_TARGET_DEFS CORVUS_HWY_EXPECTED=${CORVUS_HWY_EXPECTED})
+endif()
 set(corvus_disabled_targets "${CORVUS_DISABLED_TARGETS}")
 
 # Known-bad Windows toolchain/tier combinations (#36); the rationale and the
@@ -279,13 +283,8 @@ set(corvus_disabled_targets "${CORVUS_DISABLED_TARGETS}")
 # matters to — and only runs for — GCC.
 set(corvus_wide_targets FALSE)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME MATCHES "^(Windows|CYGWIN|MSYS)$")
-  if(CORVUS_HWY_PROVIDER STREQUAL "fetched")
-    set(corvus_hwy_includes "${highway_SOURCE_DIR}")
-  else()
-    get_target_property(corvus_hwy_includes hwy::hwy INTERFACE_INCLUDE_DIRECTORIES)
-  endif()
   corvus_probe_wide_x86_targets(corvus_wide_targets
-    "${corvus_disabled_targets}" "${corvus_hwy_includes}")
+    "${corvus_disabled_targets}" "${CORVUS_HWY_INCLUDE_DIRS}")
 endif()
 corvus_toolchain_verdict(corvus_toolchain
   SYSTEM_NAME "${CMAKE_SYSTEM_NAME}"
@@ -341,6 +340,55 @@ elseif(corvus_toolchain STREQUAL "MSVC_CAP")
     "make no tier claim above AVX2 from it. For AVX-512 on Windows use clang-cl "
     "(cmake --preset windows-clang-cl); CORVUS_MSVC_UNBLOCK_AVX512=ON lifts the "
     "cap without upstream support.")
+endif()
+
+# Two choices that build and pass but leave corvus off its validated state
+# (#131). Both are the builder's to make, so neither is
+# fatal; top-level they are WARNINGs, from a consuming project NOTICEs.
+if(PROJECT_IS_TOP_LEVEL)
+  set(corvus_notice_level WARNING)
+else()
+  set(corvus_notice_level NOTICE)
+endif()
+
+# F6: a flag that raises the ISA baseline reaches every Highway target. Read
+# what corvus's own targets inherit: the global flags (each config's too,
+# under a multi-config generator) and this directory's compile options,
+# which include a parent's add_compile_options().
+set(corvus_inherited_flags "${CMAKE_CXX_FLAGS}")
+if(CMAKE_CONFIGURATION_TYPES)
+  set(corvus_flag_configs ${CMAKE_CONFIGURATION_TYPES})
+else()
+  set(corvus_flag_configs ${CMAKE_BUILD_TYPE})
+endif()
+foreach(corvus_cfg IN LISTS corvus_flag_configs)
+  string(TOUPPER "${corvus_cfg}" corvus_cfg)
+  string(APPEND corvus_inherited_flags " ${CMAKE_CXX_FLAGS_${corvus_cfg}}")
+endforeach()
+get_directory_property(corvus_dir_options COMPILE_OPTIONS)
+string(APPEND corvus_inherited_flags " ${corvus_dir_options}")
+corvus_isa_flags(corvus_isa "${corvus_inherited_flags}")
+if(corvus_isa)
+  list(JOIN corvus_isa " " corvus_isa)
+  message(${corvus_notice_level}
+    "corvus: ${corvus_isa} raises the instruction-set baseline of every SIMD "
+    "target corvus compiles. Targets below it are not built, and those named "
+    "for an older tier (SSE4, SSSE3) are compiled with the newer encoding, so "
+    "active_target() can name a tier the code cannot run on. Results are "
+    "unchanged; the binary just needs the flag's CPU. To keep every tier, "
+    "apply the flag to your own targets rather than globally.")
+endif()
+
+# F10: a system Highway other than the pin.
+if(CORVUS_HWY_PROVIDER STREQUAL "system")
+  corvus_highway_pin_verdict(corvus_hwy_pin "${hwy_VERSION}" "${CORVUS_HWY_PIN}")
+  if(corvus_hwy_pin STREQUAL "OTHER")
+    message(${corvus_notice_level}
+      "corvus: using system Highway ${hwy_VERSION}; every corvus accuracy bound "
+      "was measured with Highway ${CORVUS_HWY_PIN}. Results should hold, but "
+      "they are not validated: run the test suite on this build, or hide the "
+      "system Highway (-DCMAKE_DISABLE_FIND_PACKAGE_hwy=ON) to fetch the pin.")
+  endif()
 endif()
 
 if(corvus_disabled_targets)

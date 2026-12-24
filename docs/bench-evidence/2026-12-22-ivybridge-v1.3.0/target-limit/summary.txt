@@ -1,0 +1,10 @@
+corvus e520e35; Linux 7.0.0-56-generic x86_64; start Wed 23 Dec 2026 07:24:58 PM EST
+PASS clang SSE4: /usr/bin/clang++-18 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (3 accepted targets, 0 failures)
+PASS clang SSSE3: /usr/bin/clang++-18 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (2 accepted targets, 0 failures)
+PASS clang SSE2: /usr/bin/clang++-18 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (1 accepted targets, 0 failures)
+clang finished Wed 23 Dec 2026 07:34:44 PM EST
+PASS gcc SSE4: /usr/bin/g++-13 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (3 accepted targets, 0 failures)
+PASS gcc SSSE3: /usr/bin/g++-13 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (2 accepted targets, 0 failures)
+PASS gcc SSE2: /usr/bin/g++-13 ON warnings 0; 100% tests passed out of 44; target_limit exit 0, test_target_limit: PASS (1 accepted targets, 0 failures)
+gcc finished Wed 23 Dec 2026 07:41:11 PM EST
+RUN-DONE fail=0

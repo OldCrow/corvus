@@ -1,0 +1,71 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-13 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Warning (deprecated) at /home/wolfman/corvus-v130-gcc/nocontract/_deps/highway-src/CMakeLists.txt:28 (cmake_policy):
+  The OLD behavior for policy CMP0111 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS
+-- Performing Test ATOMICS_LOCK_FREE_INSTRUCTIONS - Success
+-- Performing Test HWY_EMSCRIPTEN
+-- Performing Test HWY_EMSCRIPTEN - Failed
+-- Performing Test HWY_RISCV
+-- Performing Test HWY_RISCV - Failed
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Looking for sys/auxv.h
+-- Looking for sys/auxv.h - found
+-- Looking for asm/hwcap.h
+-- Looking for asm/hwcap.h - not found
+-- corvus: fetched Highway 1.4.0 via FetchContent
+-- corvus: Highway was fetched, not found — 'install' target disabled
+-- Configuring done (13.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/wolfman/corvus-v130-gcc/nocontract
+[1/30] Building CXX object CMakeFiles/corvus.dir/src/bessel.cpp.o
+[2/30] Building CXX object CMakeFiles/corvus.dir/src/beta.cpp.o
+[3/30] Building CXX object CMakeFiles/corvus.dir/src/digamma.cpp.o
+[4/30] Building CXX object CMakeFiles/corvus.dir/src/betainv.cpp.o
+[5/30] Building CXX object CMakeFiles/corvus.dir/src/erf_data.cpp.o
+[6/30] Building CXX object CMakeFiles/corvus.dir/src/erf.cpp.o
+[7/30] Building CXX object CMakeFiles/corvus.dir/src/erfc.cpp.o
+[8/30] Building CXX object CMakeFiles/corvus.dir/src/erfinv.cpp.o
+[9/30] Building CXX object CMakeFiles/corvus.dir/src/exp_dd_data.cpp.o
+[10/30] Building CXX object CMakeFiles/corvus.dir/src/exp.cpp.o
+[11/30] Building CXX object CMakeFiles/corvus.dir/src/gamma.cpp.o
+[12/30] Building CXX object CMakeFiles/corvus.dir/src/lgamma.cpp.o
+[13/30] Building CXX object CMakeFiles/corvus.dir/src/gammainv.cpp.o
+[14/30] Building CXX object CMakeFiles/corvus.dir/src/log_dd_data.cpp.o
+[15/30] Building CXX object CMakeFiles/corvus.dir/src/target.cpp.o
+[16/30] Building CXX object CMakeFiles/corvus.dir/src/log.cpp.o
+[17/30] Building CXX object CMakeFiles/corvus.dir/src/trig_ph_data.cpp.o
+[18/30] Building CXX object CMakeFiles/corvus.dir/src/trig.cpp.o
+[19/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/abort.cc.o
+[20/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/aligned_allocator.cc.o
+[21/30] Building CXX object CMakeFiles/corvus.dir/src/trigamma.cpp.o
+[22/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/nanobenchmark.cc.o
+[23/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/perf_counters.cc.o
+[24/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/print.cc.o
+[25/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/profiler.cc.o
+[26/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/targets.cc.o
+[27/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/timer.cc.o
+[28/30] Building CXX object _deps/highway-build/CMakeFiles/hwy.dir/hwy/per_target.cc.o
+[29/30] Linking CXX static library _deps/highway-build/libhwy.a
+[30/30] Linking CXX static library libcorvus.a

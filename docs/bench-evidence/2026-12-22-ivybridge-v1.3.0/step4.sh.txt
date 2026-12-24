@@ -1,0 +1,54 @@
+#!/bin/bash
+# Step 4 of the v1.3.0 runbook on I (#137 guard timing). Run it from a plain
+# terminal with Claude and every other application closed, on AC power, lid
+# open. It suspends no process and touches no git remote.
+#   ~/corvus-v130-clang/step4.sh
+# Order: build the tree from before the guard; settle; the runbook's sitting
+# (fp-env-guard); a second one pinned to CPU 2 and warmed, as v1.2.1's pass 2
+# was, because an idle core here makes the first band read slow
+# (fp-env-guard-warm); the FTZ cost table on the quiet machine.
+set -u
+R=/home/wolfman/Development/corvus; W=$HOME/corvus-v130-clang; E=$W/evidence
+if [ -z "${CORVUS_STEP4_INHIBITED:-}" ]; then
+  export CORVUS_STEP4_INHIBITED=1
+  exec systemd-inhibit --what=sleep:idle --who=corvus --why="guard timing" "$0" "$@"
+fi
+cd "$R" || exit 2
+exec > >(tee "$E/step4.log") 2>&1
+echo "start $(date)"
+[ "$(git rev-parse --abbrev-ref HEAD)" = dev/v1.3.0 ] || { echo "not on dev/v1.3.0"; exit 2; }
+if pgrep -x claude-desktop > /dev/null || pgrep -x claude > /dev/null; then
+  echo "Claude is still running: quit it, then start this again."; exit 2; fi
+[ "$(cat /sys/class/power_supply/ADP1/online 2>/dev/null || echo 1)" = 1 ] || { echo "not on AC power"; exit 2; }
+
+mkdir -p "$W/before" && git archive 1bf1e73 | tar -x -C "$W/before" || exit 2
+/bin/cp -f tests/bench_span1.cpp "$W/before/tests/"
+{ CXX=clang++-18 cmake -S "$W/before" -B "$W/before/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_WERROR=ON &&
+  cmake --build "$W/before/build"; } > "$E/build-before.txt" 2>&1 || { echo "BUILD FAILED: $E/build-before.txt"; exit 1; }
+echo "before-tree built $(date); settling for 2 minutes, leave the machine alone"
+sleep 120
+
+rc=0
+sitting() { # <before> <after> <out dir>
+  tools/audit/guard_bench.sh "$1" "$2" SSE4 "$3" || { echo "SITTING FAILED: $3"; rc=1; return; }
+  python3 tools/audit/guard_medians.py "$3" | tee "$3/medians.txt"
+}
+sitting "$W/before/build" "$W/new-SSE4" "$E/fp-env-guard"
+
+for v in before after; do
+  d=$W/warm/$v; [ $v = before ] && real=$W/before/build || real=$W/new-SSE4
+  mkdir -p "$d/tests"; /bin/cp -f "$real/CMakeCache.txt" "$d/"
+  cat > "$d/tests/bench_span1" <<WRAP
+#!/bin/sh
+exec taskset -c 2 sh -c '
+  timeout 2 sh -c "while :; do :; done"
+  echo "warm: cpu2 at \$(cat /sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq) kHz before exec"
+  exec "$real/tests/bench_span1"'
+WRAP
+  chmod +x "$d/tests/bench_span1"
+done
+sitting "$W/warm/before" "$W/warm/after" "$E/fp-env-guard-warm"
+
+tools/audit/ftz_startup.sh clang++-18 g++-13 > "$E/ftz_startup_quiet.txt" 2>&1 || { echo "ftz_startup failed"; rc=1; }
+echo "STEP 4 $([ $rc = 0 ] && echo DONE || echo 'HAD FAILURES') $(date)"
+exit $rc

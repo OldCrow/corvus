@@ -1,0 +1,9 @@
+corvus active SIMD target: SSE4
+tests/data/erf_reference.txt: 19439 rows gated in 23 strata, 0 deferred
+points: 19439   max ULP: 1   not-correctly-rounded: 37 (0.190%)
+worst: x=-1.554054  got=-0.972034  want=-0.972034
+BOUND erf|all|ulp|1
+PIN erf|all|nofma|1.101208|1.25
+  real all                              max=1.1012  contract 1.25  pin 1.13
+worst real: x=0.0019531250000000139  got=0.0022038627583766701  want=0.0022038627583766696
+PASS: max ULP <= 1; real error within contract and pin

@@ -1,0 +1,19 @@
+test_exp_dd: rc 0/0, 6 lines, target NEON, same
+test_log_dd: rc 0/0, 5 lines, target NEON, same
+test_dd_special: rc 0/0, 6 lines, target NEON, same
+test_erf_ulp: rc 0/0, 9 lines, target NEON, same
+test_erfc_ulp: rc 0/0, 15 lines, target NEON, same
+test_lgamma_ulp: rc 0/0, 27 lines, target NEON, same
+test_erfinv_ulp: rc 0/0, 24 lines, target NEON, same
+test_gamma_ulp: rc 0/0, 52 lines, target NEON, same
+test_beta_ulp: rc 0/0, 115 lines, target NEON, same
+test_digamma_ulp: rc 0/0, 25 lines, target NEON, same
+test_trigamma_ulp: rc 0/0, 25 lines, target NEON, same
+test_gammainv_ulp: rc 0/0, 54 lines, target NEON, same
+test_betainv_ulp: rc 0/0, 70 lines, target NEON, same
+test_bessel_ulp: rc 0/0, 76 lines, target NEON, same
+test_lbeta_ulp: rc 0/0, 19 lines, target NEON, same
+test_trig_ulp: rc 0/0, 38 lines, target NEON, same
+test_exp_ulp: rc 0/0, 25 lines, target NEON, same
+test_log_ulp: rc 0/0, 48 lines, target NEON, same
+NEON: 18 gates, 0 differ, 0 with a non-zero exit

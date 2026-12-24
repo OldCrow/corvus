@@ -1,0 +1,39 @@
+21:41:53 quiet_bench.sh  build=/private/tmp/claude-501/s/001435259283/scratchpad/kbin/verify/corvus-k-binaries-20261223/v1.2.1  expect=AVX2  targets=16
+21:41:53 gate          : ambient < 8% over two consecutive 10s windows
+21:41:53 machine       : Intel(R) Core(TM) i7-7820HQ CPU @ 2.90GHz; macOS 13.7.8
+21:42:04 ambient sample : 3.30%
+21:42:14 ambient sample : 3.21%
+21:42:14 gate passed at: 3.30 3.21%
+21:42:25 bench_erf: noise before 2.73%  top: 0.9%python3 0.9%opendirectoryd 0.8%mds 
+21:42:26 bench_erf: rc=0 1s target=AVX2
+21:42:37 bench_erfc: noise before 2.81%  top: 2.4%[user-app] 2.0%bluetoothd 1.7%opendirectoryd 
+21:42:39 bench_erfc: rc=0 2s target=AVX2
+21:42:50 bench_lgamma: noise before 2.84%  top: 2.2%python3 0.3%Application 0.2%bluetoothd 
+21:42:54 bench_lgamma: rc=0 4s target=AVX2
+21:43:05 bench_erfinv: noise before 2.40%  top: 4.1%python3 0.8%bluetoothd 0.4%launchd 
+21:43:10 bench_erfinv: rc=0 5s target=AVX2
+21:43:21 bench_gamma: noise before 3.06%  top: 0.7%opendirectoryd 0.4%python3 0.4%WindowServer 
+21:43:43 bench_gamma: rc=0 22s target=AVX2
+21:43:54 bench_beta: noise before 3.01%  top: 0.9%python3 0.5%bluetoothd 0.4%airportd 
+21:43:56 bench_beta: rc=0 2s target=AVX2
+21:44:07 bench_digamma: noise before 4.57%  top: 0.8%bluetoothd 0.5%[user-app] 0.4%Application 
+21:44:07 bench_digamma: rc=0 0s target=AVX2
+21:44:18 bench_trigamma: noise before 2.64%  top: 1.3%opendirectoryd 1.0%bluetoothd 0.9%locationd 
+21:44:19 bench_trigamma: rc=0 1s target=AVX2
+21:44:29 bench_gammainv: noise before 2.81%  top: 0.7%python3 0.4%[user-app] 0.4%WindowServer 
+21:44:36 bench_gammainv: rc=0 7s target=AVX2
+21:44:47 bench_betainv: noise before 3.09%  top: 1.2%WindowServer 0.8%bluetoothd 0.7%Application 
+21:45:04 bench_betainv: rc=0 17s target=AVX2
+21:45:15 bench_bessel: noise before 3.70%  top: 11.9%contactsd 7.3%sharingd 5.0%CMFSyncAgent 
+21:45:15 bench_bessel: rc=0 0s target=AVX2
+21:45:26 bench_lbeta: noise before 3.15%  top: 1.6%bluetoothd 0.9%tccd 0.6%ControlCenter 
+21:45:26 bench_lbeta: rc=0 0s target=AVX2
+21:45:37 bench_trig: noise before 3.65%  top: 3.1%bluetoothd 2.7%sysmond 0.6%[user-app] 
+21:45:38 bench_trig: rc=0 1s target=AVX2
+21:45:49 bench_exp: noise before 5.18%  top: 2.0%[user-app] 1.8%python3 1.1%WindowServer 
+21:45:50 bench_exp: rc=0 1s target=AVX2
+21:46:01 bench_log: noise before 2.81%  top: 1.8%WindowServer 0.6%ControlCenter 0.5%ControlCenter 
+21:46:02 bench_log: rc=0 1s target=AVX2
+21:46:13 bench_span1: noise before 3.30%  top: 0.9%[user-app] 0.8%bluetoothd 0.7%WindowServer 
+21:46:13 bench_span1: rc=0 0s target=AVX2
+21:46:13 done fail=0. Raw per-target output: /private/tmp/claude-501/s/001435259283/scratchpad/kbin/verify/corvus-k-binaries-20261223/v1.2.1/quiet_bench/quiet_bench_<target>.txt

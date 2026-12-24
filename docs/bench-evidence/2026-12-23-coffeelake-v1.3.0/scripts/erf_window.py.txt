@@ -1,0 +1,22 @@
+"""Batch path of corvus's AVX2 ErfImpl: every rip-relative constant load, with
+its page offset, that touches 0x7c0..0x7cf. usage: erf_window.py <label=binary>..."""
+import re,subprocess,sys
+W={"ymm":32,"xmm":16}
+for a in sys.argv[1:]:
+    lab,b=a.split("=",1)
+    out=subprocess.run(["xcrun","objdump","-d","--no-show-raw-insn",b],capture_output=True,text=True).stdout.splitlines()
+    fn=False; first=False; pool=set(); hit=[]; n=0
+    for l in out:
+        if re.match(r"^[0-9a-f]+ <",l): fn="N_AVX2L7ErfImplE" in l; continue
+        if not fn: continue
+        if "vgather" in l: first=True
+        m=re.match(r"\s*([0-9a-f]+):\s+(\S+)\s+(.*)",l)
+        if not m or "(%rip)" not in l or m[2].startswith(("lea","call","jmp")): continue
+        t=re.search(r"#\s*(?:0x)?([0-9a-f]+)",m[3])
+        if not t: continue
+        n+=1; x=int(t[1],16); mn=m[2]
+        w=8 if mn.endswith("sd") or "broadcastsd" in mn or "broadcastq" in mn else 16 if "128" in mn else W["ymm"] if "ymm" in m[3] else W["xmm"]
+        pool.add(x&~0xfff)
+        lo=x&0xfff
+        if lo<0x7d0 and lo+w>0x7c0: hit.append((m[1],mn,hex(lo),"after gather" if first else "before first gather"))
+    print(lab,"rip loads",n,"pool pages",[hex(p) for p in sorted(pool)],"IN WINDOW" if hit else "clear",hit)

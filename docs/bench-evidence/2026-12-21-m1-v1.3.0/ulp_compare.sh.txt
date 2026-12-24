@@ -1,0 +1,41 @@
+#!/bin/bash
+# Criterion 4 on NEON: the 18 ULP-report gates (ci.yml, macOS NEON job, "ULP
+# report") on two trees, each with its own reference files; output and exit
+# codes compared.
+# usage: ulp_compare.sh <v1.2.1 tree> <v1.3.0 tree> <output dir>
+set -u
+OLD=$1; NEW=$2; OUT=$3
+export CORVUS_EXPECT_TARGET=NEON
+mkdir -p "$OUT/v1.2.1" "$OUT/v1.3.0"
+n=0; differ=0; nonzero=0
+gate() { # <test> <reference>...
+  local t=$1 tree dir rco rcn r; shift
+  local refs=(); for r in "$@"; do refs+=("tests/data/${r}_reference.txt"); done
+  (cd "$OLD" && "./build/tests/$t" "${refs[@]}") > "$OUT/v1.2.1/$t.txt" 2>&1; rco=$?
+  (cd "$NEW" && "./build/tests/$t" "${refs[@]}") > "$OUT/v1.3.0/$t.txt" 2>&1; rcn=$?
+  n=$((n+1)); local v=same
+  if ! cmp -s "$OUT/v1.2.1/$t.txt" "$OUT/v1.3.0/$t.txt" || [ $rco -ne $rcn ]; then
+    v=DIFFERS; differ=$((differ+1)); fi
+  { [ $rco -eq 0 ] && [ $rcn -eq 0 ]; } || nonzero=$((nonzero+1))
+  echo "$t: rc $rco/$rcn, $(wc -l < "$OUT/v1.3.0/$t.txt" | tr -d ' ') lines, target $(grep -oE 'SIMD target: *[A-Z0-9_]+' "$OUT/v1.3.0/$t.txt" | head -1 | sed 's/.*: *//'), $v"
+}
+gate test_exp_dd exp_dd
+gate test_log_dd log_dd
+gate test_dd_special dd_special log1pmx_ulo expm1_dd
+gate test_erf_ulp erf
+gate test_erfc_ulp erfc
+gate test_lgamma_ulp lgamma
+gate test_erfinv_ulp erfinv erfcinv
+gate test_gamma_ulp gamma_p gamma_q
+gate test_beta_ulp beta_p beta_q
+gate test_digamma_ulp digamma
+gate test_trigamma_ulp trigamma
+gate test_gammainv_ulp gammainv_p gammainv_q
+gate test_betainv_ulp betainv_p betainv_q betainv_backward
+gate test_bessel_ulp i0 i1 i0e i1e
+gate test_lbeta_ulp lbeta
+gate test_trig_ulp cos sin
+gate test_exp_ulp exp expm1
+gate test_log_ulp log log1p log1pmx
+echo "NEON: $n gates, $differ differ, $nonzero with a non-zero exit"
+[ $differ -eq 0 ] && [ $nonzero -eq 0 ]

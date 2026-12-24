@@ -1,0 +1,11 @@
+2026-12-23T12:47:33Z start
+2026-12-23T12:48:05Z r1_before: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 0s target=SSE4;
+2026-12-23T12:48:37Z r1_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.9%top 1.0%blueman-tray 0.0%systemd ;bench_span1: rc=0 1s target=SSE4;
+2026-12-23T12:49:09Z r1_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%cinnamon 1.9%top 0.0%systemd ;bench_span1: rc=0 1s target=SSE4;
+2026-12-23T12:49:40Z r2_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 5.9%mintreport-tray 2.9%top 0.0%systemd ;bench_span1: rc=0 0s target=SSE4;
+2026-12-23T12:50:12Z r2_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 0s target=SSE4;
+2026-12-23T12:50:44Z r2_before: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 1s target=SSE4;
+2026-12-23T12:51:16Z r3_before: rc=0 gate passed at: 0.00 1.00%;bench_span1: noise before 0.00%  top: 2.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 1s target=SSE4;
+2026-12-23T12:51:47Z r3_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%top 1.0%blueman-tray 0.0%systemd ;bench_span1: rc=0 0s target=SSE4;
+2026-12-23T12:52:19Z r3_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%top 1.0%[user-app] 1.0%3:0-mm_percpu_wq ;bench_span1: rc=0 0s target=SSE4;
+2026-12-23T12:52:19Z DONE

@@ -527,8 +527,9 @@ jobs:
         run: |
           set -euo pipefail
           test -d "$DEVELOPER_DIR"
-          clang++ --version
-          clang++ --version | head -1 | grep -qE 'Apple clang version 16\.'
+          version=$(clang++ --version)
+          echo "$version"
+          grep -qE 'Apple clang version 16\.' <<< "$version"
 
       # Highway is fetched at the pinned 1.4.0 (no Homebrew), so the whole
       # build, Highway included, uses the floor compiler. Capped at NEON and

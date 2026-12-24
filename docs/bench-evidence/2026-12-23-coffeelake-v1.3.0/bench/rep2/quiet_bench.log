@@ -1,0 +1,22 @@
+20:35:24 quiet_bench.sh  build=/Users/wolfman/corvus-v130/new-AVX2  expect=AVX2  targets=4
+20:35:24 gate          : ambient < 2.5% over two consecutive 10s windows
+20:35:24 machine       : Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz; macOS 26.7.5
+20:35:35 ambient sample : 7.11%
+20:35:35   top consumers:
+    104.7 /usr/libexec/routined
+      0.8 /usr/libexec/runningboardd
+      0.3 /System/Library/ExtensionKit/Extensions/NeptuneOneWallpaper.appex/Contents/MacOS/NeptuneOneWallpaper
+      0.1 /usr/libexec/gamepolicyd
+      0.1 /Library/Application Support/Malwarebytes/MBAM/Engine.bundle/Contents/PlugIns/RTProtectionDaemon.app/Contents/MacOS/RTProtectionDaemon
+20:35:46 ambient sample : 2.17%
+20:35:57 ambient sample : 0.60%
+20:35:57 gate passed at: 2.17 0.60%
+20:36:07 bench_digamma: noise before 3.07%  top: 0.4%NeptuneOneWallpaper 0.3%Application 0.3%Application 
+20:36:07 bench_digamma: rc=0 0s target=AVX2
+20:36:18 bench_trigamma: noise before 0.61%  top: 2.4%launchd 0.4%NeptuneOneWallpaper 0.1%[user-app] 
+20:36:18 bench_trigamma: rc=0 0s target=AVX2
+20:36:29 bench_erfinv: noise before 1.10%  top: 0.5%Application 0.4%NeptuneOneWallpaper 0.3%WindowServer 
+20:36:33 bench_erfinv: rc=0 4s target=AVX2
+20:36:44 bench_bessel: noise before 0.90%  top: 1.0%runningboardd 0.4%NeptuneOneWallpaper 0.3%Application 
+20:36:44 bench_bessel: rc=0 0s target=AVX2
+20:36:44 done fail=0. Raw per-target output: /Users/wolfman/corvus-v130/new-AVX2/quiet_bench/quiet_bench_<target>.txt

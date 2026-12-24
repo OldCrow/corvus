@@ -1,0 +1,31 @@
+native active target: AVX2
+tier AVX2: active_target() = AVX2
+  erf          rows=   267 path mismatches=0
+  erfc         rows=   327 path mismatches=0
+  lgamma       rows=   521 path mismatches=0
+  erfinv       rows=   239 path mismatches=0
+  erfcinv      rows=   269 path mismatches=0
+  digamma      rows=   463 path mismatches=0
+  trigamma     rows=   399 path mismatches=0
+  i0           rows=   309 path mismatches=0
+  i1           rows=   301 path mismatches=0
+  i0e          rows=   329 path mismatches=0
+  i1e          rows=   321 path mismatches=0
+  exp          rows=   281 path mismatches=0
+  expm1        rows=   249 path mismatches=0
+  log          rows=   229 path mismatches=0
+  log1p        rows=   233 path mismatches=0
+  log1pmx      rows=   229 path mismatches=0
+  cos          rows=   333 path mismatches=0
+  sin          rows=   333 path mismatches=0
+  gamma_p      rows=  1486 path mismatches=0
+  gamma_q      rows=  1486 path mismatches=0
+  gamma_p_inv  rows=  1189 path mismatches=0
+  gamma_q_inv  rows=  1189 path mismatches=0
+  lbeta        rows=  1681 path mismatches=0
+  beta_p       rows= 18816 path mismatches=0
+  beta_q       rows= 18816 path mismatches=0
+  beta_p_inv   rows= 18816 path mismatches=0
+  beta_q_inv   rows= 18816 path mismatches=0
+TOTAL rows evaluated: 87927
+TOTAL path mismatches: 0

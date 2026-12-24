@@ -1,0 +1,3 @@
+corvus active SIMD target: SSE2
+  limit_target(SSE2): accepted
+test_target_limit: PASS (1 accepted targets, 0 failures)

@@ -154,7 +154,6 @@ SKEW_SAFE_CAP = 2.0e6                    # construction #2 scope bound -- covers
 HUGE_NU_THRESHOLD = 1.0e16               # route-2 dual-certification trigger (gammainv's own)
 GUARD_NU_FLOOR = 1.0e28                  # guard rows below this nu certify via betainc_pq (quadc_route)
 NU_FLOOR_TAG = "@nufloor"                # checkpoint method suffix: certified under GUARD_NU_FLOOR
-BEYOND_RESOLUTION_THRESHOLD = 3.0e34     # measured empirically (see huge_nu_beyond_resolution below)
 PLATEAU_KAPPA_CUT = 2.0 ** 52            # contract split between bracket and backward-error certification
 DEEP_SMALL_CUT = bid.DEEP_SMALL_CUT      # 2^-60, both orientations
 

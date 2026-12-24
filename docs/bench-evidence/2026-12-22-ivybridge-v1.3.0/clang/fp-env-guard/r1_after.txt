@@ -1,0 +1,15 @@
+corvus active SIMD target: SSE4
+ns per value                     batch     array     local    scalar
+erfinv  [-0.5, 0.5]               54.3     100.8      89.9      79.1
+erfinv  [-0.999, 0.999]           80.5     118.3     119.6     115.0
+erfcinv [0.5, 1.5]                37.2      80.8      82.1      79.1
+erfcinv (0, 2) (probit)           80.8     118.3     119.9     115.3
+erf     [-3, 3]                    7.6      20.9      22.4      18.7
+lgamma  [1, 21]                   60.5      88.1      90.0      84.0
+exp     [-20, 20]                  7.6      20.7      22.1      17.9
+
+ns per CALL, span in place         n=1       n=2       n=3       n=4       n=7
+erfinv  [-0.5, 0.5]               90.1      97.2     182.5     165.9     312.2
+erfcinv (0, 2) (probit)          126.0     187.3     301.1     348.7     620.9
+erf     [-3, 3]                   29.4      31.6      52.0      43.8      77.1
+exp     [-20, 20]                 25.1      28.4      50.4      42.8      77.6

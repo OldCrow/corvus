@@ -218,6 +218,14 @@ static void DriveTernary(Kernel kernel, std::span<const double> a,
   }
 }
 
+// The span drivers' n == 1 path, without the span (#110): the same
+// broadcast, kernel and lane 0, so the same bits as a span of one.
+template <class Kernel>
+static double DriveScalarUnary(Kernel kernel, double x) {
+  const op::ScalableTag<double> d;
+  return op::GetLane(kernel(d, op::Set(d, x)));
+}
+
 template <class Kernel>
 static double DriveScalarBinary(Kernel kernel, double a, double b) {
   const op::ScalableTag<double> d;

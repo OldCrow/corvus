@@ -1,0 +1,19 @@
+#!/bin/bash
+# C: bench_erf, unchanged, with the initial stack moved through one 4 KB page
+# in 32-byte steps by padding the environment. Shuffled order.
+set -u
+W=$HOME/corvus-v130; KB=/Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223; O=$W/evidence-stack
+mkdir -p "$O"; eval "$(grep '^export SUSPEND=' "$W/run_d.sh")"
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT; trap 'exit 1' INT TERM
+hold STOP; ok=0
+for g in 1 2 3 4 5 6 7 8; do i=$(/usr/bin/top -l 2 -s 5 -n 0 | grep 'CPU usage' | tail -1 | sed -E 's/.* ([0-9.]+)% idle.*/\1/'); echo "idle $i%"
+  if awk -v i="$i" 'BEGIN{exit !(100-i<4)}'; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 2 ] && break; done
+[ $ok -ge 2 ] || { echo "GATE FAILED"; exit 3; }
+sweep() { # <label> <exe>
+  : > "$O/$1.txt"
+  for k in $(seq 0 135 | awk '{print ($1*53)%136}'); do
+    p=$((k*32)); pad=$(printf "%${p}s" '' | tr ' ' x)
+    echo "$p $(env -i CORVUS_EXPECT_TARGET=AVX2 P="$pad" "$2" | awk '$1==1000||$1==10000||$1==100000||$1==1000000{printf "%s ",$2}')" >> "$O/$1.txt"
+  done; }
+sweep K13 "$KB/v1.3.0/tests/bench_erf"; sweep C13 "$W/new-AVX2/tests/bench_erf"; sweep K12 "$KB/v1.2.1/tests/bench_erf"

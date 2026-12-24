@@ -1,0 +1,8 @@
+21:37:04 K13-r1 gate=2.5% rc=0; gate passed at: 1.04 0.83%; max noise 5.61%
+21:39:42 C13-r1 gate=2.5% rc=0; gate passed at: 1.04 1.07%; max noise 1.17%
+21:42:24 K12-r1 gate=2.5% rc=0; gate passed at: 0.75 0.77%; max noise 4.87%
+21:45:06 C12-r1 gate=2.5% rc=0; gate passed at: 0.68 0.78%; max noise 5.66%
+21:47:44 C12-r2 gate=2.5% rc=0; gate passed at: 0.89 0.70%; max noise 1.62%
+21:50:22 K12-r2 gate=2.5% rc=0; gate passed at: 0.77 0.60%; max noise 5.43%
+21:53:00 C13-r2 gate=2.5% rc=0; gate passed at: 0.78 0.76%; max noise 5.39%
+21:55:39 K13-r2 gate=2.5% rc=0; gate passed at: 1.04 0.40%; max noise 1.02%

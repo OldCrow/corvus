@@ -1,0 +1,6 @@
+SSE4 probe exit 0
+SSSE3 probe exit 0
+SSE4: tier SSE4: active_target() = SSE4; TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+SSE4 vs Z exit 0: 27 (tier, function) groups compared, 0 differ
+SSSE3: tier SSSE3: active_target() = SSSE3; TOTAL rows evaluated: 87927 TOTAL path mismatches: 0 
+SSSE3 vs Z exit 0: 27 (tier, function) groups compared, 0 differ

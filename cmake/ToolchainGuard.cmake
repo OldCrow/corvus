@@ -106,3 +106,46 @@ function(corvus_probe_wide_x86_targets out disabled_expr hwy_includes)
     set(${out} PROBE_FAILED PARENT_SCOPE)
   endif()
 endfunction()
+
+# corvus_isa_flags(<out> <flags>)
+#
+# The flags in <flags> that raise the instruction-set baseline every
+# Highway target is compiled from (#131). Highway's per-target
+# attributes add features to that baseline and never remove them, so with
+# /arch:AVX2 the SSE2 target is not compiled and the functions named SSE4
+# and SSSE3 are VEX-encoded: active_target() then reports a tier the code
+# cannot run on. The baselines themselves (/arch:SSE2, /arch:IA32,
+# -march=x86-64, -march=armv8-a) and -mno-* are not reported. <out> is the
+# list of offending flags, empty when there is none; a pure function so
+# tests/cmake/toolchain_guard_test.cmake covers it in script mode.
+function(corvus_isa_flags out flags)
+  set(found "")
+  # /arch:X (MSVC, clang-cl); -march=X and -mcpu=X (GCC, Clang, and
+  # clang-cl's /clang:-march=X); -m<isa> feature switches.
+  string(REGEX MATCHALL
+    "[-/]arch:[A-Za-z0-9_.]+|-march=[^ \t;]+|-mcpu=[^ \t;]+|-m(sse3|ssse3|sse4[.0-9a-z]*|avx[0-9a-z_.]*|fma|fma4|f16c|bmi|bmi2|lzcnt|popcnt|pclmul|aes|vaes|vpclmulqdq|gfni|movbe|sve[0-9]*)([ \t;]|$)"
+    candidates "${flags}")
+  foreach(flag IN LISTS candidates)
+    string(STRIP "${flag}" flag)
+    string(REGEX REPLACE "[;]$" "" flag "${flag}")
+    if(NOT flag MATCHES "^[-/]arch:(SSE2|IA32|armv8\\.0)$"
+       AND NOT flag MATCHES "^-march=(x86-64|armv8-a)$")
+      list(APPEND found "${flag}")
+    endif()
+  endforeach()
+  set(${out} "${found}" PARENT_SCOPE)
+endfunction()
+
+# corvus_highway_pin_verdict(<out> <found-version> <pin-version>)
+#
+# PIN when the Highway found is the version every accuracy bound was
+# measured against (#131), OTHER otherwise. Only the pin's
+# major.minor.patch counts: a 1.4.1 bug-fix release is still not what was
+# validated.
+function(corvus_highway_pin_verdict out found pin)
+  if(found VERSION_EQUAL pin)
+    set(${out} PIN PARENT_SCOPE)
+  else()
+    set(${out} OTHER PARENT_SCOPE)
+  endif()
+endfunction()

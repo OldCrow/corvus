@@ -1,0 +1,4 @@
+corvus active SIMD target: AVX2
+erfinv(erf(x)) max abs round-trip error over [-5.8,5.8]: 1.893e-02 at x=-5.7860883469918045
+erfcinv(erfc(x)) max abs round-trip error over [0,27.2]: 5.551e-17 at x=0.14285714285714285
+all checks passed

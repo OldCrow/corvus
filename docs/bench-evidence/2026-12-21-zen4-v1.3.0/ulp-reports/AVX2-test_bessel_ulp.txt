@@ -1,0 +1,77 @@
+corvus active SIMD target: AVX2
+i0_reference.txt: 7563 rows gated in 38 strata, 0 deferred
+i0 (i0_reference.txt):
+  pos series       n=  1994  max ULP=  1 (gate 1)  not-CR: 2 (0.10%)  worst x=7.4407432118937535
+  neg series       n=  1405  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst x=0
+  pos tail         n=  2594  max ULP=  1 (gate 1)  not-CR: 199 (7.67%)  worst x=713.98690854395954
+  neg tail         n=  1286  max ULP=  1 (gate 1)  not-CR: 97 (7.54%)  worst x=-23.746346603941525
+BOUND i0|pos series|ulp|1
+PIN i0|pos series|fma|0.500601|1.25
+  real pos series                       max=0.5006  contract 1.25  pin 0.53
+BOUND i0|neg series|ulp|1
+PIN i0|neg series|fma|0.500000|1.25
+  real neg series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i0|pos tail|ulp|1
+PIN i0|pos tail|fma|0.599445|1.25
+  real pos tail                         max=0.5994  contract 1.25  pin 0.62
+BOUND i0|neg tail|ulp|1
+PIN i0|neg tail|fma|0.596864|1.25
+  real neg tail                         max=0.5969  contract 1.25  pin 0.62
+  boundary (inf)   n=   284  exact-match fails=0
+i1_reference.txt: 7392 rows gated in 35 strata, 0 deferred
+i1 (i1_reference.txt):
+  pos series       n=  1849  max ULP=  1 (gate 1)  not-CR: 112 (6.06%)  worst x=1.3226102754574961e-317
+  neg series       n=  1344  max ULP=  1 (gate 1)  not-CR: 100 (7.44%)  worst x=-4.9406564584124654e-324
+  pos tail         n=  2590  max ULP=  1 (gate 1)  not-CR: 404 (15.60%)  worst x=8.0000000000000036
+  neg tail         n=  1308  max ULP=  1 (gate 1)  not-CR: 181 (13.84%)  worst x=-67.486539756497564
+BOUND i1|pos series|ulp|1
+PIN i1|pos series|fma|0.500000|1.25
+  real pos series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i1|neg series|ulp|1
+PIN i1|neg series|fma|0.500000|1.25
+  real neg series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i1|pos tail|ulp|1
+PIN i1|pos tail|fma|0.706354|1.25
+  real pos tail                         max=0.7064  contract 1.25  pin 0.73
+BOUND i1|neg tail|ulp|1
+PIN i1|neg tail|fma|0.706354|1.25
+  real neg tail                         max=0.7064  contract 1.25  pin 0.73
+  boundary (inf)   n=   301  exact-match fails=0
+i0e_reference.txt: 8250 rows gated in 47 strata, 0 deferred
+i0e (i0e_reference.txt):
+  pos series       n=  1516  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst x=0
+  neg series       n=  1175  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst x=0
+  pos tail         n=  3579  max ULP=  1 (gate 1)  not-CR: 276 (7.71%)  worst x=293985084.10045087
+  neg tail         n=  1980  max ULP=  1 (gate 1)  not-CR: 153 (7.73%)  worst x=-9.999999999999996e+249
+BOUND i0e|pos series|ulp|1
+PIN i0e|pos series|fma|0.500000|1.25
+  real pos series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i0e|neg series|ulp|1
+PIN i0e|neg series|fma|0.500000|1.25
+  real neg series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i0e|pos tail|ulp|1
+PIN i0e|pos tail|fma|0.601580|1.25
+  real pos tail                         max=0.6016  contract 1.25  pin 0.63
+BOUND i0e|neg tail|ulp|1
+PIN i0e|neg tail|fma|0.598339|1.25
+  real neg tail                         max=0.5983  contract 1.25  pin 0.62
+i1e_reference.txt: 8090 rows gated in 44 strata, 0 deferred
+i1e (i1e_reference.txt):
+  pos series       n=  1417  max ULP=  1 (gate 1)  not-CR: 131 (9.24%)  worst x=2.1378220495550738e-320
+  neg series       n=  1113  max ULP=  1 (gate 1)  not-CR: 123 (11.05%)  worst x=-2.2250738585072009e-308
+  pos tail         n=  3611  max ULP=  1 (gate 1)  not-CR: 522 (14.46%)  worst x=1.2861505684969277e+80
+  neg tail         n=  1949  max ULP=  1 (gate 1)  not-CR: 288 (14.78%)  worst x=-6.2047622285792245e+289
+BOUND i1e|pos series|ulp|1
+PIN i1e|pos series|fma|0.500000|1.25
+  real pos series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i1e|neg series|ulp|1
+PIN i1e|neg series|fma|0.500000|1.25
+  real neg series                       max=0.5000  contract 1.25  pin 0.52
+BOUND i1e|pos tail|ulp|1
+PIN i1e|pos tail|fma|0.704411|1.25
+  real pos tail                         max=0.7044  contract 1.25  pin 0.73
+BOUND i1e|neg tail|ulp|1
+PIN i1e|neg tail|fma|0.704411|1.25
+  real neg tail                         max=0.7044  contract 1.25  pin 0.73
+PASS: all regions within gates
+

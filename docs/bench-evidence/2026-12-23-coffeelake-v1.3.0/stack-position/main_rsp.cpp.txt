@@ -1,0 +1,3 @@
+#include <cstdio>
+#include <cstdint>
+int main(){ printf("%lx\n",(unsigned long)((uintptr_t)__builtin_frame_address(0)+8)); }

@@ -25,17 +25,46 @@
 ///  - When several inputs of a multi-input function are NaN in the same
 ///    lane, the payload returned is the LAST input span's (argument
 ///    order) for every function that preserves payloads.
+///  - "Payload preserved" means the input NaN's bits are returned unchanged,
+///    a signalling NaN included: corvus never sets the quiet bit, unlike C
+///    libm, which returns a signalling input quieted. FE_INVALID may still
+///    be raised as the signalling NaN passes through arithmetic (it is on
+///    x86). The exception is lbeta, which returns a fresh quiet NaN for any
+///    NaN input.
+///  - Floating-point environment: results and bounds hold with
+///    round-to-nearest and exceptions masked. Flush-to-zero and
+///    denormals-are-zero (on from the start in a Linux program linked with
+///    -ffast-math) change no result: on x86 (any compiler) and on AArch64
+///    with GCC or Clang, each call clears them on entry and restores them on
+///    return (the thread's MXCSR or FPCR; rounding mode, masks and other
+///    bits untouched). Elsewhere, Windows on Arm included, they must be off: some
+///    kernels scale tiny values through the subnormal range and would return
+///    wrong results for inputs that are not themselves subnormal. Under a
+///    directed rounding mode most functions stay within 2 ulp of their
+///    round-to-nearest result, but cos and sin on SSSE3 and SSE2 can be off
+///    by millions of ulp. Status flags are unspecified: lanes outside a
+///    region still run its arithmetic, so a valid input can raise flags
+///    (invalid and underflow have been seen), depending on span length and
+///    tier. Do not unmask floating-point traps around a call.
 ///  - No allocation, no exceptions, thread-safe (stateless; the dispatch
-///    pointer is resolved on first call).
+///    pointer is resolved on first call). The one exception is
+///    limit_target() / clear_target_limit(), which change process-wide
+///    dispatch and must not run while another thread is inside corvus.
 ///  - Accuracy bounds are measured against a correctly-rounded mpmath
 ///    oracle and enforced per-tier by the test suite; see docs/ACCURACY.md.
 ///
-/// The incomplete gamma and beta family (gamma_p/q, beta_p/q and their
-/// inverses) also has scalar entry points, `double f(double...)`, for
-/// callers with one point (a scalar CDF, a quantile solve). They return the
-/// same bits as the span form on a length-1 span and carry the span form's
-/// specials. Each call costs one vector's evaluation of the point's region,
-/// so use it for one point and batch a loop through the span form instead.
+/// Every function also has a scalar entry point, `double f(double...)`,
+/// for callers with one point (a scalar CDF, a quantile solve, a
+/// normalising constant). It returns the same bits as the span form on a
+/// length-1 span and carries the span form's specials. Each call costs one
+/// vector's evaluation of the point's region, so use it for one point and
+/// batch a loop through the span form instead.
+///
+/// Several scalar entry points share a name with a <cmath> function (erf,
+/// erfc, lgamma, exp, expm1, log, log1p, cos, sin). Call them qualified,
+/// `corvus::erf(x)`: after `using namespace corvus;` an unqualified `erf(x)`
+/// is ambiguous with ::erf, and taking `&corvus::erf` needs a cast to pick
+/// the span or the scalar overload.
 
 #include <version>
 #ifndef __cpp_lib_span
@@ -49,13 +78,42 @@ namespace corvus {
 // Must match CMakeLists.txt's project(VERSION) — enforced at configure
 // time (a mismatch is a FATAL_ERROR).
 inline constexpr int kVersionMajor = 1;
-inline constexpr int kVersionMinor = 2;
-inline constexpr int kVersionPatch = 1;
+inline constexpr int kVersionMinor = 3;
+inline constexpr int kVersionPatch = 0;
 
 /// \brief Name of the SIMD target selected by runtime dispatch.
 /// \return A static string such as "AVX2", "SSE4", or "NEON". Note Highway
 ///   names AVX-512 tiers "AVX3" (see README naming note).
 [[nodiscard]] const char* active_target() noexcept;
+
+/// \brief Limits run-time dispatch to the named target or lower.
+///
+/// \param name A target name as active_target() prints it ("AVX2", "SSE4",
+///   "NEON", ...). The named target must be compiled into this build of
+///   corvus and runnable on this CPU.
+/// \return true if dispatch now selects `name` (active_target() returns it
+///   and every function runs at that target); false, with dispatch
+///   unchanged, for a null pointer, an unknown name, a target this build
+///   did not compile (CORVUS_DISABLED_TARGETS) or one this CPU cannot run.
+///
+/// The result of each function at the limited target is the result a build
+/// capped to that target at compile time gives, bit for bit. A later call
+/// replaces the limit; it does not narrow it further.
+///
+/// Not thread-safe: call it while no other thread is inside corvus, for
+/// example once at startup or between batches. The limit is process-wide and
+/// goes through Highway's own target mask, so it also limits any other code
+/// in the process that dispatches through the same Highway library. Within
+/// corvus only clear_target_limit() ends it; code that calls Highway
+/// directly can too (docs/USER-GUIDE.md, section 9).
+[[nodiscard]] bool limit_target(const char* name) noexcept;
+
+/// \brief Removes a limit set by limit_target(); dispatch returns to the
+///   best compiled target this CPU can run.
+///
+/// Same thread-safety contract as limit_target(). It also clears any target
+/// mask another caller set through Highway's DisableTargets.
+void clear_target_limit() noexcept;
 
 /// \brief out[i] = erf(in[i]).
 ///
@@ -63,14 +121,24 @@ inline constexpr int kVersionPatch = 1;
 /// = +/-0, erf(+/-inf) = +/-1, NaN propagates (payload preserved).
 void erf(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief erf(x) for one point; the scalar entry point of erf.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double erf(double x) noexcept;
+
 /// \brief out[i] = erfc(in[i]).
 ///
 /// Accuracy on validated tiers: <!-- claim: erfc.core erfc.subnormal --> max 1 ULP for |x| <= 6 and for subnormal
-/// results; <!-- claim: erfc.tail --> max 2 ULP for normal-result x > 6 (bounded by the tail
-/// polynomial fit; see docs/ACCURACY.md). Specials: erfc(-inf) = 2,
+/// results; <!-- claim: erfc.tail --> max 2 ULP for normal-result x > 6 (the contract; it
+/// measures below that, see docs/ACCURACY.md). Specials: erfc(-inf) = 2,
 /// erfc(+inf) = 0, results underflow gradually past x ~ 26.5, NaN
 /// propagates (payload preserved).
 void erfc(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief erfc(x) for one point; the scalar entry point of erfc.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double erfc(double x) noexcept;
 
 /// \brief out[i] = log |Gamma(in[i])| (C's lgamma, SciPy's gammaln).
 ///
@@ -90,12 +158,22 @@ void erfc(std::span<const double> in, std::span<double> out) noexcept;
 /// infinities; NaN propagates (payload preserved).
 void lgamma(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief lgamma(x) for one point; the scalar entry point of lgamma.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double lgamma(double x) noexcept;
+
 /// \brief out[i] = erfinv(in[i]), the inverse error function.
 ///
 /// Accuracy on validated tiers: see docs/ACCURACY.md. Specials:
 /// erfinv(+/-0) = +/-0, erfinv(+/-1) = +/-inf, |in[i]| > 1 gives NaN, NaN
 /// propagates (payload preserved).
 void erfinv(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief erfinv(x) for one point; the scalar entry point of erfinv.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double erfinv(double x) noexcept;
 
 /// \brief out[i] = erfcinv(in[i]), the inverse complementary error function.
 ///
@@ -104,6 +182,11 @@ void erfinv(std::span<const double> in, std::span<double> out) noexcept;
 /// erfcinv(0) = +inf, erfcinv(2) = -inf, in[i] outside [0, 2] gives NaN, NaN
 /// propagates (payload preserved).
 void erfcinv(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief erfcinv(x) for one point; the scalar entry point of erfcinv.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double erfcinv(double x) noexcept;
 
 /// \brief out[i] = P(a[i], x[i]), the regularized lower incomplete gamma
 ///   function (SciPy's `gammainc`).
@@ -219,6 +302,11 @@ void beta_q(std::span<const double> a, std::span<const double> b,
 void lbeta(std::span<const double> a, std::span<const double> b,
            std::span<double> out) noexcept;
 
+/// \brief lbeta(a, b) for one point; the scalar entry point of lbeta.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double lbeta(double a, double b) noexcept;
+
 /// \brief out[i] = psi(in[i]), the digamma function (SciPy's `digamma`).
 ///
 /// psi(x) = d/dx log Gamma(x) = Gamma'(x)/Gamma(x), defined on the whole real
@@ -240,6 +328,11 @@ void lbeta(std::span<const double> a, std::span<const double> b,
 /// propagates (payload preserved).
 void digamma(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief digamma(x) for one point; the scalar entry point of digamma.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double digamma(double x) noexcept;
+
 /// \brief out[i] = psi_1(in[i]), the trigamma function (SciPy's
 ///   `polygamma(1, .)`).
 ///
@@ -260,6 +353,11 @@ void digamma(std::span<const double> in, std::span<double> out) noexcept;
 /// subnormals of either sign included. psi_1(+inf) = +0; NaN propagates
 /// (payload preserved).
 void trigamma(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief trigamma(x) for one point; the scalar entry point of trigamma.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double trigamma(double x) noexcept;
 
 /// \brief out[i] = x with P(a[i], x) = p[i], the inverse of the regularized
 ///   lower incomplete gamma function in its second argument (SciPy's
@@ -295,9 +393,9 @@ void gamma_p_inv(std::span<const double> a, std::span<const double> p,
 ///
 /// The survival-function quantile of a Gamma(a, 1) variate. Same span
 /// contract, same exact side switch and the same accuracy statement as
-/// gamma_p_inv -- the two are one kernel with one bit of orientation, so a
-/// q of 1e-300 is solved as accurately as the corresponding p of
-/// 1 - 1e-300 could never be represented.
+/// gamma_p_inv -- the two are one kernel with one bit of orientation. A q of
+/// 1e-300 is solved to that accuracy, although the matching p, 1 - 1e-300,
+/// cannot be represented as a double.
 ///
 /// Specials: q = 0 gives +inf and q = 1 gives +0; q outside [0, 1] gives
 /// NaN, as do a <= 0 and a = +inf; NaN propagates (payload preserved).
@@ -368,9 +466,9 @@ void beta_p_inv(std::span<const double> a, std::span<const double> b,
 ///
 /// The survival-function quantile of a Beta(a, b) variate. Same span contract,
 /// same exact side switch and the same accuracy statement as beta_p_inv -- the
-/// two are one kernel with one bit of orientation, so a q of 1e-300 is solved
-/// as accurately as the corresponding p of 1 - 1e-300 could never be
-/// represented. The swap identity documented on beta_p_inv applies here too:
+/// two are one kernel with one bit of orientation. A q of 1e-300 is solved to
+/// that accuracy, although the matching p, 1 - 1e-300, cannot be represented
+/// as a double. The swap identity documented on beta_p_inv applies here too:
 /// `1 - x` at full relative precision is `beta_q_inv(b, a, p)`.
 ///
 /// Specials: q = 0 gives 1 and q = 1 gives +0; the parameter degeneracies and
@@ -398,6 +496,11 @@ void beta_q_inv(std::span<const double> a, std::span<const double> b,
 /// (~713.99, the exact boundary is documented in docs/ACCURACY.md).
 void i0(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief i0(x) for one point; the scalar entry point of i0.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double i0(double x) noexcept;
+
 /// \brief out[i] = I1(in[i]), the modified Bessel function of the first
 ///   kind, order 1 (SciPy's `iv(1, .)` / `i1`).
 ///
@@ -411,6 +514,11 @@ void i0(std::span<const double> in, std::span<double> out) noexcept;
 /// last finite double (~713.99, close to but not identical to i0's
 /// boundary; see docs/ACCURACY.md).
 void i1(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief i1(x) for one point; the scalar entry point of i1.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double i1(double x) noexcept;
 
 /// \brief out[i] = exp(-|in[i]|) * I0(in[i]), the exponentially-scaled
 ///   modified Bessel function of the first kind, order 0 (SciPy's
@@ -428,6 +536,11 @@ void i1(std::span<const double> in, std::span<double> out) noexcept;
 /// DBL_MAX).
 void i0e(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief i0e(x) for one point; the scalar entry point of i0e.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double i0e(double x) noexcept;
+
 /// \brief out[i] = sign(in[i]) * exp(-|in[i]|) * I1(|in[i]|), the
 ///   exponentially-scaled modified Bessel function of the first kind,
 ///   order 1 (SciPy's `ive(1, .)`).
@@ -441,6 +554,11 @@ void i0e(std::span<const double> in, std::span<double> out) noexcept;
 /// (sign follows the input at both zero and infinity); NaN propagates
 /// (payload preserved).
 void i1e(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief i1e(x) for one point; the scalar entry point of i1e.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double i1e(double x) noexcept;
 
 /// \brief out[i] = exp(in[i]).
 ///
@@ -458,6 +576,11 @@ void i1e(std::span<const double> in, std::span<double> out) noexcept;
 /// propagates (payload preserved).
 void exp(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief exp(x) for one point; the scalar entry point of exp.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double exp(double x) noexcept;
+
 /// \brief out[i] = exp(in[i]) - 1 without the cancellation of forming
 ///   exp(x) first.
 ///
@@ -474,6 +597,11 @@ void exp(std::span<const double> in, std::span<double> out) noexcept;
 /// preserved).
 void expm1(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief expm1(x) for one point; the scalar entry point of expm1.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double expm1(double x) noexcept;
+
 /// \brief out[i] = log(in[i]), natural logarithm.
 ///
 /// Assembled from corvus's internal double-double log core (audited at
@@ -485,6 +613,11 @@ void expm1(std::span<const double> in, std::span<double> out) noexcept;
 /// Specials: log(+-0) = -inf; log(x < 0) = NaN; log(1) = +0 exactly;
 /// log(+inf) = +inf; NaN propagates (payload preserved).
 void log(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief log(x) for one point; the scalar entry point of log.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double log(double x) noexcept;
 
 /// \brief out[i] = log(1 + in[i]) without the cancellation of forming
 ///   1 + x first.
@@ -501,6 +634,11 @@ void log(std::span<const double> in, std::span<double> out) noexcept;
 /// preserved).
 void log1p(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief log1p(x) for one point; the scalar entry point of log1p.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double log1p(double x) noexcept;
+
 /// \brief out[i] = log1p(in[i]) - in[i], relative-accurate everywhere,
 ///   including near 0 where the two terms cancel.
 ///
@@ -516,6 +654,11 @@ void log1p(std::span<const double> in, std::span<double> out) noexcept;
 /// log1pmx(+inf) = -inf; NaN propagates (payload preserved).
 void log1pmx(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief log1pmx(x) for one point; the scalar entry point of log1pmx.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double log1pmx(double x) noexcept;
+
 /// \brief out[i] = cos(in[i]), over the FULL double range.
 ///
 /// Quadrant reduction with an exact 4-part pi/2 split for |x| <= 2^23 and a
@@ -528,6 +671,11 @@ void log1pmx(std::span<const double> in, std::span<double> out) noexcept;
 /// (payload preserved), evaluated in-vector in every lane position.
 void cos(std::span<const double> in, std::span<double> out) noexcept;
 
+/// \brief cos(x) for one point; the scalar entry point of cos.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double cos(double x) noexcept;
+
 /// \brief out[i] = sin(in[i]), over the FULL double range.
 ///
 /// Same reduction and cores as cos (sin is computed from its own quadrant
@@ -539,6 +687,11 @@ void cos(std::span<const double> in, std::span<double> out) noexcept;
 /// sin(+-inf) = NaN; NaN propagates (payload preserved), evaluated
 /// in-vector in every lane position.
 void sin(std::span<const double> in, std::span<double> out) noexcept;
+
+/// \brief sin(x) for one point; the scalar entry point of sin.
+///
+/// Same bits as the span form on a length-1 span; see the file header.
+[[nodiscard]] double sin(double x) noexcept;
 
 }  // namespace corvus
 

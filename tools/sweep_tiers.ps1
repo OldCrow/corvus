@@ -117,6 +117,12 @@ $gates = @(
   @{ exe = "test_guards"; data = @() },
   # v1.2.1 guard for the drivers' length-1 fast path: every span function.
   @{ exe = "test_span1"; data = @() },
+  # v1.3.0 guard (#129): IEEE edges by exact bits on every path, and no
+  # access outside a span. Every span function.
+  @{ exe = "test_edge_paths"; data = @() },
+  # v1.3.0 (#128): the run-time target limit moves dispatch and kernels.
+  @{ exe = "test_target_limit"; data = @() },
+  @{ exe = "test_fp_env"; data = @() },
   # v1.2.1 guard: a central band reads the same with the image's pages
   # trimmed and mapped (Windows; passes without running elsewhere).
   @{ exe = "test_masked_const"; data = @() }

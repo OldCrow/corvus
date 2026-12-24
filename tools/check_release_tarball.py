@@ -1,11 +1,12 @@
-"""Check an extracted release tarball for the two things a build cannot see.
+"""Check an extracted release tarball for what a build cannot see.
 
 A release tarball is `git archive` output: the tree minus everything
 `.gitattributes` marks export-ignore (docs/RELEASING.md step 14). Given the
 directory such an archive was extracted into, this script fails if
 
-1. a repo-only path is present, which means export-ignore was not applied
-   and whatever is built from that directory is not the release tree; or
+1. the top level or docs/ holds anything not listed in SHIPPED below: either
+   export-ignore was not applied, or a new file needs a decision. Mark it
+   export-ignore in .gitattributes, or add it here if consumers need it; or
 2. a shipped Markdown file links to a relative path the tarball lacks.
    Shipped docs may *name* repo-only files as provenance, but a link that
    resolves to nothing is a defect.
@@ -22,20 +23,33 @@ import re
 import sys
 from pathlib import Path
 
-# One representative per export-ignore group in .gitattributes. Their absence
-# shows the filter ran; the full list lives in .gitattributes, not here.
-REPO_ONLY = (
-    "AGENTS.md",
-    "PLAN.md",
-    ".gitattributes",
-    ".github",
-    ".clang-format",
-    ".pre-commit-config.yaml",
-    "tools",
-    "docs/RELEASING.md",
-    "docs/ENVIRONMENT.md",
-    "docs/bench-evidence",
-)
+# Everything the tarball may hold at its top level and in docs/. An allowlist,
+# so a new maintainer document or evidence folder cannot ship unnoticed.
+SHIPPED = {
+    ".": {
+        "CMakeLists.txt",
+        "CMakePresets.json",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "SECURITY.md",
+        "cmake",
+        "consumer_example",
+        "docs",
+        "examples",
+        "include",
+        "src",
+        "tests",
+    },
+    "docs": {
+        "ACCURACY.md",
+        "ARCHITECTURE.md",
+        "PERFORMANCE.md",
+        "USER-GUIDE.md",
+        "VERSIONING.md",
+        "architecture-layers.svg",
+    },
+}
 
 # [text](target) with an optional #fragment; inline code and URLs are skipped.
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -53,10 +67,14 @@ def main(argv: list[str]) -> int:
 
     problems = 0
 
-    for name in REPO_ONLY:
-        if (root / name).exists():
+    for folder, allowed in SHIPPED.items():
+        present = {p.name for p in (root / folder).iterdir()} if (root / folder).is_dir() else set()
+        for name in sorted(present - allowed):
             problems += 1
-            print(f"repo-only path is in the tarball: {name}")
+            print(f"not a shipped path: {(Path(folder) / name).as_posix()}")
+        for name in sorted(allowed - present):
+            problems += 1
+            print(f"missing from the tarball: {(Path(folder) / name).as_posix()}")
 
     for doc in sorted(root.rglob("*.md")):
         text = doc.read_text(encoding="utf-8", errors="replace")
@@ -73,7 +91,7 @@ def main(argv: list[str]) -> int:
     if problems:
         print(f"{problems} problem(s) in the release tarball")
         return 1
-    print("release tarball: no repo-only paths, no dangling Markdown links")
+    print("release tarball: only shipped paths, no dangling Markdown links")
     return 0
 
 

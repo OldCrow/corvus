@@ -1,0 +1,19 @@
+corvus active SIMD target: SSE4
+tests/data/lbeta_reference.txt: 9265 rows gated in 32 strata, 0 deferred
+lbeta (tests/data/lbeta_reference.txt):
+  relative (|lnB|>=1) n=  6856  max ULP=  1 (gate 1)  not-CR: 1 (0.01%)  worst a=2.7224287965293144 b=1.3712999166035367
+BOUND lbeta|relative|ulp|1
+PIN lbeta|relative|nofma|0.501231|1.25
+  real relative                         max=0.5012  contract 1.25  pin 0.53
+  unit line (a|b=1)   n=   559  max ULP=  0 (gate 0)  not-CR: 0  worst a=0 b=0
+BOUND lbeta|unit line|ulp|0
+PIN lbeta|unit line|nofma|0.500000|0.50
+  real unit line                        max=0.5000  contract 0.50  pin 0.50
+  big band (m>2^990)  n=   273  max ULP=  0 (gate 1)  not-CR: 0  worst a=0 b=0
+BOUND lbeta|big band|ulp|1
+PIN lbeta|big band|nofma|0.498171|1.25
+  real big band                         max=0.4982  contract 1.25  pin 0.52
+  abs band (|lnB|<1)  n=  1479  max abs=0.500 x 2^-53 (gate 1.0)  worst a=0.5 b=2
+  -inf boundary       n=    98  exact-match fails=0
+BOUND lbeta|absolute|abs53|1
+PASS: all regions within gates

@@ -1,0 +1,3 @@
+corvus active SIMD target: AVX2
+lbeta main band:  338.53 ns/el SIMD, 1010.23 ns/el scalar-walk, 2.98x
+lbeta big band :  228.93 ns/el SIMD,  972.19 ns/el scalar-walk, 4.25x

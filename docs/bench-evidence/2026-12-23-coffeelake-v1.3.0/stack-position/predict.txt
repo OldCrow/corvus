@@ -1,0 +1,17 @@
+== K13: frame 0x3c0, slots read after gathers ['0x1c0', '0x1e0', '0x200', '0x220', '0x240', '0x260', '0x280', '0x2a0', '0x2c0', '0x2e0', '0x300'], before ['0x60', '0x120', '0x320', '0x340', '0x360', '0x380']
+predicted  ....B.....B....AAAAAAAAAAABBBB......................................................................................................B...
+measured   ....#.....+....+##########++++.................................................+...................#................................#...
+  after gathers    11 paddings, median 7.73 ns, range 6.12-8.26, slow 11
+  before gathers    7 paddings, median 6.54 ns, range 6.44-7.47, slow 7
+  not in window   118 paddings, median 5.45 ns, range 5.32-6.74, slow 2
+== C13: frame 0x220, slots read after gathers ['0x38', '0x40', '0x60', '0x80', '0xa0', '0xc0', '0xe0', '0x100', '0x120', '0x140', '0x160', '0x180', '0x1a0', '0x1c0', '0x1e0'], before []
+predicted  ....................AAAAAAAAAAAAAA......................................................................................................
+measured   .+...................+....#+...+++.......................................+#............................#................................
+  after gathers    14 paddings, median 5.88 ns, range 5.49-8.16, slow 6
+  not in window   122 paddings, median 5.50 ns, range 5.49-8.21, slow 4
+== K12: frame 0x3c0, slots read after gathers ['0x1c0', '0x1e0', '0x200', '0x220', '0x240', '0x260', '0x280', '0x2a0', '0x2c0', '0x2e0', '0x300'], before ['0x60', '0x120', '0x320', '0x340', '0x360', '0x380']
+predicted  .....B.....B....AAAAAAAAAAABBBB......................................................................................................B..
+measured   .....#.....+....+##########++++......................................................................................................#..
+  after gathers    11 paddings, median 7.73 ns, range 6.11-8.54, slow 11
+  before gathers    7 paddings, median 6.67 ns, range 6.44-7.49, slow 7
+  not in window   118 paddings, median 5.43 ns, range 5.42-5.85, slow 0

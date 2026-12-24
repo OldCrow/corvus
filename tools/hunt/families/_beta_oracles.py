@@ -391,20 +391,6 @@ def _cf_float(a, b, x):
     return h
 
 
-def approx_root(a, b, target):
-    """x with approx_I(a,b,x) ~ target (bisection in doubles)."""
-    lo, hi = 0.0, 1.0
-    for _ in range(200):
-        mid = 0.5 * (lo + hi)
-        if mid <= lo or mid >= hi:
-            break
-        if approx_I(a, b, mid) < target:
-            lo = mid
-        else:
-            hi = mid
-    return 0.5 * (lo + hi)
-
-
 # ---- inverse ----------------------------------------------------------------
 def _norm_quantile(t):
     """z >= 0 with Phi(-z) = t for 0 < t <= 1/2 (float; seeds only)."""

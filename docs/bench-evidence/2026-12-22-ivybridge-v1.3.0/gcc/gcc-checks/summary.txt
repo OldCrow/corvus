@@ -1,0 +1,14 @@
+builds: default 0, fast 0, flag deleted 0, tsan 0
+audit-default: 19 corvus TUs, contraction flags in order: {'-ffp-contract=off': 19}
+audit-fast: 19 corvus TUs, contraction flags in order: {'-ffp-contract=fast -ffp-contract=off': 19}
+nocontract: 19 corvus TUs, contraction flags in order: {'(none)': 19}
+FMA instructions, audit-default/corvus: 28812
+FMA instructions, audit-fast/corvus: 28812
+FMA instructions, nocontract: 37283
+edge_probe --tiers=all, default: exit 132, 
+default against Z: exit 1, 0 (tier, function) groups compared, 1 differ
+edge_probe --tiers=all, fast: exit 132, 
+fast against Z: exit 1, 0 (tier, function) groups compared, 1 differ
+fast against default: exit 1, 0 (tier, function) groups compared, 1 differ
+conc_probe 3000 under TSan: exit 66, 0 reports, FATAL: ThreadSanitizer: unexpected memory mapping 0x5e2bce4f8000-0x5e2bce4fe000
+STEP2-DONE

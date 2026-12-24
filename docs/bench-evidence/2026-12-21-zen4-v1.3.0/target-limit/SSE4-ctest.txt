@@ -1,0 +1,93 @@
+Test project C:/Users/gdwol/Development/corvus/.claude/worktrees/corvus-audit-validation-reruns-3a5938/build-cap-sse4
+      Start  1: claims_check
+      Start  2: toolchain_guard
+      Start  3: compiler_floor
+      Start  4: fp_guard_override
+      Start  5: fp_guard_tripwire
+      Start  6: exp_dd
+      Start  7: log_dd
+      Start  8: dd_special
+ 1/44 Test  #2: toolchain_guard ..................   Passed    2.78 sec
+ 2/44 Test  #1: claims_check .....................   Passed    2.79 sec
+ 3/44 Test  #4: fp_guard_override ................   Passed    2.77 sec
+ 4/44 Test  #3: compiler_floor ...................   Passed    2.78 sec
+ 5/44 Test  #5: fp_guard_tripwire ................   Passed    2.12 sec
+ 6/44 Test  #6: exp_dd ...........................   Passed    2.11 sec
+      Start  9: erf
+      Start 10: erf_ulp
+      Start 11: erfc
+      Start 12: erfc_ulp
+      Start 13: lgamma
+      Start 14: lgamma_ulp
+ 7/44 Test  #7: log_dd ...........................   Passed    4.61 sec
+      Start 15: erfinv
+ 8/44 Test  #8: dd_special .......................   Passed    4.62 sec
+ 9/44 Test  #9: erf ..............................   Passed    3.92 sec
+10/44 Test #10: erf_ulp ..........................   Passed    3.39 sec
+11/44 Test #11: erfc .............................   Passed    2.92 sec
+12/44 Test #12: erfc_ulp .........................   Passed    2.36 sec
+13/44 Test #13: lgamma ...........................   Passed    1.73 sec
+      Start 16: erfinv_ulp
+      Start 17: gamma
+      Start 18: gamma_ulp
+      Start 19: beta
+      Start 20: beta_ulp
+      Start 21: digamma
+14/44 Test #14: lgamma_ulp .......................   Passed    4.73 sec
+      Start 22: digamma_ulp
+15/44 Test #15: erfinv ...........................   Passed    4.70 sec
+16/44 Test #16: erfinv_ulp .......................   Passed    4.18 sec
+17/44 Test #17: gamma ............................   Passed    3.41 sec
+18/44 Test #18: gamma_ulp ........................   Passed    2.84 sec
+19/44 Test #19: beta .............................   Passed    2.29 sec
+      Start 23: trigamma
+      Start 24: trigamma_ulp
+      Start 25: gammainv
+      Start 26: gammainv_ulp
+      Start 27: betainv
+20/44 Test #21: digamma ..........................   Passed    4.37 sec
+      Start 28: betainv_ulp
+21/44 Test #20: beta_ulp .........................   Passed    5.45 sec
+22/44 Test #22: digamma_ulp ......................   Passed    4.30 sec
+23/44 Test #23: trigamma .........................   Passed    3.66 sec
+24/44 Test #24: trigamma_ulp .....................   Passed    3.09 sec
+25/44 Test #25: gammainv .........................   Passed    2.59 sec
+      Start 29: bessel
+      Start 30: bessel_ulp
+      Start 31: lbeta
+      Start 32: lbeta_ulp
+      Start 33: trig
+26/44 Test #26: gammainv_ulp .....................   Passed    5.02 sec
+27/44 Test #27: betainv ..........................   Passed    4.10 sec
+      Start 34: trig_ulp
+      Start 35: exp
+28/44 Test #29: bessel ...........................   Passed   11.62 sec
+29/44 Test #31: lbeta ............................   Passed   10.53 sec
+30/44 Test #32: lbeta_ulp ........................   Passed    9.87 sec
+      Start 36: exp_ulp
+      Start 37: log
+      Start 38: log_ulp
+31/44 Test #30: bessel_ulp .......................   Passed   12.68 sec
+32/44 Test #33: trig .............................   Passed   10.86 sec
+33/44 Test #28: betainv_ulp ......................   Passed   13.82 sec
+34/44 Test #34: trig_ulp .........................   Passed   10.24 sec
+      Start 39: guards
+      Start 40: span1
+      Start 41: edge_paths
+      Start 42: target_limit
+35/44 Test #35: exp ..............................   Passed   12.00 sec
+36/44 Test #36: exp_ulp ..........................   Passed    3.99 sec
+37/44 Test #37: log ..............................   Passed    3.60 sec
+      Start 43: fp_env
+      Start 44: masked_const
+38/44 Test #38: log_ulp ..........................   Passed    4.09 sec
+39/44 Test #40: span1 ............................   Passed    2.91 sec
+40/44 Test #42: target_limit .....................   Passed    1.74 sec
+41/44 Test #39: guards ...........................   Passed    3.48 sec
+42/44 Test #43: fp_env ...........................   Passed    1.17 sec
+43/44 Test #44: masked_const .....................   Passed    0.65 sec
+44/44 Test #41: edge_paths .......................   Passed   26.10 sec
+
+100% tests passed out of 44
+
+Total Test time (real) =  55.05 sec

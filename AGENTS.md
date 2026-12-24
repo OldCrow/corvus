@@ -10,6 +10,12 @@ target), clean-room provenance (MIT), swappable SIMD backend. Fills the
 gap between SLEEF/Highway-contrib transcendentals and SciPy-level
 special-function coverage.
 
+This file states the project's working rules and points to the maintainer notes
+for each topic. The rules are the same for everyone who changes corvus. It is laid
+out so that a coding agent can load it first and then only the notes a task needs.
+Those notes are written for people. Maintainers use AI coding assistants here; a
+maintainer directs the work, reviews it and is responsible for what is merged.
+
 ## Session Start
 
 Fleet-wide session-start steps (architecture check, build-path selection):
@@ -39,11 +45,12 @@ any visible way.
 - Session state, decisions, open items, shipped-family records →
   `PLAN.md` (full design texts live in its git history).
 - Audited accuracy claims → `docs/ACCURACY.md`; update it in the same
-  change set as any kernel or gate change.
-- Performance numbers → `docs/PERFORMANCE.md`. MEASURED on four
-  machines (its own status line), but not the same standing as
-  ACCURACY.md: some bands (§5) read in two speed modes. Never quote it as
-  an accuracy claim, and never compare ratios across different libms —
+  change set as any kernel or gate change. How a defect was found and fixed
+  goes in `docs/bench-evidence/ACCURACY-HISTORY.md`, not there.
+- Performance numbers → `docs/PERFORMANCE.md`. MEASURED on five
+  machines, but not a contract: read its "What moves a number" before
+  trusting or publishing a timing. Before-and-after records go in
+  `docs/bench-evidence/`, not there. Never compare ratios across different libms —
   only erf/erfc/lgamma and the elementary family are timed against a
   libm; the rest are corvus against corvus called per element.
 - Measuring speed, or a hot-path change made for speed →

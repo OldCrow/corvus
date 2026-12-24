@@ -1,6 +1,7 @@
 /// @file von_mises_density.cpp
 /// @brief The von Mises log-density and mean resultant length, built on the
-///        SCALED Bessel functions corvus::i0e and corvus::i1e.
+///        SCALED Bessel functions corvus::i0e and corvus::i1e, with
+///        corvus::log and corvus::cos for the rest.
 ///
 /// The von Mises distribution on the circle is
 ///
@@ -48,8 +49,9 @@ constexpr double kTwoPi = 6.283185307179586;
 /// @brief log I0(kappa) for a batch, valid past the point I0 itself overflows.
 void log_i0(std::span<const double> kappa, std::span<double> out) {
     corvus::i0e(kappa, out);
+    corvus::log(out, out);  // in place: same span
     for (std::size_t i = 0; i < kappa.size(); ++i) {
-        out[i] = std::log(out[i]) + kappa[i];
+        out[i] += kappa[i];
     }
 }
 
@@ -59,8 +61,12 @@ void von_mises_logpdf(std::span<const double> theta, double mu,
     std::vector<double> log_norm(kappa.size());
     log_i0(kappa, log_norm);
     for (std::size_t i = 0; i < theta.size(); ++i) {
-        out[i] =
-            kappa[i] * std::cos(theta[i] - mu) - std::log(kTwoPi) - log_norm[i];
+        out[i] = theta[i] - mu;
+    }
+    corvus::cos(out, out);
+    const double log_two_pi = corvus::log(kTwoPi);  // one value: scalar form
+    for (std::size_t i = 0; i < theta.size(); ++i) {
+        out[i] = kappa[i] * out[i] - log_two_pi - log_norm[i];
     }
 }
 
@@ -151,7 +157,7 @@ int main() {
             ok = false;
         }
     }
-    std::cout << "\n  The last three rows are past the point I0 itself exists "
+    std::cout << "\n  The last two rows are past the point I0 itself exists "
                  "as a double.\n";
 
     // -----------------------------------------------------------------------

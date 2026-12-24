@@ -1,0 +1,11 @@
+2026-12-23T12:52:19Z start
+2026-12-23T12:52:53Z r1_before: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 6.8%mintreport-tray 1.9%top 1.0%u32:1-flush-252:0 ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:53:27Z r1_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 3s target=SSE4;
+2026-12-23T12:54:00Z r1_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.0%top 1.0%Xorg 1.0%u32:5-events_freezable_pwr_efficient ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:54:34Z r2_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.0%top 1.0%9-acpi 1.0%u32:9-kec ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:55:08Z r2_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:55:42Z r2_before: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.9%top 1.0%[user-app] 0.0%systemd ;bench_span1: rc=0 3s target=SSE4;
+2026-12-23T12:56:15Z r3_before: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 1.9%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:56:49Z r3_after: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 2.0%top 0.0%systemd 0.0%kthreadd ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:57:23Z r3_after_ftz: rc=0 gate passed at: 0.00 0.00%;bench_span1: noise before 0.00%  top: 5.9%mintreport-tray 2.0%top 1.0%NetworkManager ;bench_span1: rc=0 2s target=SSE4;
+2026-12-23T12:57:23Z DONE

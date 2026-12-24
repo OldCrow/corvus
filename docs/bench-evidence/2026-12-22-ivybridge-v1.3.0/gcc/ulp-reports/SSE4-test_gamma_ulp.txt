@@ -1,0 +1,52 @@
+corvus active SIMD target: SSE4
+tests/data/gamma_p_reference.txt: 27019 rows gated in 71 strata, 0 deferred
+gamma_p  727 exact-zero reference rows (checked via SameBits)
+gamma_p  R1 series dir  n=  9992  max ULP=  1 (gate 1)  not-CR: 4 (0.04%)  worst a=16.431094947116179 x=8.8643616922797879
+BOUND gamma_p|R1 series dir|ulp|1
+PIN gamma_p|R1 series dir|nofma|0.503785|1.25
+  real R1 series dir                    max=0.5038  contract 1.25  pin 0.53
+gamma_p  R1 series cmp  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+gamma_p  R2 cf     dir  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+gamma_p  R2 cf     cmp  n=  6108  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+BOUND gamma_p|R2 cf     cmp|ulp|0
+PIN gamma_p|R2 cf     cmp|nofma|0.499744|0.50
+  real R2 cf     cmp                    max=0.4997  contract 0.50  pin 0.50
+gamma_p  R3 temme  dir  n=  1202  max ULP=  1 (gate 1)  not-CR: 23 (1.91%)  worst a=20.000000000000004 x=11.000000000000004
+BOUND gamma_p|R3 temme  dir|ulp|1
+PIN gamma_p|R3 temme  dir|nofma|0.650542|1.25
+  real R3 temme  dir                    max=0.6505  contract 1.25  pin 0.68
+gamma_p  R3 temme  cmp  n=  3014  max ULP=  1 (gate 1)  not-CR: 3 (0.10%)  worst a=1000 x=1001.5
+BOUND gamma_p|R3 temme  cmp|ulp|1
+PIN gamma_p|R3 temme  cmp|nofma|0.509762|1.25
+  real R3 temme  cmp                    max=0.5098  contract 1.25  pin 0.53
+gamma_p  R4 smalla dir  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+gamma_p  R4 smalla cmp  n=  6703  max ULP=  1 (gate 1)  not-CR: 3 (0.04%)  worst a=0.39104584655418828 x=3.2930023095678642
+BOUND gamma_p|R4 smalla cmp|ulp|1
+PIN gamma_p|R4 smalla cmp|nofma|0.500208|1.25
+  real R4 smalla cmp                    max=0.5002  contract 1.25  pin 0.53
+tests/data/gamma_q_reference.txt: 27009 rows gated in 71 strata, 0 deferred
+gamma_q  854 exact-zero reference rows (checked via SameBits)
+gamma_q  R1 series dir  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+gamma_q  R1 series cmp  n=  2097  max ULP=  1 (gate 1)  not-CR: 2 (0.10%)  worst a=8.9488243171266735 x=9.9488243171266735
+BOUND gamma_q|R1 series cmp|ulp|1
+PIN gamma_q|R1 series cmp|nofma|0.506504|1.25
+  real R1 series cmp                    max=0.5065  contract 1.25  pin 0.53
+gamma_q  R2 cf     dir  n=  6114  max ULP=  1 (gate 1)  not-CR: 1 (0.02%)  worst a=0.59596374362667026 x=18.674169940250621
+BOUND gamma_q|R2 cf     dir|ulp|1
+PIN gamma_q|R2 cf     dir|nofma|0.504475|1.25
+  real R2 cf     dir                    max=0.5045  contract 1.25  pin 0.53
+gamma_q  R2 cf     cmp  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+gamma_q  R3 temme  dir  n=  3009  max ULP=  1 (gate 1)  not-CR: 241 (8.01%)  worst a=20 x=20
+BOUND gamma_q|R3 temme  dir|ulp|1
+PIN gamma_q|R3 temme  dir|nofma|0.939729|1.25
+  real R3 temme  dir                    max=0.9397  contract 1.25  pin 0.96
+gamma_q  R3 temme  cmp  n=  1189  max ULP=  1 (gate 1)  not-CR: 4 (0.34%)  worst a=20 x=19.9609375
+BOUND gamma_q|R3 temme  cmp|ulp|1
+PIN gamma_q|R3 temme  cmp|nofma|0.536453|1.25
+  real R3 temme  cmp                    max=0.5365  contract 1.25  pin 0.56
+gamma_q  R4 smalla dir  n= 14600  max ULP=  1 (gate 1)  not-CR: 212 (1.45%)  worst a=1.3658043887803139e-30 x=0.32503827497493698
+BOUND gamma_q|R4 smalla dir|ulp|1
+PIN gamma_q|R4 smalla dir|nofma|0.736989|1.25
+  real R4 smalla dir                    max=0.7370  contract 1.25  pin 0.76
+gamma_q  R4 smalla cmp  n=     0  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst a=0 x=0
+PASS: all regions within gates

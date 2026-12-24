@@ -1,0 +1,39 @@
+21:45:07 quiet_bench.sh  build=/Users/wolfman/corvus-v130/old-AVX2  expect=AVX2  targets=16
+21:45:07 gate          : ambient < 2.5% over two consecutive 5s windows
+21:45:07 machine       : Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz; macOS 26.7.5
+21:45:13 ambient sample : 0.89%
+21:45:18 ambient sample : 0.70%
+21:45:19 gate passed at: 0.89 0.70%
+21:45:24 bench_erf: noise before 0.77%  top: 0.7%bluetoothd 0.3%Application 0.3%rapportd 
+21:45:25 bench_erf: rc=0 1s target=AVX2
+21:45:31 bench_erfc: noise before 0.70%  top: 1.3%bluetoothd 0.3%Application 0.3%rapportd 
+21:45:32 bench_erfc: rc=0 1s target=AVX2
+21:45:38 bench_lgamma: noise before 0.80%  top: 0.2%runningboardd 0.2%Application 0.0%sed 
+21:45:41 bench_lgamma: rc=0 3s target=AVX2
+21:45:47 bench_erfinv: noise before 0.76%  top: 0.2%[user-app] 0.1%1Password 0.1%rapportd 
+21:45:51 bench_erfinv: rc=0 4s target=AVX2
+21:45:57 bench_gamma: noise before 0.75%  top: 0.2%Application 0.1%[user-app] 0.0%sed 
+21:46:15 bench_gamma: rc=0 18s target=AVX2
+21:46:21 bench_beta: noise before 0.75%  top: 1.3%airportd 0.9%bluetoothd 0.4%sharingd 
+21:46:23 bench_beta: rc=0 2s target=AVX2
+21:46:29 bench_digamma: noise before 0.68%  top: 1.0%runningboardd 0.3%Application 0.1%gamepolicyd 
+21:46:29 bench_digamma: rc=0 0s target=AVX2
+21:46:35 bench_trigamma: noise before 0.81%  top: 1.1%runningboardd 0.7%fseventsd 0.5%cfprefsd 
+21:46:35 bench_trigamma: rc=0 0s target=AVX2
+21:46:41 bench_gammainv: noise before 0.83%  top: 2.4%bluetoothd 1.6%runningboardd 0.8%sharingd 
+21:46:46 bench_gammainv: rc=0 5s target=AVX2
+21:46:52 bench_betainv: noise before 1.62%  top: 11.8%mdworker_shared 0.4%runningboardd 0.2%cfprefsd 
+21:47:06 bench_betainv: rc=0 14s target=AVX2
+21:47:12 bench_bessel: noise before 1.07%  top: 1.5%bluetoothd 0.8%rapportd 0.4%sharingd 
+21:47:12 bench_bessel: rc=0 0s target=AVX2
+21:47:18 bench_lbeta: noise before 0.77%  top: 0.2%runningboardd 0.2%Application 0.1%rapportd 
+21:47:18 bench_lbeta: rc=0 0s target=AVX2
+21:47:24 bench_trig: noise before 0.77%  top: 0.7%bluetoothd 0.4%Application 0.1%runningboardd 
+21:47:25 bench_trig: rc=0 0s target=AVX2
+21:47:30 bench_exp: noise before 0.71%  top: 0.9%awk 0.9%sed 0.4%sh 
+21:47:31 bench_exp: rc=0 1s target=AVX2
+21:47:37 bench_log: noise before 0.40%  top: 0.5%runningboardd 0.2%bluetoothd 0.1%[user-app] 
+21:47:38 bench_log: rc=0 1s target=AVX2
+21:47:44 bench_span1: noise before 0.81%  top: 1.7%bluetoothd 1.4%runningboardd 0.4%Application 
+21:47:44 bench_span1: rc=0 0s target=AVX2
+21:47:44 done fail=0. Raw per-target output: /Users/wolfman/corvus-v130/old-AVX2/quiet_bench/quiet_bench_<target>.txt

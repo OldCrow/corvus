@@ -1,0 +1,12 @@
+after:    42e62cd, before: 1bf1e73 (git archive) with the current tests/bench_span1.cpp
+machine:  Macmini9,1 Apple M1, macOS 27.3 (26C62)
+compiler: Apple clang version 21.0.0 (clang-2100.5.3.3)
+build:    cmake --preset release -G Ninja -DCORVUS_WERROR=ON, both trees, system Highway 1.4.0
+power:    Now drawing from 'AC Power'
+uptime:   21:01  up 3 days,  6:57, 1 user, load averages: 2.23 3.51 2.94
+suspended during the runs: mediaanalysisd corespotlightd spotlightknowledged spotlightknowledged.updater mdworker_shared storeuid CGPDFService VTEncoderXPCService VTDecoderXPCService photolibraryd photoanalysisd OneDrive contactsd AddressBookSourceSync
+present at start: mediaanalysisd corespotlightd mdworker_shared photolibraryd photoanalysisd OneDrive contactsd
+10e42d7aed0c0f0df5c0df8312669aec19d1d5dbe33362a9f813cdee26730461  /private/tmp/claude-501/s/766725046863/scratchpad/before/build/libcorvus.a
+3928d1d61a4086f3e67d0f5961dc41d3a1a37e6eb99b023d2f77a6dc641a5d93  /Users/wolfman/Development/corvus/build/libcorvus.a
+8156b5f40974cd2795b13667e59bca4643426433aa8b52ce8b51bb77e4e19bf9  /private/tmp/claude-501/s/766725046863/scratchpad/before/build/tests/bench_span1
+08be0a9a83ef9d61bf650c978b3a4c54953934a5a01ba50cde2d45261ffc955c  /Users/wolfman/Development/corvus/build/tests/bench_span1

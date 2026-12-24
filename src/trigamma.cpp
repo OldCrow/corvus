@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/trigamma.cpp"
@@ -12,10 +13,16 @@ HWY_BEFORE_NAMESPACE();
 namespace corvus {
 namespace HWY_NAMESPACE {
 
-static void TrigammaImpl(const double* pin, double* pout, size_t n) {
+static HWY_NOINLINE void TrigammaImpl(const double* pin, double* pout,
+                                      size_t n) {
   const std::span<const double> in(pin, n);
   const std::span<double> out(pout, n);
   DriveUnary([](auto d, auto x) { return TrigammaVec(d, x); }, in, out);
+}
+
+// Scalar entry points (#110): the span-of-one path, without the span.
+static HWY_NOINLINE double TrigammaScalarImpl(double v) {
+  return DriveScalarUnary([](auto d, auto x) { return TrigammaVec(d, x); }, v);
 }
 
 }  // namespace HWY_NAMESPACE
@@ -34,7 +41,16 @@ HWY_EXPORT(TrigammaImpl);
 // sweep catches it.
 void trigamma(std::span<const double> in, std::span<double> out) noexcept {
   HWY_DASSERT(in.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(TrigammaImpl)(in.data(), out.data(), out.size());
+}
+
+HWY_EXPORT(TrigammaScalarImpl);
+
+double trigamma(double x) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(
+      HWY_DYNAMIC_DISPATCH(TrigammaScalarImpl)(detail::Fence(x)));
 }
 
 }  // namespace corvus

@@ -1,4 +1,5 @@
 #include "corvus/corvus.h"
+#include "src/fp_env.h"
 
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "src/beta.cpp"
@@ -20,8 +21,8 @@ namespace HWY_NAMESPACE {
 // nothing. src/beta-inl.h includes src/gamma-inl.h for the gamma-limit
 // slice's two template cores (GammaSeriesSum, GammaCfRecip); templates
 // instantiate only what is called, so none of gamma's other cores land here.
-static void BetaPImpl(const double* pa, const double* pb, const double* px,
-                      double* pout, size_t n) {
+static HWY_NOINLINE void BetaPImpl(const double* pa, const double* pb,
+                                   const double* px, double* pout, size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> b(pb, n);
   const std::span<const double> x(px, n);
@@ -31,8 +32,8 @@ static void BetaPImpl(const double* pa, const double* pb, const double* px,
                a, b, x, out);
 }
 
-static void BetaQImpl(const double* pa, const double* pb, const double* px,
-                      double* pout, size_t n) {
+static HWY_NOINLINE void BetaQImpl(const double* pa, const double* pb,
+                                   const double* px, double* pout, size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> b(pb, n);
   const std::span<const double> x(px, n);
@@ -46,8 +47,8 @@ static void BetaQImpl(const double* pa, const double* pb, const double* px,
 // prefactor's own LgammaPosDd/LgammaDiffDd assembly re-handed (see
 // LbetaVec's header in beta-inl.h) -- a separate TU would re-instantiate
 // that machinery per target for nothing.
-static void LbetaImpl(const double* pa, const double* pb, double* pout,
-                      size_t n) {
+static HWY_NOINLINE void LbetaImpl(const double* pa, const double* pb,
+                                   double* pout, size_t n) {
   const std::span<const double> a(pa, n);
   const std::span<const double> b(pb, n);
   const std::span<double> out(pout, n);
@@ -56,7 +57,7 @@ static void LbetaImpl(const double* pa, const double* pb, double* pout,
 }
 
 // Scalar entry points (#42): the same kernel on a broadcast point.
-static double BetaPScalarImpl(double a, double b, double x) {
+static HWY_NOINLINE double BetaPScalarImpl(double a, double b, double x) {
   return DriveScalarTernary(
       [](auto d, auto va, auto vb, auto vx) {
         return BetaVec<true>(d, va, vb, vx);
@@ -64,12 +65,17 @@ static double BetaPScalarImpl(double a, double b, double x) {
       a, b, x);
 }
 
-static double BetaQScalarImpl(double a, double b, double x) {
+static HWY_NOINLINE double BetaQScalarImpl(double a, double b, double x) {
   return DriveScalarTernary(
       [](auto d, auto va, auto vb, auto vx) {
         return BetaVec<false>(d, va, vb, vx);
       },
       a, b, x);
+}
+
+static HWY_NOINLINE double LbetaScalarImpl(double a, double b) {
+  return DriveScalarBinary(
+      [](auto d, auto va, auto vb) { return LbetaVec(d, va, vb); }, a, b);
 }
 
 }  // namespace HWY_NAMESPACE
@@ -92,6 +98,7 @@ void beta_p(std::span<const double> a, std::span<const double> b,
             std::span<const double> x, std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && b.size() == out.size() &&
               x.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(BetaPImpl)(a.data(), b.data(), x.data(), out.data(),
                                   out.size());
 }
@@ -100,6 +107,7 @@ void beta_q(std::span<const double> a, std::span<const double> b,
             std::span<const double> x, std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && b.size() == out.size() &&
               x.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(BetaQImpl)(a.data(), b.data(), x.data(), out.data(),
                                   out.size());
 }
@@ -107,18 +115,30 @@ void beta_q(std::span<const double> a, std::span<const double> b,
 void lbeta(std::span<const double> a, std::span<const double> b,
            std::span<double> out) noexcept {
   HWY_DASSERT(a.size() == out.size() && b.size() == out.size());
+  detail::FpEnvGuard guard;
   HWY_DYNAMIC_DISPATCH(LbetaImpl)(a.data(), b.data(), out.data(), out.size());
 }
 
 HWY_EXPORT(BetaPScalarImpl);
 HWY_EXPORT(BetaQScalarImpl);
+HWY_EXPORT(LbetaScalarImpl);
 
 double beta_p(double a, double b, double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(BetaPScalarImpl)(a, b, x);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(BetaPScalarImpl)(
+      detail::Fence(a), detail::Fence(b), detail::Fence(x)));
 }
 
 double beta_q(double a, double b, double x) noexcept {
-  return HWY_DYNAMIC_DISPATCH(BetaQScalarImpl)(a, b, x);
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(BetaQScalarImpl)(
+      detail::Fence(a), detail::Fence(b), detail::Fence(x)));
+}
+
+double lbeta(double a, double b) noexcept {
+  detail::FpEnvGuard guard;
+  return detail::Fence(HWY_DYNAMIC_DISPATCH(LbetaScalarImpl)(detail::Fence(a),
+                                                             detail::Fence(b)));
 }
 
 }  // namespace corvus

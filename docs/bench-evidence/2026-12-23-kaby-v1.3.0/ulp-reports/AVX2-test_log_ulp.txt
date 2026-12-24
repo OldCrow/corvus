@@ -1,0 +1,48 @@
+corvus active SIMD target: AVX2
+tests/data/log_reference.txt: 17257 rows gated in 19 strata, 0 deferred
+log (tests/data/log_reference.txt):
+  subnormal-in   n=  2468  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log|subnormal-in|ulp|0
+PIN log|subnormal-in|fma|0.499704|0.50
+  real subnormal-in                     max=0.4997  contract 0.50  pin 0.50
+  near-1         n=  2954  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log|near-1|ulp|0
+PIN log|near-1|fma|0.500000|0.50
+  real near-1                           max=0.5000  contract 0.50  pin 0.50
+  general        n= 11835  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log|general|ulp|0
+PIN log|general|fma|0.499990|0.50
+  real general                          max=0.5000  contract 0.50  pin 0.50
+tests/data/log1p_reference.txt: 17976 rows gated in 24 strata, 0 deferred
+log1p (tests/data/log1p_reference.txt):
+  corner         n=  4093  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1p|corner|ulp|0
+PIN log1p|corner|fma|0.499878|0.50
+  real corner                           max=0.4999  contract 0.50  pin 0.50
+  near-0         n=  8801  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1p|near-0|ulp|0
+PIN log1p|near-0|fma|0.500000|0.50
+  real near-0                           max=0.5000  contract 0.50  pin 0.50
+  general        n=  5082  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1p|general|ulp|0
+PIN log1p|general|fma|0.499960|0.50
+  real general                          max=0.5000  contract 0.50  pin 0.50
+tests/data/log1pmx_reference.txt: 22299 rows gated in 21 strata, 0 deferred
+log1pmx (tests/data/log1pmx_reference.txt):
+  tiny           n=  5426  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1pmx|tiny|ulp|0
+PIN log1pmx|tiny|fma|0.500000|0.50
+  real tiny                             max=0.5000  contract 0.50  pin 0.50
+  series         n=  6851  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1pmx|series|ulp|0
+PIN log1pmx|series|fma|0.499932|0.50
+  real series                           max=0.4999  contract 0.50  pin 0.50
+  direct-neg     n=  4966  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1pmx|direct-neg|ulp|0
+PIN log1pmx|direct-neg|fma|0.499969|0.50
+  real direct-neg                       max=0.5000  contract 0.50  pin 0.50
+  direct-pos     n=  5056  max ULP=  0 (gate 0)  not-CR: 0 (0.00%)  worst x=0
+BOUND log1pmx|direct-pos|ulp|0
+PIN log1pmx|direct-pos|fma|0.499991|0.50
+  real direct-pos                       max=0.5000  contract 0.50  pin 0.50
+PASS

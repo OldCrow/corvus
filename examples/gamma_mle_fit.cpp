@@ -1,6 +1,6 @@
 /// @file gamma_mle_fit.cpp
 /// @brief Maximum-likelihood fit of a Gamma shape parameter — many fits at
-///        once — using corvus::digamma and corvus::trigamma.
+///        once — using corvus::digamma, corvus::trigamma and corvus::log.
 ///
 /// This is what digamma and trigamma are FOR. The Gamma log-likelihood's
 /// derivative in the shape k contains digamma, so the MLE condition is
@@ -23,15 +23,13 @@
 ///
 /// THE BATCH DIMENSION HERE IS FITS, NOT DATA POINTS. Each dataset collapses to
 /// its own s before any special function is touched; the vector being processed
-/// is the vector of current Newton iterates, one per fit. Six fits over five
-/// steps means ten corvus calls in total, not ten per dataset. That shape —
+/// is the vector of current Newton iterates, one per fit. Each step makes three
+/// corvus calls whatever the number of fits. That shape —
 /// vectorize across problems, not within one — is often the one that pays in
 /// statistical work, and it is easy to miss while looking for a long array.
 ///
-/// Note also what corvus does NOT provide: log() and the like. Basic
-/// transcendentals belong to the SIMD backend's own math contrib, and the
-/// scalar work below just uses <cmath>. corvus's scope is the special
-/// functions that gate statistical work.
+/// The closed-form anchors use the scalar form instead: for one value,
+/// corvus::digamma(1.0) returns the same bits as a span of one.
 
 #include <corvus/corvus.h>
 
@@ -76,25 +74,22 @@ int main() {
     // the way out, so without an outside reference a systematic error could
     // cancel and leave the example looking healthy.
     // -----------------------------------------------------------------------
-    constexpr std::array<double, 1> kOne{1.0};
-    std::array<double, 1> anchor{};
-
-    corvus::digamma(kOne, anchor);
-    if (!close_enough(anchor[0], -0.5772156649015329, 1e-15)) {
-        std::cerr << "digamma(1) should be -0.5772156649015329, got "
-                  << anchor[0] << "\n";
+    const double psi_one = corvus::digamma(1.0);
+    if (!close_enough(psi_one, -0.5772156649015329, 1e-15)) {
+        std::cerr << "digamma(1) should be -0.5772156649015329, got " << psi_one
+                  << "\n";
         ok = false;
     }
     std::cout << std::scientific << std::setprecision(16);
-    std::cout << "  digamma(1)  = " << anchor[0] << "   (-Euler-Mascheroni)\n";
+    std::cout << "  digamma(1)  = " << psi_one << "   (-Euler-Mascheroni)\n";
 
-    corvus::trigamma(kOne, anchor);
-    if (!close_enough(anchor[0], 1.6449340668482264, 1e-15)) {
+    const double psi1_one = corvus::trigamma(1.0);
+    if (!close_enough(psi1_one, 1.6449340668482264, 1e-15)) {
         std::cerr << "trigamma(1) should be 1.6449340668482264, got "
-                  << anchor[0] << "\n";
+                  << psi1_one << "\n";
         ok = false;
     }
-    std::cout << "  trigamma(1) = " << anchor[0] << "   (pi^2 / 6)\n";
+    std::cout << "  trigamma(1) = " << psi1_one << "   (pi^2 / 6)\n";
 
     // -----------------------------------------------------------------------
     // 1. Six datasets, given by their sufficient statistics.
@@ -117,6 +112,7 @@ int main() {
                  "- trigamma(k)\n";
     std::cout << "\n  iter    max |step / k|\n";
 
+    std::array<double, 6> log_k{};
     std::array<double, 6> psi0{};
     std::array<double, 6> psi1{};
 
@@ -133,12 +129,13 @@ int main() {
     int iters_used = 0;
     double prev_worst = std::numeric_limits<double>::infinity();
     for (int iter = 0; iter < kMaxIters; ++iter) {
+        corvus::log(k, log_k);
         corvus::digamma(k, psi0);
         corvus::trigamma(k, psi1);
 
         double worst = 0.0;
         for (std::size_t i = 0; i < k.size(); ++i) {
-            const double f = std::log(k[i]) - psi0[i] - kS[i];
+            const double f = log_k[i] - psi0[i] - kS[i];
             const double fp = 1.0 / k[i] - psi1[i];
             const double step = f / fp;
             k[i] -= step;
@@ -170,7 +167,7 @@ int main() {
     }
 
     std::cout << "\n  " << iters_used << " iterations for all six, so "
-              << 2 * iters_used
+              << 3 * iters_used
               << " corvus calls in total —\n"
                  "  not that many per fit. The shapes span three orders of "
                  "magnitude and\n"
@@ -198,7 +195,7 @@ int main() {
            "  that is the floor the iteration hits, and the error it leaves in "
            "k.\n"
            "\n"
-           "  Same shape as the tail problem in the other two examples: an "
+           "  Same shape as the tail problem in the other examples: an "
            "input\n"
            "  good to 1 ULP, an expression that cancels most of it away, and "
            "a\n"

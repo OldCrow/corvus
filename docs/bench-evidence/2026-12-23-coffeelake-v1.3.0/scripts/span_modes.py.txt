@@ -1,0 +1,14 @@
+import glob,os,re,sys
+O=sys.argv[1]; C=["n=1","n=2","n=3","n=4","n=7"]
+for v in ("before","after","ftz"):
+    d={}
+    for p in sorted(glob.glob(f"{O}/[0-9]*_{v}.txt")):
+        s=False
+        for l in open(p):
+            if "span in place" in l: s=True; continue
+            if s and l.strip():
+                x=l.split(); k=l[:26].strip()
+                for c,y in zip(C,x[-5:],strict=True): d.setdefault((k,c),[]).append(float(y))
+    for (k,c),y in d.items():
+        m=min(y); slow=[q for q in y if q>m*1.12]
+        print(f"{v:7s}{k:27s}{c}  runs {len(y)}  min {m:6.1f}  median {sorted(y)[len(y)//2]:6.1f}  max {max(y):6.1f}  >12% over min: {len(slow)}")

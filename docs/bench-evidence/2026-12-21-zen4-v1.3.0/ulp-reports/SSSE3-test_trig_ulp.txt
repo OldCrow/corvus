@@ -1,0 +1,39 @@
+corvus active SIMD target: SSSE3
+cos_reference.txt: 18382 rows gated in 27 strata, 0 deferred
+cos (cos_reference.txt):
+  pos small  n=  7080  max ULP=  1 (gate 1)  not-CR: 125 (1.77%)  worst x=6148534.2737128027
+BOUND cos|pos small|ulp|1
+PIN cos|pos small|nofma|0.848791|1.25
+  real pos small                        max=0.8488  contract 1.25  pin 0.87
+  neg small  n=  6038  max ULP=  1 (gate 1)  not-CR: 102 (1.69%)  worst x=-5352627.2664261106
+BOUND cos|neg small|ulp|1
+PIN cos|neg small|nofma|0.715522|1.25
+  real neg small                        max=0.7155  contract 1.25  pin 0.74
+  pos huge   n=  2786  max ULP=  1 (gate 1)  not-CR: 24 (0.86%)  worst x=12986157237.908209
+BOUND cos|pos huge|ulp|1
+PIN cos|pos huge|nofma|0.684828|1.25
+  real pos huge                         max=0.6848  contract 1.25  pin 0.71
+  neg huge   n=  2478  max ULP=  1 (gate 1)  not-CR: 14 (0.56%)  worst x=-12986157237.908209
+BOUND cos|neg huge|ulp|1
+PIN cos|neg huge|nofma|0.697357|1.25
+  real neg huge                         max=0.6974  contract 1.25  pin 0.72
+sin_reference.txt: 18376 rows gated in 27 strata, 0 deferred
+sin (sin_reference.txt):
+  pos small  n=  7015  max ULP=  1 (gate 1)  not-CR: 117 (1.67%)  worst x=4766549.2457802296
+BOUND sin|pos small|ulp|1
+PIN sin|pos small|nofma|0.765693|1.25
+  real pos small                        max=0.7657  contract 1.25  pin 0.79
+  neg small  n=  6096  max ULP=  1 (gate 1)  not-CR: 85 (1.39%)  worst x=-1831122.0248628557
+BOUND sin|neg small|ulp|1
+PIN sin|neg small|nofma|0.706070|1.25
+  real neg small                        max=0.7061  contract 1.25  pin 0.73
+  pos huge   n=  2797  max ULP=  1 (gate 1)  not-CR: 30 (1.07%)  worst x=4.3383643073946406e+17
+BOUND sin|pos huge|ulp|1
+PIN sin|pos huge|nofma|0.732492|1.25
+  real pos huge                         max=0.7325  contract 1.25  pin 0.76
+  neg huge   n=  2468  max ULP=  1 (gate 1)  not-CR: 17 (0.69%)  worst x=-4.3383643073946406e+17
+BOUND sin|neg huge|ulp|1
+PIN sin|neg huge|nofma|0.732492|1.25
+  real neg huge                         max=0.7325  contract 1.25  pin 0.76
+PASS
+

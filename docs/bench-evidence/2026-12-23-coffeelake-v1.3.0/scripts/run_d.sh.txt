@@ -1,0 +1,24 @@
+#!/bin/bash
+# C, step 4 (guard timing): build the pre-guard tree, settle, measure.
+set -u
+R=$1; W=$HOME/corvus-v130; E=$W/evidence; cd "$R" || exit 2
+export SUSPEND='spotlightknowledged spotlightknowledged.updater corespotlightd mdworker_shared mdbulkimport mediaanalysisd photoanalysisd photolibraryd VTEncoderXPCService VTDecoderXPCService contactsd cloudd bird suggestd duetexpertd IntelligencePlatformComputeService siriinferenced siriknowledged knowledge-agent BiomeAgent biomesyncd studentd peopled postersyncd [user-app] [user-app] [user-app]'
+cont() { for d in $SUSPEND; do pkill -CONT -u "$(id -u)" -x "$d"; done; }
+trap cont EXIT
+echo "start $(date)"
+[ -e "$W/before" ] && { echo "before tree exists"; exit 2; }
+mkdir -p "$W/before" && git archive 1bf1e73 | tar -x -C "$W/before" || exit 2
+/bin/cp -f tests/bench_span1.cpp "$W/before/tests/"
+{ cmake -S "$W/before" -B "$W/before/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_WERROR=ON &&
+  cmake --build "$W/before/build"; } > "$E/build-before.txt" 2>&1 || { echo "BUILD FAILED"; tail -20 "$E/build-before.txt"; exit 1; }
+echo "built $(date), warnings $(grep -c 'warning:' "$E/build-before.txt")"
+for d in $SUSPEND; do printf '%s:%s ' "$d" "$(pgrep -u "$(id -u)" -x "$d" | wc -l | tr -d ' ')"; done; echo
+sleep 60
+pmset -g therm | tail -3
+MAXAMB=4 tools/audit/guard_bench.sh "$W/before/build" "$W/new-AVX2" AVX2 "$E/fp-env-guard"; rc=$?
+pmset -g therm | tail -3
+cont
+echo "guard_bench exit $rc $(date)"
+/usr/bin/python3 tools/audit/guard_medians.py "$E/fp-env-guard" | tee "$E/fp-env-guard/medians.txt"
+echo "still stopped: $(ps -U "$(id -u)" -o state=,comm= | awk '$1 ~ /^T/' | tr '\n' ';')"
+exit $rc

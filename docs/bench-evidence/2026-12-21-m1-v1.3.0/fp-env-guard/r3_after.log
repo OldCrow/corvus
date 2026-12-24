@@ -1,0 +1,16 @@
+21:06:11 quiet_bench.sh  build=/Users/wolfman/Development/corvus/build  expect=NEON  targets=1
+21:06:11 gate          : ambient < 8% over two consecutive 10s windows
+21:06:11 machine       : Apple M1; macOS 27.3
+21:06:21 ambient sample : 14.21%
+21:06:21   top consumers:
+     15.7 /usr/libexec/locationd
+      5.7 /usr/libexec/airportd
+      2.4 /Applications/WiFi Signal.app/Contents/MacOS/WiFi Signal
+      1.8 /Users/wolfman/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3
+      1.7 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
+21:06:32 ambient sample : 4.04%
+21:06:42 ambient sample : 4.38%
+21:06:42 gate passed at: 4.04 4.38%
+21:06:53 bench_span1: noise before 3.03%  top: 1.2%python3 0.4%locationd 0.3%it.murus.VallumES.VES 
+21:06:53 bench_span1: rc=0 0s target=NEON
+21:06:53 done fail=0. Raw per-target output: /Users/wolfman/Development/corvus/build/quiet_bench/quiet_bench_<target>.txt

@@ -1,0 +1,28 @@
+corvus active SIMD target: AVX3_DL
+lgamma_reference.txt: 24802 rows gated in 79 strata, 0 deferred
+pos mid near-ties (window 2^-12): 1
+pos big near-ties (window 2^-15): 1
+pos small     n=  2739  max ULP=  1 (gate 1)  not-CR: 2 (0.07%)  worst x=0.49999999999999833
+BOUND lgamma|pos small|ulp|1
+PIN lgamma|pos small|fma|0.503346|1.25
+  real pos small                        max=0.5033  contract 1.25  pin 0.53
+pos zone      n=  4602  max ULP=  1 (gate 1)  not-CR: 35 (0.76%)  worst x=1.49999999999999
+BOUND lgamma|pos zone|ulp|1
+PIN lgamma|pos zone|fma|0.603520|1.25
+  real pos zone                         max=0.6035  contract 1.25  pin 0.63
+pos mid       n=  3695  max ULP=  0 (gate 0)  not-CR: 1 (0.03%)  worst x=0
+BOUND lgamma|pos mid|ulp|0
+PIN lgamma|pos mid|fma|0.499992|0.50
+  real pos mid                          max=0.5000  contract 0.50  pin 0.50
+pos big       n=  5036  max ULP=  0 (gate 0)  not-CR: 1 (0.02%)  worst x=0
+BOUND lgamma|pos big|ulp|0
+PIN lgamma|pos big|fma|0.499901|0.50
+  real pos big                          max=0.4999  contract 0.50  pin 0.50
+neg abs(lg)>=1 n=  7235  max ULP=  1 (gate 1)  not-CR: 3 (0.04%)  worst x=-14.041713464494364
+BOUND lgamma|neg abs(lg)>=1|ulp|1
+PIN lgamma|neg abs(lg)>=1|fma|0.501791|1.25
+  real neg abs(lg)>=1                   max=0.5018  contract 1.25  pin 0.53
+neg |lg|<1    n=  1495  max abs=1.110e-16 (gate 1.1e-16)  not-CR: 409 (27.36%)  worst x=-1.4726982071213923
+BOUND lgamma|neg abs(lg)<1|abs53|1
+PASS: all regions within gates
+

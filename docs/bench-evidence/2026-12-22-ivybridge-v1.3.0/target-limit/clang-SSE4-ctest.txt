@@ -1,0 +1,93 @@
+Test project /home/wolfman/corvus-v130-clang/new-SSE4
+      Start 41: edge_paths
+      Start 39: guards
+      Start 28: betainv_ulp
+      Start 43: fp_env
+ 1/44 Test #28: betainv_ulp ......................   Passed    1.11 sec
+      Start 20: beta_ulp
+ 2/44 Test #43: fp_env ...........................   Passed    1.74 sec
+      Start 40: span1
+ 3/44 Test #20: beta_ulp .........................   Passed    0.81 sec
+      Start  5: fp_guard_tripwire
+ 4/44 Test  #5: fp_guard_tripwire ................   Passed    0.37 sec
+      Start 27: betainv
+ 5/44 Test #40: span1 ............................   Passed    0.68 sec
+      Start 26: gammainv_ulp
+ 6/44 Test #26: gammainv_ulp .....................   Passed    0.18 sec
+      Start 18: gamma_ulp
+ 7/44 Test #27: betainv ..........................   Passed    0.34 sec
+      Start 38: log_ulp
+ 8/44 Test #38: log_ulp ..........................   Passed    0.07 sec
+      Start 25: gammainv
+ 9/44 Test #25: gammainv .........................   Passed    0.07 sec
+      Start  3: compiler_floor
+10/44 Test #18: gamma_ulp ........................   Passed    0.16 sec
+      Start 34: trig_ulp
+11/44 Test #34: trig_ulp .........................   Passed    0.05 sec
+      Start 30: bessel_ulp
+12/44 Test #30: bessel_ulp .......................   Passed    0.05 sec
+      Start  1: claims_check
+13/44 Test  #3: compiler_floor ...................   Passed    0.12 sec
+      Start 36: exp_ulp
+14/44 Test  #1: claims_check .....................   Passed    0.05 sec
+      Start 22: digamma_ulp
+15/44 Test #36: exp_ulp ..........................   Passed    0.05 sec
+      Start 32: lbeta_ulp
+16/44 Test #22: digamma_ulp ......................   Passed    0.03 sec
+      Start 16: erfinv_ulp
+17/44 Test #32: lbeta_ulp ........................   Passed    0.03 sec
+      Start 12: erfc_ulp
+18/44 Test #16: erfinv_ulp .......................   Passed    0.04 sec
+      Start 14: lgamma_ulp
+19/44 Test #12: erfc_ulp .........................   Passed    0.03 sec
+      Start  8: dd_special
+20/44 Test  #8: dd_special .......................   Passed    0.03 sec
+      Start 24: trigamma_ulp
+21/44 Test #14: lgamma_ulp .......................   Passed    0.04 sec
+      Start 10: erf_ulp
+22/44 Test #24: trigamma_ulp .....................   Passed    0.03 sec
+      Start  7: log_dd
+23/44 Test #10: erf_ulp ..........................   Passed    0.03 sec
+      Start 19: beta
+24/44 Test #19: beta .............................   Passed    0.01 sec
+      Start  2: toolchain_guard
+25/44 Test  #7: log_dd ...........................   Passed    0.01 sec
+      Start  6: exp_dd
+26/44 Test  #2: toolchain_guard ..................   Passed    0.01 sec
+      Start 31: lbeta
+27/44 Test  #6: exp_dd ...........................   Passed    0.02 sec
+      Start 15: erfinv
+28/44 Test #31: lbeta ............................   Passed    0.01 sec
+      Start 17: gamma
+29/44 Test #17: gamma ............................   Passed    0.00 sec
+      Start 13: lgamma
+30/44 Test #15: erfinv ...........................   Passed    0.01 sec
+      Start 11: erfc
+31/44 Test #13: lgamma ...........................   Passed    0.01 sec
+      Start 21: digamma
+32/44 Test #11: erfc .............................   Passed    0.01 sec
+      Start 29: bessel
+33/44 Test #21: digamma ..........................   Passed    0.00 sec
+      Start 33: trig
+34/44 Test #29: bessel ...........................   Passed    0.00 sec
+      Start 37: log
+35/44 Test #33: trig .............................   Passed    0.00 sec
+      Start 44: masked_const
+36/44 Test #37: log ..............................   Passed    0.00 sec
+      Start  4: fp_guard_override
+37/44 Test #44: masked_const .....................   Passed    0.00 sec
+      Start 35: exp
+38/44 Test  #4: fp_guard_override ................   Passed    0.00 sec
+      Start 23: trigamma
+39/44 Test #35: exp ..............................   Passed    0.00 sec
+      Start  9: erf
+40/44 Test #23: trigamma .........................   Passed    0.00 sec
+      Start 42: target_limit
+41/44 Test  #9: erf ..............................   Passed    0.00 sec
+42/44 Test #42: target_limit .....................   Passed    0.05 sec
+43/44 Test #39: guards ...........................   Passed    4.52 sec
+44/44 Test #41: edge_paths .......................   Passed   48.92 sec
+
+100% tests passed out of 44
+
+Total Test time (real) =  48.92 sec

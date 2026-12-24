@@ -1,0 +1,15 @@
+corvus active SIMD target: NEON
+ns per value                     batch     array     local    scalar
+erfinv  [-0.5, 0.5]               24.7      69.3      65.5      55.6
+erfinv  [-0.999, 0.999]           68.7      80.8      71.5      61.8
+erfcinv [0.5, 1.5]                12.0      28.9      30.1      26.2
+erfcinv (0, 2) (probit)           37.8      55.6      56.0      52.9
+erf     [-3, 3]                    2.0       7.6       8.5       6.0
+lgamma  [1, 21]                   25.2      38.9      40.3      36.5
+exp     [-20, 20]                  2.3       7.8       8.3       6.1
+
+ns per CALL, span in place         n=1       n=2       n=3       n=4       n=7
+erfinv  [-0.5, 0.5]               32.1      36.1      57.5      58.1     107.3
+erfcinv (0, 2) (probit)           60.1      87.3     138.3     163.9     292.2
+erf     [-3, 3]                   10.5      13.3      19.0      17.3      29.0
+exp     [-20, 20]                 10.4      13.3      18.6      18.1      29.5

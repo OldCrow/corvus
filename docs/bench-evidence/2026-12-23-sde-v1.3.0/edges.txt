@@ -1,0 +1,67 @@
+native active target: AVX3_SPR
+tier AVX3_SPR: active_target() = AVX3_SPR
+  beta_p       rows= 18816 path mismatches=0
+TOTAL rows evaluated: 18816
+TOTAL path mismatches: 0
+ok   AVX3_SPR beta_p rc=0 rows=18816/18816 27.8s
+ok   AVX10_2 beta_p rc=0 rows=18816/18816 28.6s
+ok   AVX3_SPR beta_q rc=0 rows=18816/18816 27.9s
+ok   AVX10_2 beta_q rc=0 rows=18816/18816 28.4s
+ok   AVX3_SPR beta_p_inv rc=0 rows=18816/18816 219.4s
+ok   AVX10_2 beta_p_inv rc=0 rows=18816/18816 236.1s
+ok   AVX3_SPR beta_q_inv rc=0 rows=18816/18816 226.5s
+ok   AVX10_2 beta_q_inv rc=0 rows=18816/18816 240.5s
+ok   AVX3_SPR lbeta rc=0 rows=1681/1681 2.8s
+ok   AVX10_2 lbeta rc=0 rows=1681/1681 2.7s
+ok   AVX3_SPR gamma_p rc=0 rows=1486/1486 2.5s
+ok   AVX10_2 gamma_p rc=0 rows=1486/1486 2.6s
+ok   AVX3_SPR gamma_q rc=0 rows=1486/1486 2.4s
+ok   AVX10_2 gamma_q rc=0 rows=1486/1486 2.5s
+ok   AVX3_SPR gamma_p_inv rc=0 rows=1189/1189 9.9s
+ok   AVX10_2 gamma_p_inv rc=0 rows=1189/1189 11.3s
+ok   AVX3_SPR gamma_q_inv rc=0 rows=1189/1189 11.0s
+ok   AVX10_2 gamma_q_inv rc=0 rows=1189/1189 12.6s
+ok   AVX3_SPR lgamma rc=0 rows=521/521 1.4s
+ok   AVX10_2 lgamma rc=0 rows=521/521 1.3s
+ok   AVX3_SPR digamma rc=0 rows=463/463 1.2s
+ok   AVX10_2 digamma rc=0 rows=463/463 1.2s
+ok   AVX3_SPR trigamma rc=0 rows=399/399 1.3s
+ok   AVX10_2 trigamma rc=0 rows=399/399 1.2s
+ok   AVX3_SPR cos rc=0 rows=333/333 1.2s
+ok   AVX10_2 cos rc=0 rows=333/333 1.2s
+ok   AVX3_SPR sin rc=0 rows=333/333 1.3s
+ok   AVX10_2 sin rc=0 rows=333/333 1.3s
+ok   AVX3_SPR i0e rc=0 rows=329/329 1.2s
+ok   AVX10_2 i0e rc=0 rows=329/329 1.3s
+ok   AVX3_SPR erfc rc=0 rows=327/327 1.2s
+ok   AVX10_2 erfc rc=0 rows=327/327 1.2s
+ok   AVX3_SPR i1e rc=0 rows=321/321 1.2s
+ok   AVX10_2 i1e rc=0 rows=321/321 1.2s
+ok   AVX3_SPR i0 rc=0 rows=309/309 1.3s
+ok   AVX10_2 i0 rc=0 rows=309/309 1.3s
+ok   AVX3_SPR i1 rc=0 rows=301/301 1.2s
+ok   AVX10_2 i1 rc=0 rows=301/301 1.3s
+ok   AVX3_SPR exp rc=0 rows=281/281 1.2s
+ok   AVX10_2 exp rc=0 rows=281/281 1.3s
+ok   AVX3_SPR erfcinv rc=0 rows=269/269 1.3s
+ok   AVX10_2 erfcinv rc=0 rows=269/269 1.3s
+ok   AVX3_SPR erf rc=0 rows=267/267 1.2s
+ok   AVX10_2 erf rc=0 rows=267/267 1.3s
+ok   AVX3_SPR expm1 rc=0 rows=249/249 1.3s
+ok   AVX10_2 expm1 rc=0 rows=249/249 1.2s
+ok   AVX3_SPR erfinv rc=0 rows=239/239 1.4s
+ok   AVX10_2 erfinv rc=0 rows=239/239 1.2s
+ok   AVX3_SPR log1p rc=0 rows=233/233 1.2s
+ok   AVX10_2 log1p rc=0 rows=233/233 1.2s
+ok   AVX3_SPR log rc=0 rows=229/229 1.2s
+ok   AVX10_2 log rc=0 rows=229/229 1.2s
+ok   AVX3_SPR log1pmx rc=0 rows=229/229 1.2s
+ok   AVX10_2 log1pmx rc=0 rows=229/229 1.1s
+jobs not ok: 0
+rows AVX3_SPR 87927
+27 (tier, function) groups compared, 0 differ
+ hash exit 0
+rows AVX10_2 87927
+27 (tier, function) groups compared, 0 differ
+ hash exit 0
+elapsed 269s

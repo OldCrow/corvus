@@ -1,0 +1,40 @@
+"""Predict from the machine code which paddings put a stack slot that ErfImpl's
+batch loop reads in page offset 0x7c0, and compare with the sweep.
+predict.py <main_rsp exe> <scratch dir> <label:disassembly:exe:sweep>..."""
+import os,re,subprocess,sys,shutil
+from collections import Counter
+mr,tmp=sys.argv[1:3]
+def body(asm,name):
+    m=re.search(r"^[0-9a-f]+ <"+re.escape(name)+r"[^\n]*>:\n(.*?)(?=^[0-9a-f]+ <|\Z)",asm,re.M|re.S); return m.group(1).splitlines()
+def down(b,stop):          # bytes pushed and subtracted before the first <stop>
+    n=0
+    for l in b:
+        if re.search(stop,l): return n
+        if "pushq" in l: n+=8
+        m=re.search(r"subq\s+\$0x([0-9a-f]+), %rsp",l); n+=int(m[1],16) if m else 0
+for a in sys.argv[3:]:
+    lab,dis,exe,sweep=a.split(":"); asm=open(dis).read()
+    main,erf,k=body(asm,"_main"),body(asm,"__ZN6corvus3erfE"),body(asm,"__ZN6corvus6N_AVX2L7ErfImplE")
+    above=down(main,"callq")+8+down(erf,r"callq\s+\*|jmpq?\s+\*")+(8 if any(re.search(r"callq\s+\*",l) for l in erf) else -down(erf,r"callq\s+\*|jmpq?\s+\*"))
+    frame=int(next(re.search(r"subq\s+\$0x([0-9a-f]+), %rsp",l)[1] for l in k if re.search(r"subq\s+\$0x[0-9a-f]+, %rsp",l)),16)
+    pushes=down(k,"andq")
+    # main loop: the group of three gathers with the most stack reads around it
+    g=[i for i,l in enumerate(k) if "vgather" in l]; best=None
+    for i in range(0,len(g),3):
+        rd=lambda ls:{int(m[1] or "0",16) for l in ls if "vgather" not in l and not re.search(r",\s*(0x[0-9a-f]+)?\(%rsp\)\s*(#.*)?$",l) and "leaq" not in l and (m:=re.search(r"(?:0x([0-9a-f]+))?\(%rsp\)",l))}
+        end=next((j for j in range(g[i+2],len(k)) if "vmovmskpd" in k[j]),len(k)); beg=max([j for j in range(g[i]) if re.search(r"\sj[a-z]+\s",k[j])],default=0)
+        c=(rd(k[g[i+2]:end]),rd(k[beg:g[i]]))
+        if best is None or sum(map(len,c))>sum(map(len,best)): best=c
+    # stack pointer at main: stand-in with the same path length
+    d=os.path.join(tmp,"d"*(len(exe)-len(tmp)-4)); os.makedirs(d,exist_ok=True); s=d+"/mr"; shutil.copy(mr,s); assert len(s)==len(exe)
+    M=Counter(int(subprocess.run([s],env={"CORVUS_EXPECT_TARGET":"AVX2","P":""},capture_output=True,text=True).stdout,16)&0xfff for _ in range(20)).most_common(1)[0][0]
+    r=sorted((int(x[0]),float(x[2])) for x in(q.split() for q in open(sweep)) if len(x)==5); lo=min(v for _,v in r)
+    print(f"== {lab}: frame 0x{frame:x}, slots read after gathers {[hex(x) for x in sorted(best[0])]}, before {[hex(x) for x in sorted(best[1])]}")
+    tag={}
+    for p,_ in r:
+        rsp=((M-p-above-pushes)&~31)-frame; slot=(0x7c0-rsp)&0xfff
+        tag[p]="A" if slot in best[0] else "B" if slot in best[1] else "."
+    print("predicted ","".join(tag[p] for p,_ in r)); print("measured  ","".join("#" if v>lo*1.25 else "+" if v>lo*1.08 else "." for _,v in r))
+    for t,n in(("A","after gathers"),("B","before gathers"),(".","not in window")):
+        q=sorted(v for p,v in r if tag[p]==t)
+        if q: print(f"  {n:15s} {len(q):3d} paddings, median {q[len(q)//2]:.2f} ns, range {q[0]:.2f}-{q[-1]:.2f}, slow {sum(v>lo*1.08 for v in q)}")

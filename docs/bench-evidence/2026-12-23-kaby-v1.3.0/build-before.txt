@@ -1,0 +1,178 @@
+-- The CXX compiler identification is AppleClang 15.0.0.15000100
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Warning at cmake/CompilerFloor.cmake:45 (message):
+  AppleClang 15.0.0.15000100 is below the supported floor (16.0, Xcode 16):
+  it builds, but is unsupported
+Call Stack (most recent call first):
+  cmake/CompilerFloor.cmake:58 (corvus_check_compiler_floor)
+  CMakeLists.txt:27 (corvus_check_compiler_floors)
+
+
+CMake Warning at cmake/CompilerFloor.cmake:102 (message):
+  This macOS host (Darwin 22.6.0) is below the supported floor (macOS 15.0):
+  it builds, but is unsupported
+Call Stack (most recent call first):
+  CMakeLists.txt:28 (corvus_check_macos_floor)
+
+
+-- corvus: using system Highway 1.4.0
+-- corvus: Highway include /usr/local/include is implicit for this compiler; passing -isystem explicitly so its headers stay system headers (#62)
+-- Found Python3: /usr/local/Frameworks/Python.framework/Versions/3.15/bin/python3.15 (found version "3.15.3") found components: Interpreter
+-- corvus: tools/ absent (release tarball); the claims_check test is skipped
+-- Configuring done (3.6s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/wolfman/corvus-v130/before/build
+[1/150] Building CXX object CMakeFiles/corvus.dir/src/erf_data.cpp.o
+[2/150] Building CXX object CMakeFiles/corvus.dir/src/exp_dd_data.cpp.o
+[3/150] Building CXX object CMakeFiles/corvus.dir/src/erf.cpp.o
+[4/150] Building CXX object CMakeFiles/corvus.dir/src/digamma.cpp.o
+[5/150] Building CXX object CMakeFiles/corvus.dir/src/bessel.cpp.o
+[6/150] Building CXX object CMakeFiles/corvus.dir/src/log_dd_data.cpp.o
+[7/150] Building CXX object CMakeFiles/corvus.dir/src/exp.cpp.o
+[8/150] Building CXX object CMakeFiles/corvus.dir/src/erfc.cpp.o
+[9/150] Building CXX object CMakeFiles/corvus.dir/src/trig_ph_data.cpp.o
+[10/150] Building CXX object CMakeFiles/corvus.dir/src/target.cpp.o
+[11/150] Building CXX object tests/CMakeFiles/hunt_probe.dir/hunt_probe.cpp.o
+[12/150] Building CXX object tests/CMakeFiles/fp_guard_override.dir/fp_guard_probe.cpp.o
+[13/150] Building CXX object CMakeFiles/corvus.dir/src/erfinv.cpp.o
+[14/150] Building CXX object CMakeFiles/corvus.dir/src/trig.cpp.o
+[15/150] Building CXX object CMakeFiles/corvus.dir/src/trigamma.cpp.o
+[16/150] Building CXX object CMakeFiles/corvus.dir/src/log.cpp.o
+[17/150] Building CXX object tests/CMakeFiles/bench_erf.dir/bench_erf.cpp.o
+[18/150] Building CXX object tests/CMakeFiles/test_erf.dir/test_erf.cpp.o
+[19/150] Building CXX object tests/CMakeFiles/test_erfc.dir/test_erfc.cpp.o
+[20/150] Building CXX object tests/CMakeFiles/test_exp_dd.dir/test_exp_dd.cpp.o
+[21/150] Building CXX object tests/CMakeFiles/test_erf_ulp.dir/test_erf_ulp.cpp.o
+[22/150] Building CXX object tests/CMakeFiles/test_log_dd.dir/test_log_dd.cpp.o
+[23/150] Building CXX object CMakeFiles/corvus.dir/src/lgamma.cpp.o
+[24/150] Building CXX object tests/CMakeFiles/bench_erfc.dir/bench_erfc.cpp.o
+[25/150] Building CXX object tests/CMakeFiles/test_lgamma.dir/test_lgamma.cpp.o
+[26/150] Building CXX object tests/CMakeFiles/bench_lgamma.dir/bench_lgamma.cpp.o
+[27/150] Building CXX object tests/CMakeFiles/test_erfc_ulp.dir/test_erfc_ulp.cpp.o
+[28/150] Building CXX object tests/CMakeFiles/test_lgamma_ulp.dir/test_lgamma_ulp.cpp.o
+[29/150] Building CXX object tests/CMakeFiles/test_erfinv.dir/test_erfinv.cpp.o
+[30/150] Building CXX object tests/CMakeFiles/bench_erfinv.dir/bench_erfinv.cpp.o
+[31/150] Building CXX object tests/CMakeFiles/test_erfinv_ulp.dir/test_erfinv_ulp.cpp.o
+[32/150] Building CXX object tests/CMakeFiles/test_gamma.dir/test_gamma.cpp.o
+[33/150] Building CXX object tests/CMakeFiles/test_dd_special.dir/test_dd_special.cpp.o
+[34/150] Building CXX object tests/CMakeFiles/bench_gamma.dir/bench_gamma.cpp.o
+[35/150] Building CXX object tests/CMakeFiles/test_gamma_ulp.dir/test_gamma_ulp.cpp.o
+[36/150] Building CXX object tests/CMakeFiles/bench_beta.dir/bench_beta.cpp.o
+[37/150] Building CXX object tests/CMakeFiles/test_beta_smoke.dir/test_beta_smoke.cpp.o
+[38/150] Building CXX object tests/CMakeFiles/test_digamma_smoke.dir/test_digamma_smoke.cpp.o
+[39/150] Building CXX object tests/CMakeFiles/test_beta_ulp.dir/test_beta_ulp.cpp.o
+[40/150] Building CXX object tests/CMakeFiles/bench_digamma.dir/bench_digamma.cpp.o
+[41/150] Building CXX object tests/CMakeFiles/test_digamma_ulp.dir/test_digamma_ulp.cpp.o
+[42/150] Building CXX object tests/CMakeFiles/test_trigamma_smoke.dir/test_trigamma_smoke.cpp.o
+[43/150] Building CXX object tests/CMakeFiles/bench_trigamma.dir/bench_trigamma.cpp.o
+[44/150] Building CXX object tests/CMakeFiles/test_gammainv_smoke.dir/test_gammainv_smoke.cpp.o
+[45/150] Building CXX object tests/CMakeFiles/test_trigamma_ulp.dir/test_trigamma_ulp.cpp.o
+[46/150] Building CXX object tests/CMakeFiles/bench_gammainv.dir/bench_gammainv.cpp.o
+[47/150] Building CXX object tests/CMakeFiles/test_gammainv_ulp.dir/test_gammainv_ulp.cpp.o
+[48/150] Building CXX object tests/CMakeFiles/bench_betainv.dir/bench_betainv.cpp.o
+[49/150] Building CXX object tests/CMakeFiles/test_betainv_smoke.dir/test_betainv_smoke.cpp.o
+[50/150] Building CXX object tests/CMakeFiles/test_bessel_smoke.dir/test_bessel_smoke.cpp.o
+[51/150] Building CXX object tests/CMakeFiles/test_betainv_ulp.dir/test_betainv_ulp.cpp.o
+[52/150] Building CXX object tests/CMakeFiles/bench_bessel.dir/bench_bessel.cpp.o
+[53/150] Building CXX object tests/CMakeFiles/bench_lbeta.dir/bench_lbeta.cpp.o
+[54/150] Building CXX object tests/CMakeFiles/test_bessel_ulp.dir/test_bessel_ulp.cpp.o
+[55/150] Building CXX object tests/CMakeFiles/test_lbeta_smoke.dir/test_lbeta_smoke.cpp.o
+[56/150] Building CXX object tests/CMakeFiles/test_lbeta_ulp.dir/test_lbeta_ulp.cpp.o
+[57/150] Building CXX object tests/CMakeFiles/bench_trig.dir/bench_trig.cpp.o
+[58/150] Building CXX object tests/CMakeFiles/test_trig_smoke.dir/test_trig_smoke.cpp.o
+[59/150] Building CXX object tests/CMakeFiles/test_trig_ulp.dir/test_trig_ulp.cpp.o
+[60/150] Building CXX object tests/CMakeFiles/test_exp_smoke.dir/test_exp_smoke.cpp.o
+[61/150] Building CXX object tests/CMakeFiles/bench_exp.dir/bench_exp.cpp.o
+[62/150] Building CXX object tests/CMakeFiles/test_exp_ulp.dir/test_exp_ulp.cpp.o
+[63/150] Building CXX object tests/CMakeFiles/bench_log.dir/bench_log.cpp.o
+[64/150] Building CXX object tests/CMakeFiles/test_log_smoke.dir/test_log_smoke.cpp.o
+[65/150] Building CXX object CMakeFiles/corvus.dir/src/gamma.cpp.o
+[66/150] Building CXX object tests/CMakeFiles/bench_lgamma_components.dir/bench_lgamma_components.cpp.o
+[67/150] Building CXX object tests/CMakeFiles/test_edge_paths.dir/test_edge_paths.cpp.o
+[68/150] Building CXX object tests/CMakeFiles/test_log_ulp.dir/test_log_ulp.cpp.o
+[69/150] Building CXX object tests/CMakeFiles/test_target_limit.dir/test_target_limit.cpp.o
+[70/150] Building CXX object tests/CMakeFiles/test_masked_const.dir/test_masked_const.cpp.o
+[71/150] Building CXX object tests/CMakeFiles/bench_span1.dir/bench_span1.cpp.o
+[72/150] Building CXX object tests/CMakeFiles/bench_cold.dir/bench_cold.cpp.o
+[73/150] Building CXX object examples/CMakeFiles/normal_distribution.dir/normal_distribution.cpp.o
+[74/150] Building CXX object examples/CMakeFiles/chi_squared_test.dir/chi_squared_test.cpp.o
+[75/150] Building CXX object tests/CMakeFiles/test_guards.dir/test_guards.cpp.o
+[76/150] Building CXX object examples/CMakeFiles/gamma_mle_fit.dir/gamma_mle_fit.cpp.o
+[77/150] Building CXX object tests/CMakeFiles/test_span1.dir/test_span1.cpp.o
+[78/150] Linking CXX executable tests/fp_guard_override
+[79/150] Building CXX object examples/CMakeFiles/students_t.dir/students_t.cpp.o
+[80/150] Building CXX object examples/CMakeFiles/von_mises_density.dir/von_mises_density.cpp.o
+[81/150] Building CXX object examples/CMakeFiles/log_space_counting.dir/log_space_counting.cpp.o
+[82/150] Building CXX object CMakeFiles/corvus.dir/src/gammainv.cpp.o
+[83/150] Building CXX object CMakeFiles/corvus.dir/src/betainv.cpp.o
+[84/150] Building CXX object CMakeFiles/corvus.dir/src/beta.cpp.o
+[85/150] Linking CXX static library libcorvus.a
+[86/150] Linking CXX executable tests/test_exp_dd
+[87/150] Linking CXX executable tests/test_dd_special
+[88/150] Linking CXX executable tests/test_erf
+[89/150] Linking CXX executable tests/test_log_dd
+[90/150] Linking CXX executable tests/hunt_probe
+[91/150] Linking CXX executable tests/test_erf_ulp
+[92/150] Linking CXX executable tests/test_erfc
+[93/150] Linking CXX executable tests/test_erfc_ulp
+[94/150] Linking CXX executable tests/test_lgamma
+[95/150] Linking CXX executable tests/bench_erfc
+[96/150] Linking CXX executable tests/bench_erf
+[97/150] Linking CXX executable tests/test_lgamma_ulp
+[98/150] Linking CXX executable tests/test_erfinv
+[99/150] Linking CXX executable tests/bench_lgamma
+[100/150] Linking CXX executable tests/test_erfinv_ulp
+[101/150] Linking CXX executable tests/bench_lgamma_components
+[102/150] Linking CXX executable tests/test_gamma
+[103/150] Linking CXX executable tests/bench_erfinv
+[104/150] Linking CXX executable tests/bench_gamma
+[105/150] Linking CXX executable tests/test_beta_ulp
+[106/150] Linking CXX executable tests/test_beta_smoke
+[107/150] Linking CXX executable tests/test_digamma_ulp
+[108/150] Linking CXX executable tests/bench_beta
+[109/150] Linking CXX executable tests/test_gamma_ulp
+[110/150] Linking CXX executable tests/test_digamma_smoke
+[111/150] Linking CXX executable tests/test_trigamma_smoke
+[112/150] Linking CXX executable tests/test_trigamma_ulp
+[113/150] Linking CXX executable tests/bench_digamma
+[114/150] Linking CXX executable tests/bench_trigamma
+[115/150] Linking CXX executable tests/test_betainv_smoke
+[116/150] Linking CXX executable tests/test_gammainv_smoke
+[117/150] Linking CXX executable tests/test_gammainv_ulp
+[118/150] Linking CXX executable tests/test_betainv_ulp
+[119/150] Linking CXX executable tests/bench_betainv
+[120/150] Linking CXX executable tests/test_bessel_ulp
+[121/150] Linking CXX executable tests/test_lbeta_smoke
+[122/150] Linking CXX executable tests/test_bessel_smoke
+[123/150] Linking CXX executable tests/bench_gammainv
+[124/150] Linking CXX executable tests/test_exp_smoke
+[125/150] Linking CXX executable tests/test_trig_smoke
+[126/150] Linking CXX executable tests/bench_lbeta
+[127/150] Linking CXX executable tests/test_lbeta_ulp
+[128/150] Linking CXX executable tests/bench_trig
+[129/150] Linking CXX executable tests/bench_bessel
+[130/150] Linking CXX executable tests/test_log_smoke
+[131/150] Linking CXX executable tests/bench_exp
+[132/150] Linking CXX executable tests/test_exp_ulp
+[133/150] Linking CXX executable tests/test_trig_ulp
+[134/150] Linking CXX executable tests/test_log_ulp
+[135/150] Linking CXX executable tests/test_guards
+[136/150] Linking CXX executable tests/bench_log
+[137/150] Linking CXX executable tests/test_target_limit
+[138/150] Linking CXX executable tests/test_span1
+[139/150] Linking CXX executable tests/test_edge_paths
+[140/150] Linking CXX executable tests/bench_span1
+[141/150] Linking CXX executable tests/test_masked_const
+[142/150] Linking CXX executable examples/chi_squared_test
+[143/150] Linking CXX executable examples/students_t
+[144/150] Linking CXX executable examples/normal_distribution
+[145/150] Linking CXX executable examples/gamma_mle_fit
+[146/150] Linking CXX executable tests/bench_cold
+[147/150] Linking CXX executable examples/log_space_counting
+[148/150] Linking CXX executable examples/von_mises_density
+[149/150] Building CXX object tests/CMakeFiles/bench_igamma_components.dir/bench_igamma_components.cpp.o
+[150/150] Linking CXX executable tests/bench_igamma_components

@@ -307,12 +307,6 @@ def r1_value_mp(a, b, x, dps, nmax=4000):
         mp.mp.dps = old
 
 
-def r2_value_mp(a, b, x, dps):
-    """CF value in the GIVEN orientation (caller picks orientation) --
-    thin wrapper on gb.small_val_via_cf's escalating self-convergence."""
-    return gb.small_val_via_cf(a, b, x, dps)
-
-
 def r3_value_mp(a, b, x, dps):
     """R3 Temme reconstruction: nu=ab/(a+b), p=a/c, zeta signed so that
     zeta>=0 <-> lambda>=0 <-> small_val=P (gb.r3_R_at's own convention).
@@ -791,13 +785,6 @@ def build_s1_correction(kreport, dps=45):
     print(f"    S1 correction table built: {S1_NZ}x{S1_NP} nodes, "
           f"K={kreport}, zeta in [-{float(S1_ZETA_MAX)},{float(S1_ZETA_MAX)}], "
           f"{time.time()-t0:.0f}s total", file=sys.stderr)
-
-
-def _s1_row_eval_mp(coef_row, zeta, p):
-    t = zeta / S1_ZETA_MAX
-    u = (p - S1_P_MID) / S1_P_HALF
-    row_vals = [gb._clenshaw(coef_row[n], u) for n in range(S1_NZ)]
-    return gb._clenshaw(row_vals, t)
 
 
 # double-precision Chebyshev-in-(zeta,p) rows, built once _S1_CHEB is

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Step 2's edge rows again with the fixed probe: --tiers=all, one process per
+# (build, function), 8 at a time; same rows, tiers and paths as one process.
+W=$HOME/corvus-v130-gcc; E=$W/evidence/gcc-checks; A=/home/wolfman/Development/corvus/tools/audit
+PY="$HOME/corvus-mpv/bin/python -B"; O=$W/byfn; mkdir -p $O
+for v in default fast; do cmake --build $W/audit-$v --target edge_probe > $E/rebuild-$v.txt 2>&1 & done; wait
+grep -c 'warning:' $E/rebuild-*.txt
+fns=$(cut -d' ' -f1 $W/edges.txt | sort -u)
+for f in beta_p_inv beta_q_inv $fns; do for v in default fast; do echo $v $f; done; done | awk '!s[$0]++' |
+  xargs -P 8 -L 1 bash -c '"$0/audit-$1/edge_probe" "$0/edges.txt" "$0/byfn/$1-$2.tsv" --tiers=all --fn=$2 > "$0/byfn/$1-$2.txt" 2>&1; echo $? > "$0/byfn/$1-$2.rc"' $W
+{
+for v in default fast; do
+  /bin/cat $O/$v-*.tsv > $W/all-$v.tsv; /bin/cat $O/$v-*.txt > $E/edge-all-$v.txt
+  echo "$v: $(/bin/ls $O/$v-*.rc | wc -l) functions, exits: $(sort $O/$v-*.rc | uniq -c | tr '\n' ' ')rows (3 tiers) $(awk '/TOTAL rows/{n+=$NF} END{print n}' $E/edge-all-$v.txt), mismatches $(awk '/TOTAL path/{n+=$NF} END{print n}' $E/edge-all-$v.txt), skipped tiers: $(grep -h skipped $E/edge-all-$v.txt | sort | uniq -c | awk '{print $3}' | tr '\n' ' ')"
+  $PY $A/hash_edges.py $W/edges.txt $W/all-$v.tsv > $E/hashes-$v.txt
+  $PY $A/hash_edges.py $W/edges.txt $W/all-$v.tsv --expect $A/z_edge_hashes.txt > $E/hash-$v-vs-z.txt; echo "$v against Z: exit $?, $(tail -1 $E/hash-$v-vs-z.txt)"
+done
+$PY $A/hash_edges.py $W/edges.txt $W/all-fast.tsv --expect $E/hashes-default.txt > $E/hash-fast-vs-default.txt; echo "fast against default: exit $?, $(tail -1 $E/hash-fast-vs-default.txt)"
+} | tee $E/edge-rows-rerun.txt

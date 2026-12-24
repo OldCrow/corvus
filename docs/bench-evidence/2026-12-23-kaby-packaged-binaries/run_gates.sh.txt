@@ -1,0 +1,28 @@
+#!/bin/sh
+# Run every packaged accuracy/behaviour gate on this machine, tier asserted,
+# one process per CPU. Not a timing run.
+# usage: ./run_gates.sh <version dir> [tier] [out dir]
+#   ./run_gates.sh v1.3.0            # tier AVX2, reports in results-v1.3.0/
+# One report per gate; exit 1 if any gate fails. gates.txt is the list ctest
+# ran on K, less the entries that need a source tree or a compiler.
+set -u
+cd "$(dirname "$0")" || exit 2
+V=${1:?usage: ./run_gates.sh <version dir> [tier] [out dir]}; V=${V%/}
+TIER=${2:-AVX2}; OUT=${3:-results-$V}
+[ -f "$V/gates.txt" ] || { echo "no $V/gates.txt"; exit 2; }
+mkdir -p "$OUT" || exit 2; OUT=$(cd "$OUT" && pwd); export OUT
+/bin/rm -f "$OUT"/*.txt "$OUT"/*.rc
+export CORVUS_EXPECT_TARGET="$TIER"
+cd "$V" || exit 2
+# Each line is "name exe args...", all space-free, so xargs passes it as words.
+xargs -P "${JOBS:-$(getconf _NPROCESSORS_ONLN)}" -L 1 sh -c '
+  name=$1; exe=$2; shift 2
+  "./$exe" "$@" > "$OUT/$name.txt" 2>&1 < /dev/null; echo $? > "$OUT/$name.rc"' sh < gates.txt
+n=0; bad=0
+while read -r name rest; do
+  n=$((n+1)); rc=$(cat "$OUT/$name.rc" 2>/dev/null)
+  [ "$rc" = 0 ] || { bad=$((bad+1)); echo "FAIL $name (exit ${rc:-none})"; }
+done < gates.txt
+/bin/rm -f "$OUT"/*.rc
+echo "$V $TIER: $n gates, $bad failed; reports in $OUT"
+[ $n -gt 0 ] && [ $bad -eq 0 ]

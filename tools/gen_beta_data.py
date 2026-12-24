@@ -490,7 +490,6 @@ GAMMA_LIM_JS = [36, 40, 42, 44, 46, 48, 50, 52, 55, 60, 65, 70, 80, 100, 120,
 # RESOLUTION near where the two frontiers meet (~j=55-60, see below) -- the
 # required points are all still present and still individually reported.
 GAMMA_LIM_ALPHAS = [mp.mpf("0.05"), mp.mpf("0.25"), mp.mpf(1)]
-GAMMA_LIM_BXIS_FULL = [8, 20, 50, 200, 800]  # design's literal set
 GAMMA_LIM_BXIS_R2 = [20, 50, 200, 800]  # excludes bxi=8=B1 (R1's own box edge)
 # SLICE-RANGE points (#54 defect 2): the slice serves s far beyond the tiny
 # alphas above -- up to the largest s whose off-band small side is still

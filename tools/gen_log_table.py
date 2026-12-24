@@ -37,7 +37,6 @@ Usage:
     python3 tools/gen_log_table.py > src/log_dd_data.inc
 """
 
-import struct
 import sys
 
 import mpmath as mp

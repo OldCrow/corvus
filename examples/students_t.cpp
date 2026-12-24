@@ -98,17 +98,13 @@ int main() {
     // and x = 1 - 0.9025 = 0.0975, exactly representable. If beta_p_inv is
     // right, it returns that number and not merely something near it.
     // -----------------------------------------------------------------------
-    constexpr std::array<double, 1> kA1{1.0};
-    constexpr std::array<double, 1> kB1{0.5};
-    constexpr std::array<double, 1> kP1{0.05};
-    std::array<double, 1> x_exact{};
-    corvus::beta_p_inv(kA1, kB1, kP1, x_exact);
+    const double x_exact = corvus::beta_p_inv(1.0, 0.5, 0.05);
 
     std::cout << std::scientific << std::setprecision(17);
     std::cout << "  exact anchor, nu = 2:\n";
-    std::cout << "    beta_p_inv(1, 1/2, 0.05) = " << x_exact[0] << "\n";
+    std::cout << "    beta_p_inv(1, 1/2, 0.05) = " << x_exact << "\n";
     std::cout << "    closed form 1 - 0.95^2   = " << 0.0975 << "\n";
-    if (!close_enough(x_exact[0], 0.0975, 2.3e-16)) {
+    if (!close_enough(x_exact, 0.0975, 2.3e-16)) {
         std::cerr << "the nu = 2 anchor missed its closed form\n";
         ok = false;
     }

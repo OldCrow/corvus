@@ -1,0 +1,15 @@
+corvus active SIMD target: AVX2
+ns per value                     batch     array     local
+erfinv  [-0.5, 0.5]                8.5      40.0      41.1
+erfinv  [-0.999, 0.999]           39.1      88.1      89.3
+erfcinv [0.5, 1.5]                 8.4      39.7      41.0
+erfcinv (0, 2) (probit)           38.0      87.2      86.3
+erf     [-3, 3]                    6.0      25.9      27.0
+lgamma  [1, 21]                   41.0      85.4      86.9
+exp     [-20, 20]                  6.0      28.8      29.6
+
+ns per CALL, span in place         n=1       n=2       n=3       n=4       n=7
+erfinv  [-0.5, 0.5]               50.7      61.0      62.9      69.2      98.1
+erfcinv (0, 2) (probit)           90.8     147.1     166.4     183.4     323.5
+erf     [-3, 3]                   30.5      34.5      37.8      42.0      64.4
+exp     [-20, 20]                 33.2      36.6      40.8      41.6      69.2

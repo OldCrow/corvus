@@ -1,0 +1,10 @@
+corvus active SIMD target: AVX2
+         n   fn   corvus ns/el     libm ns/el    speedup
+      1000  cos           3.01          13.88      4.61x
+      1000  sin           3.10          12.01      3.87x
+     10000  cos           2.97          21.41      7.21x
+     10000  sin           2.89          20.35      7.05x
+    100000  cos           2.82          20.13      7.14x
+    100000  sin           2.75          21.40      7.77x
+   1000000  cos           2.93          20.67      7.06x
+   1000000  sin           3.15          20.84      6.61x

@@ -1,0 +1,53 @@
+Intel(R) Core(TM) i7-7820HQ CPU @ 2.90GHz
+MacBookPro14,3
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=6553699)	82%; charging; 1:05 remaining present: true
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+2026-12-23 21:32:56 -0500 CPU Power notify
+	CPU_Scheduler_Limit 	= 100
+	CPU_Available_CPUs 	= 8
+	CPU_Speed_Limit 	= 100
+9df62da02eba9fe11f1c679805383e6c9b53b6163ae9e445cc1c7049d2f80392  v1.2.1/tests/bench_bessel
+9718f6b5f5d85334dae79a30e6b74234171badda7a906065942b156527623035  v1.2.1/tests/bench_beta
+228787982ec9b17c914a9cda6c632df43e054f0f48ae2f3e059166b9f6b4699e  v1.2.1/tests/bench_betainv
+cd77876e8c49ee2762b7b906ad19550a0d293562e818bb783b360f91cffca6c0  v1.2.1/tests/bench_cold
+b28e97587014f7394b8b394a65f04fe2dba848855169841b73cacf8a9a6e03a0  v1.2.1/tests/bench_digamma
+df66ef2fe2608840d05f4f581cd20b7af1b96409af129d796bbb7904b75aa1a6  v1.2.1/tests/bench_erf
+d1b53655aebf560d077358e95df6bdb8169430bc124049af1023b648c16c5d99  v1.2.1/tests/bench_erfc
+029fe514f335be96bc7525ee3e3dbe9c8588512ff1e65f2955ab08812d9eec50  v1.2.1/tests/bench_erfinv
+2a362e66e31b908e2f97cfae5adc9685dc3d11c015ceaa110c1db67f6a2b5016  v1.2.1/tests/bench_exp
+c30f4f6605166d9bd39689d58c04a5822cb40ce86f6c6b910bba5c9e269fd648  v1.2.1/tests/bench_gamma
+632d744ee44a94716d72a273734b07750577bfba724ed9ebdb227bb7360ef473  v1.2.1/tests/bench_gammainv
+331e3839abff26ac46614fdc100551c324639a4a833fc0d35ba6f8afdceaa718  v1.2.1/tests/bench_igamma_components
+f108e65f8e97a3420e1bc59324666292a7cf747bee90bac76ce9d82fe31c01a4  v1.2.1/tests/bench_lbeta
+d739d8121340bb91c6b740ec79f65e4f1a25fd24e0124d7a31bf3f8a404c8b59  v1.2.1/tests/bench_lgamma
+f1991e5f0510c9b60ca7c0847c36ac5a1b86c29a281f3086a3af85928cc08146  v1.2.1/tests/bench_lgamma_components
+9b189aa960f3c9c1ccae60550a6d967a0da060547fb8045f57903057ae7840d0  v1.2.1/tests/bench_log
+071120bbaf74f4cc6444cb578dbcd27f822d802c93b41f52d3d59f052890da62  v1.2.1/tests/bench_span1
+44ce7dbd989db388e28f0e13de52f064db92229c7496a3cf71bb926b21ebcd2e  v1.2.1/tests/bench_trig
+1c2d40af66fd6d7003215a13f97bf58db39fcc5c991744821e187c192f6d215b  v1.2.1/tests/bench_trigamma
+84554bbc8cf3c3d5c893df6c148b97a906987e8fcd030849f436024b7dbbd219  v1.3.0/tests/bench_bessel
+41101c7897ab095fd486c0980276e42e29238edd256013703b633d03ff424a4a  v1.3.0/tests/bench_beta
+5d730f7aa3def2e86357f3d09ac133fce2d6fdc7e13787a5255d8631dc46bedc  v1.3.0/tests/bench_betainv
+b526d1306c45dada740dd4992600ee578c78d10c643073f8c04a4aeb3eeb1712  v1.3.0/tests/bench_cold
+dd4246bde053f26070d07b92cf470a7aa2210a68e079dccc0d90e633002fa593  v1.3.0/tests/bench_digamma
+bda1d1a52152536531c6dad553c79021372d81ace46d391707b4f2ba68937602  v1.3.0/tests/bench_erf
+1aa079b826fd7939a63ced26fe4187d945b0ff33910ed905a3b62b6776d6c7eb  v1.3.0/tests/bench_erfc
+0c12008721a035cf7cbbb2f93d39299b239806c6aaf84d0a9f3bceba7a20afc9  v1.3.0/tests/bench_erfinv
+287679e1d9caa2af89f312992cbed53f7e477cd7bb482e860c453377febec0f0  v1.3.0/tests/bench_exp
+185d0b22da02d7221e0ce0e01ee9be17bd1794e88e839238977f0297431f8d48  v1.3.0/tests/bench_gamma
+123cc98cd743912b5071d015bb95845a4195b614d36344dc66e2effb22b9390e  v1.3.0/tests/bench_gammainv
+20cf0dff8e327937c7a939151045ea80ea4343c8183aebffcf0038fb380a28db  v1.3.0/tests/bench_igamma_components
+75658afe452cb96f1f567bce376209402f34c28bb83a5ebe44818f1b45fe9c69  v1.3.0/tests/bench_lbeta
+7ad5248866d8c00367c44dbdbd3ff62c9318384c37ec2f49ba2facce0203b85f  v1.3.0/tests/bench_lgamma
+0852d04760bae33cfa86c57a7e4c45258ec600574ee9516a9fae57ae0540ddb2  v1.3.0/tests/bench_lgamma_components
+03b5139dcaa01797a53c088a02826533a976abcc8b240fe5e024065cd6d0addb  v1.3.0/tests/bench_log
+ee1620506b335e7dbb0eebac76647098a9227fa4977610015b4db9972e25760f  v1.3.0/tests/bench_span1
+f031d7c177afefde2a28a548ff4f09b8618dab0ed1720f19a01cb4fb88397283  v1.3.0/tests/bench_trig
+4e0afd36611eca010ee1b095417db8d5eed0be74bcbc328c04accda10dbdf632  v1.3.0/tests/bench_trigamma
+77bd92b58d23cfa133281a796a1193644c530cbe
+e520e357627a404877079857aa9aa0a0b091add2

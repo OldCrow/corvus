@@ -1,0 +1,25 @@
+start 2026-12-23T17:37:39 HEAD 878a53d8d8992d38a77d6796bd632c913ac0f5b3
+AVX3 configure=0 build=0 warnings=0 2026-12-23T17:42:21
+AVX3_DL configure=0 build=0 warnings=0 2026-12-23T17:42:26
+AVX3_ZEN4 configure=0 build=0 warnings=0 2026-12-23T17:42:56
+SSE4 configure=0 build=0 warnings=0 2026-12-23T17:46:30
+AVX2 configure=0 build=0 warnings=0 2026-12-23T17:46:33
+SSSE3 configure=0 build=0 warnings=0 2026-12-23T17:46:51
+SSE2 configure=0 build=0 warnings=0 2026-12-23T17:48:58
+AVX3_ZEN4 ctest exit=0 100% tests passed out of 44
+AVX3_DL ctest exit=0 100% tests passed out of 44
+AVX3 ctest exit=0 100% tests passed out of 44
+AVX2 ctest exit=0 100% tests passed out of 44
+SSE4 ctest exit=0 100% tests passed out of 44
+SSSE3 ctest exit=0 100% tests passed out of 44
+SSE2 ctest exit=0 100% tests passed out of 44
+AVX3_ZEN4 target_limit exit=0; fp_env exit=0
+AVX3_DL target_limit exit=0; fp_env exit=0
+AVX3 target_limit exit=0; fp_env exit=0
+AVX2 target_limit exit=0; fp_env exit=0
+SSE4 target_limit exit=0; fp_env exit=0
+SSSE3 target_limit exit=0; fp_env exit=0
+SSE2 target_limit exit=0; fp_env exit=0
+end 2026-12-23T17:53:48
+
+[exited with code 0]

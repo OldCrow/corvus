@@ -1,0 +1,26 @@
+corvus active SIMD target: AVX3_DL
+trigamma_reference.txt: 18837 rows gated in 57 strata, 0 deferred
+pos (0,1)            n=  2956  max ULP=  1 (gate 1)  not-CR: 1 (0.03%)  worst x=0.97326368977324929
+BOUND trigamma|pos (0,1)|ulp|1
+PIN trigamma|pos (0,1)|fma|0.502187|1.25
+  real pos (0,1)                        max=0.5022  contract 1.25  pin 0.53
+pos zone [1,2)       n=  3518  max ULP=  1 (gate 1)  not-CR: 22 (0.63%)  worst x=1.9807517429088732
+BOUND trigamma|pos zone [1,2)|ulp|1
+PIN trigamma|pos zone [1,2)|fma|0.520484|1.25
+  real pos zone [1,2)                   max=0.5205  contract 1.25  pin 0.55
+pos walk [2,8)       n=  3206  max ULP=  1 (gate 1)  not-CR: 100 (3.12%)  worst x=7.2439255027438296
+BOUND trigamma|pos walk [2,8)|ulp|1
+PIN trigamma|pos walk [2,8)|fma|0.788267|1.25
+  real pos walk [2,8)                   max=0.7883  contract 1.25  pin 0.81
+pos asym [8,inf)     n=  2842  max ULP=  1 (gate 1)  not-CR: 6 (0.21%)  worst x=8.0000000000000124
+BOUND trigamma|pos asym [8,inf)|ulp|1
+PIN trigamma|pos asym [8,inf)|fma|0.560693|1.25
+  real pos asym [8,inf)                 max=0.5607  contract 1.25  pin 0.59
+  ... [8,2^89)       n=   478  max ULP=  1 (report only)  not-CR: 6 (1.26%)  worst x=8.0000000000000124
+  ... [2^89,inf)     n=  2364  max ULP=  0 (report only)  not-CR: 0 (0.00%)  worst x=0
+negative             n=  6315  max ULP=  1 (gate 1)  not-CR: 15 (0.24%)  worst x=-27.23074499997205
+BOUND trigamma|negative|ulp|1
+PIN trigamma|negative|fma|0.507269|1.25
+  real negative                         max=0.5073  contract 1.25  pin 0.53
+PASS: all regions within gates
+

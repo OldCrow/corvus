@@ -1,0 +1,2 @@
+native active target: NEON
+FAIL: limit_target(NEON_WITHOUT_AES) refused or not in effect (NEON)

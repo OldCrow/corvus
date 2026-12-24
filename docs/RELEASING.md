@@ -1,7 +1,11 @@
 # Release Checklist
 
-Maintainer ritual for tagging a corvus release. Work top to bottom; a
-failed step stops the release until fixed.
+These are the maintainer notes for tagging a corvus release. Work from top to
+bottom. A failed step stops the release until it is fixed.
+
+The checklist is written for people. A coding agent can also follow it, through
+the reading map in [AGENTS.md](../AGENTS.md), but a maintainer approves the merge,
+the tag and the release, and signs the tag.
 
 ## Preconditions
 
@@ -11,8 +15,8 @@ failed step stops the release until fixed.
 3. The validation matrix in [ACCURACY.md](ACCURACY.md) is current:
    every cell either validated or explicitly marked open, and no open
    cell contradicts a bound the release notes will claim.
-4. [PERFORMANCE.md](PERFORMANCE.md) status headers reflect what has
-   and has not been reproduced.
+4. [PERFORMANCE.md](PERFORMANCE.md) says which version each table was
+   measured at, and its text matches what later releases changed.
 5. [PLAN.md](../PLAN.md) holds live state only: finished rows collapsed to
    one line, superseded status blocks and closed issues' working notes cut
    (issues, commit messages and git history keep them). Keep the
@@ -56,9 +60,10 @@ failed step stops the release until fixed.
     `export-ignore` in `.gitattributes` keeps contributor and
     maintainer files (agent and plan files, CI, `tools/`, maintainer
     docs, bench evidence) in the repo only. A new top-level file or
-    doc gets classified there in the change that adds it. CI's Linux
+    doc is classified in the change that adds it: there, or in the
+    checker's `SHIPPED` list if consumers need it. CI's Linux
     job extracts an archive, runs `tools/check_release_tarball.py` on it
-    (no repo-only path present, no Markdown link to an unshipped file)
+    (nothing unlisted present, no Markdown link to an unshipped file)
     and builds and tests it, so a green run on the tagged commit covers
     this. Read the listing with `git archive HEAD | tar -t` before
     tagging all the same. Release

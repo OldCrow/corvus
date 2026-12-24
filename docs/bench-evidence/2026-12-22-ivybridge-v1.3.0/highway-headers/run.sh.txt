@@ -1,0 +1,24 @@
+#!/bin/bash
+# #140 on Linux Clang (machine I): rebuild step 1's clang 18 SSE4 tree at HEAD,
+# compare the library objects with the previous build's, run the full ctest.
+set -u
+R=/home/wolfman/Development/corvus; B=$HOME/corvus-v130-clang/new-SSE4
+E=$HOME/corvus-v130-limit/hwy140
+cd "$R" || exit 2
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "local changes"; exit 2; }
+git merge-base --is-ancestor e33ecb7 HEAD || { echo "HEAD lacks #140"; exit 2; }
+objs() { (cd "$B" && find CMakeFiles/corvus.dir -name '*.o' | LC_ALL=C sort | xargs sha256sum); }
+echo "corvus $(git rev-parse --short HEAD); $(uname -srm); start $(date)"
+[ -e "$E/objects-before.txt" ] || objs > "$E/objects-before.txt"
+touch "$E/start"
+{ cmake -S "$R" -B "$B" && cmake --build "$B"; } > "$E/build.txt" 2>&1; b=$?
+echo "build exit $b, warnings $(grep -ci 'warning' "$E/build.txt")"
+objs > "$E/objects-after.txt"
+echo "library objects: $(wc -l < "$E/objects-before.txt") before, $(wc -l < "$E/objects-after.txt") after, $(find "$B/CMakeFiles/corvus.dir" -name '*.o' -newer "$E/start" | wc -l) rebuilt, $(diff "$E/objects-before.txt" "$E/objects-after.txt" | grep -c '^>') differ"
+[ $b -eq 0 ] || { echo "RUN-DONE fail=1"; exit 1; }
+CORVUS_EXPECT_TARGET=SSE4 ctest --test-dir "$B" -j4 --output-on-failure > "$E/ctest.txt" 2>&1; x=$?
+grep 'CMAKE_CXX_COMPILER:\|CORVUS_WERROR:\|CMAKE_BUILD_TYPE:' "$B/CMakeCache.txt"
+echo "ctest exit $x: $(grep 'tests passed' "$E/ctest.txt")"
+grep 'hwy_headers\|target_limit' "$E/ctest.txt"
+echo "end $(date)"
+echo "RUN-DONE fail=$(( x != 0 ))"

@@ -1,0 +1,10 @@
+-- bench_erf
+K13 rip loads 61 pool pages ['0x10000a000'] IN WINDOW [('100005952', 'vpbroadcastq', '0x7c0', 'before first gather'), ('10000595f', 'vpbroadcastq', '0x7c8', 'before first gather'), ('100005c0b', 'vbroadcastsd', '0x7c0', 'after gather'), ('100005c1d', 'vbroadcastsd', '0x7c8', 'after gather'), ('1000060bb', 'vpbroadcastq', '0x7c0', 'after gather'), ('1000060c8', 'vpbroadcastq', '0x7c8', 'after gather')]
+K12 rip loads 61 pool pages ['0x10000a000'] IN WINDOW [('100006c56', 'vbroadcastsd', '0x7c8', 'after gather'), ('100006ec8', 'vbroadcastsd', '0x7c8', 'after gather'), ('1000073bf', 'vbroadcastsd', '0x7c8', 'after gather')]
+C13 rip loads 61 pool pages ['0x100007000', '0x100008000'] clear []
+C12 rip loads 61 pool pages ['0x100006000'] clear []
+-- bench_span1
+K13 rip loads 61 pool pages ['0x10005b000'] clear []
+K12 rip loads 61 pool pages ['0x100047000'] clear []
+C13 rip loads 61 pool pages ['0x100058000'] clear []
+C12 rip loads 61 pool pages ['0x100042000'] clear []

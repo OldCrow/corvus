@@ -1,0 +1,37 @@
+=== Apple clang version 15.0.0 (clang-1500.1.0.2.5); Darwin x86_64
+--- plain
+startup: main=0 new thread=0
+after main sets 0x8040: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x8040
+--- -ffast-math, compile and link
+startup: main=0 new thread=0
+after main sets 0x8040: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x8040
+--- -ffast-math, compile only
+startup: main=0 new thread=0
+after main sets 0x8040: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x8040
+--- -Ofast, compile and link
+startup: main=0 new thread=0
+after main sets 0x8040: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x8040
+--- plain program, shared library linked with -ffast-math
+startup: main=0 new thread=0
+after main sets 0x8040: new thread=0
+fesetenv(FE_DFL_ENV): 0, then fesetenv(saved): 0x8040
+--- cost, ns per iteration, three processes
+chain   no switch   same value     switch FTZ off once
+k=0           2.0          3.8        7.7          1.9
+k=4           4.1          4.6        7.2          4.1
+k=16         10.9         13.8       14.3         10.3
+k=40         45.9         46.3       47.7         45.9
+chain   no switch   same value     switch FTZ off once
+k=0           2.0          3.7        7.5          2.0
+k=4           4.2          4.8        7.4          4.2
+k=16         10.3         13.1       14.2         10.6
+k=40         45.9         45.1       47.8         45.9
+chain   no switch   same value     switch FTZ off once
+k=0           2.0          3.7        7.5          2.0
+k=4           4.2          4.8        7.4          4.2
+k=16         10.6         13.3       13.8         10.6
+k=40         45.9         46.3       47.7         45.9

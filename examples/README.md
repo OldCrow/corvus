@@ -36,10 +36,10 @@ when corvus is consumed via `add_subdirectory`.
 |---|---|---|
 | `normal_distribution` | CDF, quantile, and why the far tail needs the other identity | `erfc`, `erfcinv` |
 | `chi_squared_test` | critical values and p-values, and how subtraction goes wrong quietly before it goes wrong visibly | `gamma_p`, `gamma_q`, `gamma_p_inv` |
-| `gamma_mle_fit` | a batched Newton fit, and an accuracy floor that is arithmetic rather than a defect | `digamma`, `trigamma` |
+| `gamma_mle_fit` | a batched Newton fit, and an accuracy floor that is arithmetic rather than a defect | `digamma`, `trigamma`, `log` |
 | `students_t` | p-values and critical values, and significance far past anything a table lists | `beta_p`, `beta_p_inv` |
-| `von_mises_density` | working past the point I₀ overflows, and a ratio whose scalings cancel exactly | `i0`, `i1`, `i0e`, `i1e` |
-| `log_space_counting` | binomial coefficients and Beta normalisers, and a dedicated function beating a correct assembly | `lgamma`, `lbeta` |
+| `von_mises_density` | working past the point I₀ overflows, and a ratio whose scalings cancel exactly | `i0`, `i1`, `i0e`, `i1e`, `log`, `cos` |
+| `log_space_counting` | binomial coefficients and Beta normalisers, and a dedicated function beating a correct assembly | `lgamma`, `lbeta`, `log`, `exp` |
 
 ## Read this before concluding corvus is inaccurate
 
@@ -70,10 +70,12 @@ same lessons in runnable form.
 Beyond "here is the call", each example is built around a decision a user
 actually has to make:
 
-- **Batch, don't loop.** Every example calls corvus once for a whole span. The
+- **Batch, don't loop.** Every example hands corvus whole spans. The
   kernels dispatch to the widest SIMD target the CPU supports and handle the
-  ragged end themselves. Calling them one element at a time is correct
-  and pointless.
+  ragged end themselves. For a single value, such as the closed-form checks in
+  `gamma_mle_fit`, `students_t` and `log_space_counting`, use the scalar form:
+  `corvus::digamma(1.0)` returns the same bits as a span of one. In a loop
+  over an array it is correct and slow.
 - **Pick the formulation that computes the small quantity.** `1 - Phi(z)` and
   `0.5*erfc(z/sqrt2)` are the same function on paper and completely different
   in floating point. corvus's bounds are relative wherever possible, so

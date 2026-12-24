@@ -1,0 +1,351 @@
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  beta_p_inv   rows= 18816 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  beta_p_inv   rows= 18816 path mismatches=0
+tier SSE2: active_target() = SSE2
+  beta_p_inv   rows= 18816 path mismatches=0
+TOTAL rows evaluated: 56448
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  beta_p       rows= 18816 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  beta_p       rows= 18816 path mismatches=0
+tier SSE2: active_target() = SSE2
+  beta_p       rows= 18816 path mismatches=0
+TOTAL rows evaluated: 56448
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  beta_q_inv   rows= 18816 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  beta_q_inv   rows= 18816 path mismatches=0
+tier SSE2: active_target() = SSE2
+  beta_q_inv   rows= 18816 path mismatches=0
+TOTAL rows evaluated: 56448
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  beta_q       rows= 18816 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  beta_q       rows= 18816 path mismatches=0
+tier SSE2: active_target() = SSE2
+  beta_q       rows= 18816 path mismatches=0
+TOTAL rows evaluated: 56448
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  cos          rows=   333 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  cos          rows=   333 path mismatches=0
+tier SSE2: active_target() = SSE2
+  cos          rows=   333 path mismatches=0
+TOTAL rows evaluated: 999
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  digamma      rows=   463 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  digamma      rows=   463 path mismatches=0
+tier SSE2: active_target() = SSE2
+  digamma      rows=   463 path mismatches=0
+TOTAL rows evaluated: 1389
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  erfcinv      rows=   269 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  erfcinv      rows=   269 path mismatches=0
+tier SSE2: active_target() = SSE2
+  erfcinv      rows=   269 path mismatches=0
+TOTAL rows evaluated: 807
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  erfc         rows=   327 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  erfc         rows=   327 path mismatches=0
+tier SSE2: active_target() = SSE2
+  erfc         rows=   327 path mismatches=0
+TOTAL rows evaluated: 981
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  erfinv       rows=   239 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  erfinv       rows=   239 path mismatches=0
+tier SSE2: active_target() = SSE2
+  erfinv       rows=   239 path mismatches=0
+TOTAL rows evaluated: 717
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  erf          rows=   267 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  erf          rows=   267 path mismatches=0
+tier SSE2: active_target() = SSE2
+  erf          rows=   267 path mismatches=0
+TOTAL rows evaluated: 801
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  expm1        rows=   249 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  expm1        rows=   249 path mismatches=0
+tier SSE2: active_target() = SSE2
+  expm1        rows=   249 path mismatches=0
+TOTAL rows evaluated: 747
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  exp          rows=   281 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  exp          rows=   281 path mismatches=0
+tier SSE2: active_target() = SSE2
+  exp          rows=   281 path mismatches=0
+TOTAL rows evaluated: 843
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  gamma_p_inv  rows=  1189 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  gamma_p_inv  rows=  1189 path mismatches=0
+tier SSE2: active_target() = SSE2
+  gamma_p_inv  rows=  1189 path mismatches=0
+TOTAL rows evaluated: 3567
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  gamma_p      rows=  1486 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  gamma_p      rows=  1486 path mismatches=0
+tier SSE2: active_target() = SSE2
+  gamma_p      rows=  1486 path mismatches=0
+TOTAL rows evaluated: 4458
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  gamma_q_inv  rows=  1189 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  gamma_q_inv  rows=  1189 path mismatches=0
+tier SSE2: active_target() = SSE2
+  gamma_q_inv  rows=  1189 path mismatches=0
+TOTAL rows evaluated: 3567
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  gamma_q      rows=  1486 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  gamma_q      rows=  1486 path mismatches=0
+tier SSE2: active_target() = SSE2
+  gamma_q      rows=  1486 path mismatches=0
+TOTAL rows evaluated: 4458
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  i0e          rows=   329 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  i0e          rows=   329 path mismatches=0
+tier SSE2: active_target() = SSE2
+  i0e          rows=   329 path mismatches=0
+TOTAL rows evaluated: 987
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  i0           rows=   309 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  i0           rows=   309 path mismatches=0
+tier SSE2: active_target() = SSE2
+  i0           rows=   309 path mismatches=0
+TOTAL rows evaluated: 927
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  i1e          rows=   321 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  i1e          rows=   321 path mismatches=0
+tier SSE2: active_target() = SSE2
+  i1e          rows=   321 path mismatches=0
+TOTAL rows evaluated: 963
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  i1           rows=   301 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  i1           rows=   301 path mismatches=0
+tier SSE2: active_target() = SSE2
+  i1           rows=   301 path mismatches=0
+TOTAL rows evaluated: 903
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  lbeta        rows=  1681 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  lbeta        rows=  1681 path mismatches=0
+tier SSE2: active_target() = SSE2
+  lbeta        rows=  1681 path mismatches=0
+TOTAL rows evaluated: 5043
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  lgamma       rows=   521 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  lgamma       rows=   521 path mismatches=0
+tier SSE2: active_target() = SSE2
+  lgamma       rows=   521 path mismatches=0
+TOTAL rows evaluated: 1563
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  log1pmx      rows=   229 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  log1pmx      rows=   229 path mismatches=0
+tier SSE2: active_target() = SSE2
+  log1pmx      rows=   229 path mismatches=0
+TOTAL rows evaluated: 687
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  log1p        rows=   233 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  log1p        rows=   233 path mismatches=0
+tier SSE2: active_target() = SSE2
+  log1p        rows=   233 path mismatches=0
+TOTAL rows evaluated: 699
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  log          rows=   229 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  log          rows=   229 path mismatches=0
+tier SSE2: active_target() = SSE2
+  log          rows=   229 path mismatches=0
+TOTAL rows evaluated: 687
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  sin          rows=   333 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  sin          rows=   333 path mismatches=0
+tier SSE2: active_target() = SSE2
+  sin          rows=   333 path mismatches=0
+TOTAL rows evaluated: 999
+TOTAL path mismatches: 0
+native active target: SSE4
+tier AVX3_ZEN4: not supported by this CPU, skipped
+tier AVX3_DL: not supported by this CPU, skipped
+tier AVX3: not supported by this CPU, skipped
+tier AVX2: not supported by this CPU, skipped
+tier SSE4: active_target() = SSE4
+  trigamma     rows=   399 path mismatches=0
+tier SSSE3: active_target() = SSSE3
+  trigamma     rows=   399 path mismatches=0
+tier SSE2: active_target() = SSE2
+  trigamma     rows=   399 path mismatches=0
+TOTAL rows evaluated: 1197
+TOTAL path mismatches: 0
