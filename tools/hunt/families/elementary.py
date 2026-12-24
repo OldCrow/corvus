@@ -35,11 +35,6 @@ TIE_LOG1P_TINY = 2.0 ** -23
 TIE_EXPM1_EXP = 2.0 ** -11  # expm1 above the 2^-6 cut (corvus.h)
 
 
-def _f(v):
-    with mp.workdps(60):
-        return float(v)
-
-
 with mp.workdps(60):
     _EXP_OVER = float(mp.log(mpf(2) ** 1024 * (1 - mpf(2) ** -54)))  # exp(x) -> inf above
     _EXP_MINN = float(-1022 * mp.log(2))                              # exp(x) = 2^-1022

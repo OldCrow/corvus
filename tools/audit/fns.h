@@ -1,6 +1,4 @@
-// Shared scaffolding for the audit probes: the 27 public span functions and
-// runtime tier selection (hwy::SetSupportedTargetsForTest, confirmed with
-// corvus::active_target()).
+// Shared scaffolding for conc_probe: the 27 public span functions.
 #pragma once
 #include <corvus/corvus.h>
 
@@ -75,20 +73,5 @@ inline void Call(const Fn& f, const double* a, const double* b, const double* c,
     f.u2(S(a, n), S(b, n), O(out, n));
   else
     f.u3(S(a, n), S(b, n), S(c, n), O(out, n));
-}
-struct Tier {
-  int64_t bit;
-  const char* name;
-};
-inline const Tier kTiers[] = {
-    {HWY_AVX3_ZEN4, "AVX3_ZEN4"}, {HWY_AVX3_DL, "AVX3_DL"},
-    {HWY_AVX3, "AVX3"},           {HWY_AVX2, "AVX2"},
-    {HWY_SSE4, "SSE4"},           {HWY_SSSE3, "SSSE3"},
-    {HWY_SSE2, "SSE2"},
-};
-// Returns true when the tier is active after selection.
-inline bool SelectTier(const Tier& t) {
-  hwy::SetSupportedTargetsForTest(t.bit);
-  return std::strcmp(corvus::active_target(), t.name) == 0;
 }
 }  // namespace audit

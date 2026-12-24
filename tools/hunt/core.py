@@ -24,11 +24,10 @@ import math
 import multiprocessing as mp_
 import os
 import random
-import struct
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
@@ -36,7 +35,8 @@ import mpmath as mp
 from mpmath import mpf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-# Point-selection helpers are shared with the reference generators (#82 T3).
+# Point-selection helpers are shared with the reference generators (#82 T3);
+# the families import them from here.
 from refgen_common import (bits, from_bits, full_mantissa, log_uniform,  # noqa: E402,F401
                            neighbours, ordered, subnormal, cap_process_memory, worker_mb)
 

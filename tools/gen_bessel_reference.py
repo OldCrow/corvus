@@ -74,7 +74,7 @@ import time
 import mpmath as mp
 from mpmath import mpf
 
-from refgen_common import round_resolving_ties, round_to_double
+from refgen_common import round_resolving_ties
 
 SEED = 20260811
 

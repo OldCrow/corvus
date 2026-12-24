@@ -162,7 +162,6 @@ def emit_array_1d(name, vals, ncols=6):
 # target -- far more headroom than a*b+c for three doubles ever needs, so
 # round(mpf) here IS what op::MulAdd computes).
 # ============================================================================
-DPS_EXACT = 60
 
 
 def fma_d(a, b, c):
@@ -239,41 +238,6 @@ def horner_plain_sem(coeffs_desc, x, fused):
     for c in coeffs_desc[1:]:
         acc = _mafold(acc, x, c, fused)
     return acc
-
-
-def horner_dd_lead(coeffs_asc_hi, coeffs_asc_lo, klead, x):
-    """Mirrors src/erfinv-inl.h's ErfinvCentralDd: the lowest `klead`
-    coefficients folded in dd, the remainder collapsed to one plain-
-    double Horner pass first. Returns (hi, lo)."""
-    n = len(coeffs_asc_hi)
-    if klead == 0:
-        return horner_plain(list(reversed(coeffs_asc_hi)), x), 0.0
-    acc_hi, acc_lo = coeffs_asc_hi[klead - 1], coeffs_asc_lo[klead - 1]
-    if klead < n:
-        tail_desc = list(reversed(coeffs_asc_hi[klead:n]))
-        s = horner_plain(tail_desc, x)
-        exact = mp.mpf(acc_hi) + mp.mpf(acc_lo) + mp.mpf(mul_d(s, x))
-        acc_hi = float(exact)
-        acc_lo = float(exact - mp.mpf(acc_hi))
-    for k in range(klead - 2, -1, -1):
-        prod = (mp.mpf(acc_hi) + mp.mpf(acc_lo)) * mp.mpf(x)
-        exact = mp.mpf(coeffs_asc_hi[k]) + mp.mpf(coeffs_asc_lo[k]) + prod
-        acc_hi = float(exact)
-        acc_lo = float(exact - mp.mpf(acc_hi))
-    return acc_hi, acc_lo
-
-
-def exp_dd_sim(x_mpf, rel_noise_ulp, sign):
-    """Model exp_dd(x) (mantissa+exponent form): inject the documented
-    ~2^-70 relative budget as a worst-case perturbation rather than
-    assume the primitive exact."""
-    true = mp.exp(mp.mpf(x_mpf))
-    pert = true * (1 + sign * mp.mpf(rel_noise_ulp))
-    e = int(mp.floor(mp.log(pert, 2))) + 1
-    m = pert / mp.mpf(2) ** e
-    hi = float(m)
-    lo = float(m - mp.mpf(hi))
-    return hi, lo, e
 
 
 def ulp_distance_pos(true_val, got):

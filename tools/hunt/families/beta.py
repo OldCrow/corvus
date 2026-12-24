@@ -167,10 +167,6 @@ def bound_for(fn, a, b, x, v):
     return best
 
 
-def region_tag(a, b, x):
-    return route(a, b, x)[0][0]
-
-
 # ---- oracles -------------------------------------------------------------------
 def _oracle(fn):
     k = 0 if fn == "beta_p" else 1

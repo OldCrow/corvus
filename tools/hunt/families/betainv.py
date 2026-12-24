@@ -468,11 +468,6 @@ def _nu_r(r):
     return 1.0 / (1.0 / r["a"] + 1.0 / r["b"])
 
 
-def _p_of(r):
-    """The lower-tail target of a reference row (betainv_q files store q)."""
-    return 1.0 - r["s"] if r["file"].endswith("_q") else r["s"]
-
-
 def _tie(r):
     """|target - side(1/2)|; float first, the exact forward near the seam
     (the float approx_I cannot resolve 64 ulp of 9e-13)."""
