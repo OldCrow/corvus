@@ -1,0 +1,10 @@
+corvus active SIMD target: AVX2
+         n    fn   corvus ns/el     libm ns/el    speedup
+      1000   exp           7.75           5.34      0.69x
+      1000 expm1          10.28           7.95      0.77x
+     10000   exp           7.68           5.42      0.71x
+     10000 expm1          10.21           9.82      0.96x
+    100000   exp           7.72           5.31      0.69x
+    100000 expm1          10.29          10.01      0.97x
+   1000000   exp           7.52           5.70      0.76x
+   1000000 expm1          11.18          10.24      0.92x

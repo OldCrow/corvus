@@ -1,0 +1,27 @@
+#!/bin/bash
+# Times the packaged binaries on this machine. Waits for the screen
+# lock, settles, then 3 alternating rounds of v1.3.0 and v1.2.1.
+# Suspends and stops nothing. GATE=<percent> sets the ambient limit (8).
+# usage: time_binaries.sh <unpacked dir> <checkout>/tools/quiet_bench.sh <out>
+set -u
+K=$1; Q=$2; O=$3; mkdir -p "$O"
+caffeinate -is -w $$ &
+log() { echo "$(date '+%F %T') $*" | tee -a "$O/run.log"; }
+locked() { ioreg -n Root -d1 -a 2>/dev/null | grep -A1 'CGSSessionScreenIsLocked' | grep -q '<true/>'; }
+B="bench_erf bench_erfc bench_lgamma bench_erfinv bench_gamma bench_beta bench_digamma bench_trigamma bench_gammainv bench_betainv bench_bessel bench_lbeta bench_trig bench_exp bench_log bench_span1"
+log "waiting for the screen lock"
+i=0; until locked; do sleep 5; i=$((i+5)); [ $i -ge 3600 ] && { log "STOPPED: not locked within 60 min"; exit 5; }; done
+log "locked; settling 120 s"; sleep 120
+{ sysctl -n machdep.cpu.brand_string hw.model; sw_vers; pmset -g batt; pmset -g therm; (cd "$K" && shasum -a 256 v1.?.?/tests/bench_*); cat "$K"/v1.?.?/COMMIT; } > "$O/environment.txt" 2>&1
+fails=0
+for r in 1 2 3; do
+  if [ $((r % 2)) = 1 ]; then order="v1.3.0 v1.2.1"; else order="v1.2.1 v1.3.0"; fi
+  for v in $order; do
+    /bin/rm -rf "$K/$v/quiet_bench"
+    "$Q" -b "$K/$v" -t AVX2 -m "${GATE:-8}" -s 10 -w 10 $B > /dev/null 2>&1; rc=$?
+    /bin/cp -R "$K/$v/quiet_bench" "$O/r$r-$v"
+    log "r$r $v rc=$rc locked=$(locked && echo yes || echo no) $(pmset -g batt | head -1 | grep -o "'.*'") limit=$(pmset -g therm | awk '/CPU_Speed_Limit/{print $3}')"
+    [ $rc -eq 0 ] || fails=$((fails+1))
+  done
+done
+log "FINISHED, $fails of 6 passes not clean"

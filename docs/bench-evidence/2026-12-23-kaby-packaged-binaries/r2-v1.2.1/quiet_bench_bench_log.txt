@@ -1,0 +1,14 @@
+corvus active SIMD target: AVX2
+         n      fn   corvus ns/el     libm ns/el    speedup
+      1000     log           9.38           4.39      0.47x
+      1000   log1p          18.40           7.16      0.39x
+      1000 log1pmx          31.83           7.53      0.24x
+     10000     log           9.37           4.42      0.47x
+     10000   log1p          18.36           7.22      0.39x
+     10000 log1pmx          33.08           8.66      0.26x
+    100000     log          10.14           4.37      0.43x
+    100000   log1p          19.28           7.25      0.38x
+    100000 log1pmx          33.86          10.90      0.32x
+   1000000     log           9.74           4.54      0.47x
+   1000000   log1p          18.94           7.68      0.41x
+   1000000 log1pmx          35.55          10.58      0.30x

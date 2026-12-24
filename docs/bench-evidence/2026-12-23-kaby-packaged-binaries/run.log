@@ -1,0 +1,9 @@
+2026-12-23 21:30:46 waiting for the screen lock
+2026-12-23 21:30:56 locked; settling 120 s
+2026-12-23 21:37:25 r1 v1.3.0 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:41:53 r1 v1.2.1 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:46:14 r2 v1.2.1 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:50:35 r2 v1.3.0 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:54:56 r3 v1.3.0 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:59:17 r3 v1.2.1 rc=0 locked=yes 'AC Power' limit=100
+2026-12-23 21:59:17 FINISHED, 0 of 6 passes not clean

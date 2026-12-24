@@ -334,6 +334,11 @@ surface, not speed, after v1.2.1 (Milestones below).
   all 19 library objects byte-identical to `e520e35`'s, so no fleet
   accuracy or timing run is owed again. Clang on Linux is not in CI: I's
   owed `target_limit` run, as a full `ctest` after the merge, covers it.
+- Kaby Lake against Coffee Lake, same binaries [DERIVED 2026-12-23, K's
+  half; OPEN: C's]: K built v1.3.0 (`e520e35`) and v1.2.1 with a static
+  Highway and timed them, three passes each, to separate CPU from compiler
+  effects. `docs/bench-evidence/2026-12-23-kaby-packaged-binaries/`; optional,
+  the release does not wait for it.
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide

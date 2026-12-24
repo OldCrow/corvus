@@ -1,0 +1,25 @@
+v1.2.1: 283 cells, passes per cell [3]
+  bessel       24 cells  spread median   0.1%  max   5.8%
+  beta         12 cells  spread median   4.0%  max  16.3%
+  betainv      27 cells  spread median   2.6%  max  19.9%
+  digamma      10 cells  spread median   5.4%  max   5.4%
+  erf           8 cells  spread median   5.7%  max  14.7%
+  erfc         12 cells  spread median   4.6%  max  10.8%
+  erfinv       20 cells  spread median   5.5%  max   9.3%
+  exp          16 cells  spread median   5.4%  max  16.1%
+  gamma        16 cells  spread median   4.3%  max  13.8%
+  gammainv     21 cells  spread median   3.2%  max  12.9%
+  lbeta         4 cells  spread median  12.0%  max  14.4%
+  lgamma       20 cells  spread median   6.7%  max  34.1%
+  log          24 cells  spread median  10.8%  max  20.9%
+  span1        41 cells  spread median   0.4%  max  76.4%
+  trig         16 cells  spread median   9.2%  max  13.0%
+  trigamma     12 cells  spread median   5.6%  max  37.3%
+  >15%: betainv | betainv, deep-small closed form | 4001 | col 1 | [1314.24, 1078.21, 1185.89]
+  >15%: trigamma | trigamma, [2,8) down-walk | 4001 | col 1 | [63.28, 47.89, 45.43]
+  >15%: span1 | corvus active SIMD target | erf     [-3, 3] | col 1 | [63.5, 36.0, 36.0]
+  >15%: exp | corvus active SIMD target | 1000 expm1 | col 2 | [7.95, 6.84, 6.91]
+  >15%: lgamma | input range [0.01, 100] (mixed positive) | 10000 | col 2 | [26.44, 19.45, 20.51]
+  >15%: log | corvus active SIMD target | 100000 log1pmx | col 2 | [8.9, 10.9, 9.58]
+  >15%: log | corvus active SIMD target | 1000000 log1pmx | col 2 | [9.19, 10.58, 9.16]
+  >15%: beta | beta_p, R1 series | 4001 | col 2 | [2704.84, 2670.48, 3110.04]

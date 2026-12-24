@@ -94,3 +94,7 @@ over the loop without it (`switch` less `no switch`, k = 0, quiet run).
 `unattended.sh.txt` and `quiet.sh.txt` are the scripts for the two sittings,
 with their logs beside them. Some process names in the timing logs read
 `[user-app]`; nothing else is edited.
+
+A second K timing from the same day, `../2026-12-23-kaby-packaged-binaries/`,
+is a different build (static Highway) and the reference for Coffee Lake; it is
+not part of this validation.
