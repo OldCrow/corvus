@@ -437,8 +437,13 @@ CI adds `macos-floor` (macos-15, Xcode 16.0) and `windows-msvc-floor`
   mechanism inferred from on/off experiments. About 1,400 loads of the
   same shape remain in the AVX3_ZEN4 functions; `ErfcinvVec` and
   `Log1pVec` are changed. `tests/bench_cold.cpp` flags nothing on the
-  branch, which says only that this link exposes no such constant. A
-  static count per kernel is owed (v1.3.0).
+  branch, which says only that this link exposes no such constant. The
+  static count is done [DERIVED]: about 1,850 masked constant loads per
+  AVX-512 target on Z (2026-12-21, audit F7, #134). Per kernel file, by K's
+  narrower count of merge-masked loads in the AVX3_ZEN4 code (2026-12-23,
+  AppleClang 15, 1,191 in all): betainv 304, beta 293, gammainv 235, gamma
+  116, lgamma 113, erfinv 67, the rest 63. Whether any of them costs time is
+  #97's first lead (v1.4.0); start with beta, gamma and their inverses.
 - Whether Linux or macOS has an unmapped-page cost: `bench_cold` runs on
   Windows only, and nobody has written a way to unmap image pages
   elsewhere.
