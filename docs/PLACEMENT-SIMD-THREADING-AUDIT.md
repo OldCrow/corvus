@@ -912,7 +912,7 @@ show the microcoded `vmaskmovpd` case; the fleet has none.
 | NEON against the mpmath oracle; Z's 87,927-row edge file on NEON; the §3.4 guard on NEON | M ran its own pool (§3.5, §3.6), not Z's rows or the oracle | on M: `edge_probe` with `--tiers=native` on `S\edges.txt`, diff against `S\res\`; §3.4 |
 | `N_NEON_BF16` slice | compiled; M1 has no BF16 | an M2 or later |
 | AVX2 and SSE4 as native top tiers | K and I unreachable; Z ran them capped and by run-time selection | the same on K and I |
-| AVX3_SPR, AVX10_2 | compiled, but no fleet machine can run them | a Sapphire Rapids class machine, or Intel SDE (an emulator, so correctness only) |
+| AVX3_SPR, AVX10_2 | compiled, but no fleet machine can run them | a Sapphire Rapids class machine, or Intel SDE (an emulator, so correctness only). Done under SDE 2026-12-23, both pass: `docs/bench-evidence/2026-12-23-sde-v1.3.0/` |
 | GCC and MSVC builds (AppleClang: M, §3.6) | the brief limits Windows builds to clang-cl; other hosts unreachable | `compile_commands.json` from each preset; the edge probe on each |
 | contraction A/B across compilers | same | library built with and without `-ffp-contract=off` per compiler, edge rows diffed |
 | `beta_q_inv` against the oracle; 90 `beta_p_inv` rows | mpmath time and memory limits at extreme shapes | `python S\score_oracle.py <repo> S --fns=beta_q_inv --budget=3000`, repeated until `todo 0` |

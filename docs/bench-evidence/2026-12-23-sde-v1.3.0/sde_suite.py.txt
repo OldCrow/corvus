@@ -1,0 +1,30 @@
+import subprocess, os, time, json, sys, concurrent.futures as cf
+S=sys.argv[1]; OUT=S+'/sde'; os.makedirs(OUT,exist_ok=True)
+SDE=os.path.expanduser('~')+r'\Development\sde\sde-external-10.17.0-2026-12-02-win\sde.exe'
+tests=json.loads(subprocess.run(['ctest','--test-dir','build-clangcl','--show-only=json-v1'],capture_output=True,text=True).stdout)['tests']
+def props(t): return {p['name']:p['value'] for p in t.get('properties',[])}
+exe=[t for t in tests if os.path.basename(t['command'][0]).startswith('test_')]
+other=[t['name'] for t in tests if t not in exe]
+print(len(tests),'tests;',len(exe),'corvus programs; not tier-dependent, not emulated:',other,flush=True)
+print('props in use:',sorted({k for t in exe for k in props(t)}),flush=True)
+def run(j):
+    knob,tier,t=j; p0=props(t)
+    env={**os.environ,'CORVUS_EXPECT_TARGET':tier}
+    for e in p0.get('ENVIRONMENT',[]):
+        k,v=e.split('=',1); env[k]=v
+    s=time.time()
+    p=subprocess.Popen([SDE,knob,'--']+t['command'],env=env,cwd=p0.get('WORKING_DIRECTORY'),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
+    try: o,_=p.communicate(timeout=420); rc=p.returncode
+    except subprocess.TimeoutExpired:
+        subprocess.run(['taskkill','/T','/F','/PID',str(p.pid)],capture_output=True); o,_=p.communicate(); rc='TIMEOUT'
+    open(f"{OUT}/{tier}-{t['name']}.txt",'w',encoding='utf-8',newline='\n').write(o)
+    ok = rc==0 and f'corvus active SIMD target: {tier}' in o
+    note='' if ok else ('  tier line absent' if rc==0 else '  '+' | '.join(o.strip().splitlines()[-3:]))
+    return tier,t['name'],rc,ok,time.time()-s,note
+jobs=[(k,t,x) for x in exe for k,t in (('-spr','AVX3_SPR'),('-dmr','AVX10_2'))]
+n={}
+with cf.ThreadPoolExecutor(6) as x:
+    for tier,name,rc,ok,s,note in x.map(run,jobs):
+        n.setdefault(tier,[0,0]); n[tier][0]+=ok; n[tier][1]+=1
+        print(f"{'ok  ' if ok else 'LOOK'} {tier} {name} rc={rc} {s:.1f}s{note}",flush=True)
+for t,(a,b) in n.items(): print(f'{t}: {a} of {b} pass with the tier asserted')

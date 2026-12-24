@@ -1,0 +1,28 @@
+import subprocess, os, sys, time, collections, concurrent.futures as cf
+S=sys.argv[1]; D=S+'/sde-edges'; os.makedirs(D,exist_ok=True)
+SDE=os.path.expanduser('~')+r'\Development\sde\sde-external-10.17.0-2026-12-02-win\sde.exe'
+import glob
+EXE=os.path.abspath([p for p in glob.glob('build-audit/**/edge_probe.exe',recursive=True)][0])
+cnt=collections.Counter(l.split(' ',1)[0] for l in open(S+'/edges.txt'))
+def run(j):
+    knob,tier,fn=j; out=f'{D}/{tier}-{fn}.tsv'; s=time.time()
+    p=subprocess.run([SDE,knob,'--',EXE,S+'/edges.txt',out,'--tiers=native','--fn='+fn],capture_output=True,text=True,errors='replace',env={**os.environ,'CORVUS_EXPECT_TARGET':tier})
+    log=p.stdout+p.stderr; open(f'{D}/{tier}-{fn}.log','w').write(log)
+    ls=open(out).read().splitlines() if os.path.exists(out) else []
+    ok=p.returncode==0 and len(ls)==cnt[fn] and all(l.split()[0]==tier for l in ls)
+    return tier,fn,p.returncode,len(ls),ok,time.time()-s,log
+t0=time.time(); bad=0; first=True
+with cf.ThreadPoolExecutor(6) as x:
+    jobs=[(k,t,f) for f,_ in cnt.most_common() for k,t in (('-spr','AVX3_SPR'),('-dmr','AVX10_2'))]
+    for tier,fn,rc,n,ok,s,log in x.map(run,jobs):
+        bad+=not ok
+        if first or not ok: print(log.strip()[-700:]); first=False
+        print(f"{'ok  ' if ok else 'LOOK'} {tier} {fn} rc={rc} rows={n}/{cnt[fn]} {s:.1f}s",flush=True)
+print('jobs not ok:',bad)
+for tier in ('AVX3_SPR','AVX10_2'):
+    with open(f'{S}/edge-{tier}.tsv','w',newline='\n') as o:
+        for fn in cnt: o.write(open(f'{D}/{tier}-{fn}.tsv').read())
+    print('rows',tier,sum(1 for _ in open(f'{S}/edge-{tier}.tsv')))
+    r=subprocess.run([sys.executable,'tools/audit/hash_edges.py',S+'/edges.txt',f'{S}/edge-{tier}.tsv','--expect','tools/audit/z_edge_hashes.txt','--as','AVX3_ZEN4'],capture_output=True,text=True)
+    print(r.stdout+r.stderr,'hash exit',r.returncode)
+print(f'elapsed {time.time()-t0:.0f}s')

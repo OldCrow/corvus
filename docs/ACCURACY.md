@@ -182,8 +182,10 @@ per-run values in its "ULP report" step, Homebrew Highway version
 logged). Machine runs assert their tier with `CORVUS_EXPECT_TARGET`.
 "AVX-512" means `AVX3_ZEN4`, native on the Ryzen; `AVX3_DL` and `AVX3`,
 reached there by capping, passed every gate with values identical to AVX2
-on earlier runs. `AVX3_SPR` compiles but is Sapphire-Rapids-only and
-unvalidated; `AVX10_2` is unavailable here. Hosted CI runners don't
+on earlier runs. `AVX3_SPR` and `AVX10_2` (compiled from Clang 23 or GCC
+15.2 on) run on no fleet machine, so they carry no native validation. Under
+Intel SDE, an emulator, both passed every gate with reports identical to
+`AVX3_ZEN4` (`docs/bench-evidence/2026-12-23-sde-v1.3.0/`). Hosted CI runners don't
 provide AVX-512, so this tier stays a manual stop on the Ryzen box;
 `tools/sweep_tiers.ps1` is the Windows form of the recipe.
 
