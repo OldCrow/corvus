@@ -33,11 +33,11 @@
 ///    NaN input.
 ///  - Floating-point environment: results and bounds hold with
 ///    round-to-nearest and exceptions masked. Flush-to-zero and
-///    denormals-are-zero (as a -ffast-math program sets at startup) change
-///    no result: on x86 (any compiler) and on AArch64 with GCC or Clang,
-///    each call clears them on entry and restores them on return (the
-///    thread's MXCSR or FPCR; rounding mode, masks and other bits
-///    untouched). Elsewhere, Windows on Arm included, they must be off: some
+///    denormals-are-zero (on from the start in a Linux program linked with
+///    -ffast-math) change no result: on x86 (any compiler) and on AArch64
+///    with GCC or Clang, each call clears them on entry and restores them on
+///    return (the thread's MXCSR or FPCR; rounding mode, masks and other
+///    bits untouched). Elsewhere, Windows on Arm included, they must be off: some
 ///    kernels scale tiny values through the subnormal range and would return
 ///    wrong results for inputs that are not themselves subnormal. Under a
 ///    directed rounding mode most functions stay within 2 ulp of their

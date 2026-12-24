@@ -94,6 +94,13 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   (src/driver-inl.h). `tests/test_span1.cpp` holds the results equal.
   The fleet form is rule 7 of OldCrow/standards
   PERFORMANCE-MEASUREMENT.md; this entry is corvus's instance of it.
+- **Every public wrapper starts with `detail::FpEnvGuard guard;`**
+  (src/fp_env.h, #137), and a scalar entry point also passes each argument
+  and its result through `detail::Fence`. Without them a caller running with
+  flush-to-zero on gets wrong results. A new public function needs both
+  forms, and a row in each table that lists the functions by name:
+  `tests/test_fp_env.cpp` and `tests/test_edge_paths.cpp`. Neither finds a
+  function it is not told about.
 - **Aggregate-initialize a struct with vector members at every
   construction site; never default-construct it. Write a per-target
   helper as a free function, not a lambda.** An implicitly generated

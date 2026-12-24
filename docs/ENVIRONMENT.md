@@ -384,6 +384,9 @@ surface lean and justify every runner:
   `CORVUS_DISABLED_TARGETS` and asserted with `CORVUS_EXPECT_TARGET=AVX2`:
   unlike MSVC, clang-cl dispatches AVX-512 when the runner has it, and
   hosted silicon is not guaranteed. AVX-512 stays a Zen 4 manual stop.
+- Supported floors (`cmake/CompilerFloor.cmake`): two jobs, AppleClang 16
+  (Xcode 16.0) on macos-15 and MSVC 19.44 on windows-2022. Each pins its
+  image, asserts the compiler it got, and fails on a floor warning.
 - Docs-only changes skip CI; concurrency cancellation; per-job timeouts.
 - Deliberately absent: required status checks (incompatible with
   direct-push-to-main workflow). Caching is limited to the pinned Highway

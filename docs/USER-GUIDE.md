@@ -155,7 +155,8 @@ cancels by up to ~8× near |t| = 1/4 and the factor multiplies what is
 left; `log1pmx` rounds once.
 
 Plus `active_target()`, which tells you which vector instruction set runtime
-dispatch actually chose. That is more useful than it sounds — see §9.
+dispatch actually chose, and `limit_target()`, which holds it to a lower one.
+Both are more useful than they sound — see §9.
 
 The bounds above are the headline figures. Several functions have bands where
 the guarantee changes shape; §8 explains why, and `docs/ACCURACY.md` gives the
@@ -239,12 +240,13 @@ Things worth knowing:
 - **Writing into the input is fine**, as long as the spans are exactly the same
   (`in.data() == out.data()`). Partial overlap is undefined behaviour.
 - **No allocation, no exceptions, thread-safe.** Safe to call from anywhere,
-  including a hot loop or a worker pool. Every public function is declared
+  including a hot loop or a worker pool; only `limit_target()` and
+  `clear_target_limit()` are not thread-safe (§9). Every public function is declared
   `noexcept`, so the promise is compile-checked, not just
   documented.
 - **Leave the rounding mode and traps alone.** corvus assumes
   round-to-nearest with exceptions masked. Flush-to-zero is handled for
-  you: code built with `-ffast-math` may switch on FTZ/DAZ at startup, and
+  you: on Linux a program linked with `-ffast-math` starts with FTZ/DAZ on, and
   on x86 and on AArch64 with GCC or Clang every corvus call turns them off for
   its own duration and back on when it returns, so results are the same
   either way. On other platforms, Windows on Arm included, keep FTZ/DAZ
@@ -258,8 +260,22 @@ Things worth knowing:
   like `erf` or `exp`. One batch call switches once for the whole array, so
   its cost disappears. If you must call per value, turn the mode off once
   around the loop, in the thread that runs it: corvus finds it off and
-  switches nothing. With the mode off, the usual case, none of this
-  applies.
+  switches nothing.
+
+  ```cpp
+  #include <cfenv>
+
+  std::fenv_t saved;
+  std::fegetenv(&saved);
+  std::fesetenv(FE_DFL_ENV);          // flush-to-zero off for this thread
+  for (double& v : values) v = corvus::erf(v);
+  std::fesetenv(&saved);              // back as it was
+  ```
+
+  `FE_DFL_ENV` also resets the rounding mode, traps and status flags until
+  the second `fesetenv`. The C++ standard does not mention flush-to-zero
+  here; this was checked on Windows, macOS and Linux on x86-64 and on macOS
+  on Arm. With the mode off, the usual case, none of this applies.
 - **A signalling NaN comes back unchanged**, not quieted as `<cmath>`
   would return it (invalid is raised either way). `lbeta` is the
   exception: it returns a fresh quiet NaN.

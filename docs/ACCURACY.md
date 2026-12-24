@@ -66,8 +66,7 @@ as native for any tier at or below the host CPU's best.
 
 **Floating-point contraction is disabled** (`-ffp-contract=off`; MSVC's
 default does not contract for cl ≥ 19.30 / VS 2022 — earlier cl fused under
-`/fp:precise` once `/arch:AVX2` was set, so the configure step fails
-fatally below that version). The double-double layer's exactness
+`/fp:precise` once `/arch:AVX2` was set, and configure stops below 19.38). The double-double layer's exactness
 identities assume each IEEE operation is rounded as written, and every
 fusion the kernels actually want is an explicit `ops::MulAdd`. This is a
 reproducibility requirement, not a tuning choice: GCC's default was
@@ -159,6 +158,29 @@ added gates are `span1`, which holds every span length from 1 to 9 equal,
 bit for bit, to the same values inside a long span for all 27 span
 functions, and `masked_const`, which runs on Windows. Evidence: the four
 `docs/bench-evidence/2026-11-2[67]-*-v1.2.1/` folders.
+
+v1.3.0 changes no kernel's arithmetic either. It adds a scalar entry point to
+the 19 functions that had only the span form, a run-time tier limit
+(`limit_target`), and a guard that keeps results right when the caller has
+flush-to-zero on. No bound moved, and every ULP report equals v1.2.1's line
+for line on every tier below. Five machines gated it between 2026-12-21 and
+23, tier-asserted, with `CORVUS_WERROR=ON` and 0 warnings: Z (clang-cl 23.1.7)
+on `AVX3_ZEN4` and the AVX3_DL, AVX3, AVX2, SSE4, SSSE3 and SSE2 caps; Kaby
+Lake (AppleClang 15) and a Coffee Lake Mac (i9-9880H, AppleClang 21), each on
+AVX2 and the SSE4, SSSE3 and SSE2 caps; the M1 on NEON; and Ivy Bridge
+(clang 18 and GCC 13.3) on SSE4 by native dispatch and the SSSE3 and SSE2
+caps. Each passed 44 of 44 tests. The new gates:
+- `edge_paths`: over IEEE edge cases, every lane, tail, span length, in-place
+  call and scalar entry point returns the same bits.
+- `target_limit`: a limit takes effect in every thread, and a refused name
+  changes nothing.
+- `fp_env`: results do not change with flush-to-zero on.
+
+Beyond the gates, 87,927 edge-case rows gave the same bits by every path on
+every tier, and on each machine the same bits as Z at the same tier (on NEON,
+the same as `AVX3_ZEN4`). Dispatch limited at run time returns the bits of a
+build capped to that tier. Evidence: the `docs/bench-evidence/2026-12-2*-v1.3.0/`
+folders.
 
 The NEON row also covers Highway's `NEON_BF16` target (BF16-capable Apple
 cores, M2 and later). NEON_BF16 adds bf16, fp16 and int8 instructions

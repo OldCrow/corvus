@@ -5,8 +5,8 @@
 // FTZ/DAZ on they return wrong results for inputs that are not themselves
 // subnormal (#132's sweep: erf(|x| < 2^-967) = 0, beta inverses at extreme
 // shapes lose most digits). A caller does not always choose the mode: a
-// GCC or Clang program linked with -ffast-math sets FTZ and DAZ for the
-// whole process at startup (crtfastmath.o).
+// GCC or Clang program linked with -ffast-math on Linux starts with FTZ and
+// DAZ on (crtfastmath.o); on macOS and Windows it does not (measured, #137).
 //
 // How: FpEnvGuard reads the control register on entry. Only when a flush
 // bit is set does it clear the flush bits for the call and put the

@@ -142,14 +142,15 @@ library.
 
 ## Design
 
-- **Public API is std-only.** `std::span` in, `std::span` out, plus
-  `double f(double...)` scalar entry points for the incomplete gamma/beta
-  family (same bits as the span form; for callers with one point). The SIMD
+- **Public API is std-only.** `std::span` in, `std::span` out, plus a
+  `double f(double...)` scalar entry point for every function (same bits as
+  the span form; for callers with one point). The SIMD
   backend (Google Highway) is an implementation detail hidden behind a
   ~40-op internal facade, sized so it can later be reimplemented on
   `std::simd` without touching kernel code.
 - **Runtime dispatch.** One binary serves SSE2 through AVX-512 and NEON;
-  dispatch selects the best available tier at runtime.
+  dispatch selects the best available tier at runtime, and
+  `corvus::limit_target()` can hold it to a lower one.
 - **Audited accuracy.** Every kernel documents its approximation source and
   accuracy bound; corvus claims a bound per SIMD tier only after
   validating on native silicon (not emulation).
@@ -220,7 +221,7 @@ its baseline, as well as a different lane count and core.
   1.61× on Kaby Lake, the fleet's gather-weak part, but gather cost is
   unmeasured under the Downfall microcode mitigation (Skylake through Ice
   Lake and Tiger Lake) and on AMD before Zen 3. A non-gather x86 variant is
-  planned for v1.3.0 (#22).
+  planned for v1.5.0 (#22).
 - x86 without FMA (before Haswell) runs the 2-lane `SSE4` tier, and the
   double-double bands pay for it: per element, `lgamma` near its zeros
   costs 3.55× and `erfc`'s tail 2.65× what they cost on Kaby Lake, where
@@ -383,7 +384,7 @@ corvus::beta_q(a, b, x, p);
 corvus::beta_p_inv(a, b, p, x);            // Beta quantile: I_x(a,b) = p
 corvus::beta_q_inv(a, b, p, x);
 corvus::lbeta(a, b, p);                    // ln B(a,b)
-double p1 = corvus::gamma_p(3.5, 2.0);     // scalar entry point
+double p1 = corvus::gamma_p(3.5, 2.0);     // scalar form: every function has one
 
 corvus::i0(x, y);                          // modified Bessel I0, I1
 corvus::i1(x, y);

@@ -13,9 +13,11 @@ against `ops::`; the dd primitives are not a layer beneath the kernels.
 ## The layers
 
 **Public API** (`include/corvus/corvus.h`) — the installed surface. Functions
-take and return `std::span`; the incomplete gamma/beta family also has
-`double f(double...)` scalar entry points. The header includes only the
-standard library and carries Doxygen.
+take and return `std::span`, and each also has a `double f(double...)` scalar
+entry point (v1.3.0; before it, only the incomplete gamma/beta family did).
+`active_target()`, `limit_target()` and `clear_target_limit()` report and cap
+the SIMD tier. The header includes only the standard library and carries
+Doxygen.
 No Highway type, macro, or header leaks through it.
 
 **Dispatch** (`src/<fn>.cpp`) — one translation unit per function family; the
@@ -23,7 +25,9 @@ TU boundary is the sharing/dependency boundary (families consuming the same
 cores share a TU with multiple `HWY_EXPORT`s). Each TU uses the Highway
 `foreach_target.h` idiom to compile its kernels once per SIMD target, then an
 `HWY_ONCE` section exports them and defines the public wrapper, which selects
-the best target at runtime via `HWY_DYNAMIC_DISPATCH`. Each exported
+the best target at runtime via `HWY_DYNAMIC_DISPATCH`. Every wrapper first
+builds a `FpEnvGuard` (`src/fp_env.h`, #137): if the calling thread has
+flush-to-zero on, it is off for the call and back on afterwards. Each exported
 Impl is a one-line forwarder into the shared driver (`src/driver-inl.h`):
 `DriveUnary/Binary/Ternary` own the single loop shape — full-vector body plus
 a tail that runs the same kernel (no scalar libm fallback) — and the
@@ -33,10 +37,11 @@ call does not wait on the caller's stores (v1.2.1). The tail pads its dead
 lanes with its last element rather than zero, so they share a live lane's
 region instead of dragging the specials scrub's safe point (and its region
 core) into every short call (#42). The dispatched Impls take pointers and
-one length, not `std::span` by value. `DriveScalarBinary/Ternary` are the scalar
-entry points of the incomplete gamma/beta family: one point broadcast to
-every lane, no loop, bit-identical to the span form. `active_target()`
-lives in its own tiny TU (`src/target.cpp`); `src/route_census.cpp`
+one length, not `std::span` by value. `DriveScalarUnary/Binary/Ternary` serve
+the scalar entry points: one point broadcast to every lane, no loop,
+bit-identical to the span form. `active_target()`, `limit_target()` and
+`clear_target_limit()` live in their own tiny TU (`src/target.cpp`); the last
+two set Highway's own target mask. `src/route_census.cpp`
 records which kernel routes a test input takes and is compiled only with
 `CORVUS_ROUTE_CENSUS`.
 
@@ -62,8 +67,11 @@ backend swap for free.
 `TargetName`) whose names mirror `hn::` 1:1 and which carries only the ops
 kernels actually use (unconsumed ops are removed, not kept speculatively).
 It is the only file in the project allowed to touch `hn::`, which makes
-it the single swap point: migrating to `std::simd` means reimplementing
-this one file, nothing else, with kernels and dd primitives untouched.
+it the single swap point for the kernels: migrating them to `std::simd`
+means reimplementing this one file, with kernels and dd primitives
+untouched. Run-time dispatch is separate: the family TUs use Highway's
+dispatch macros and `src/target.cpp` its target mask, so a backend without
+dispatch of its own needs a replacement for those too.
 Kernels reach it through `ops::`, aliased `op::` inside every kernel
 header; since #8 even `active_target()` reaches the backend through
 `ops::TargetName()`.

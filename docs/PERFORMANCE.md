@@ -12,7 +12,8 @@ provenance cannot be audited later; §§12–14 are A/B measurements of single
 v1.2.0 changes. **v1.2.1 (2026-11-27) changes no array-to-array figure on
 this page.** What it changed is the cost of one value or a short span
 through the span API, measured before and after on all four machines; §6
-has it.
+has it. **v1.3.0 (2026-12) changes none either**: its flush-to-zero guard adds
+a few ns to each call, which shows only on one value or a short span (§6).
 
 What this page is not: `docs/ACCURACY.md` is the audited document and
 nothing here has that standing; every ratio names the libm and machine it
@@ -225,14 +226,27 @@ the quiet before-and-after run of 2026-11-26
   (`docs/bench-evidence/2026-11-26-kaby-v1.2.1/`,
   `2026-11-27-ivybridge-v1.2.1/`, `2026-11-26-m1-v1.2.1/`).
 - **The FTZ/DAZ entry guard** (v1.3.0, #137). Every call reads MXCSR
-  (FPCR on Arm) and clears flush-to-zero for its own duration. On Zen 4
-  in the default mode that costs 0.5 to 2.5 ns a call: batches are
-  unchanged, one value through `erf` or `exp` reads up to 1.16x of the
-  unguarded code, and the heavier functions 1.01 to 1.05x. With FTZ on,
-  a call pays about 10 to 12 ns more for the two register writes; batches
-  still do not notice. `bench_span1`'s `scalar` column and its
-  `CORVUS_BENCH_FTZ=1` switch measure it
-  (`docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`).
+  (FPCR on Arm) and, if flush-to-zero is on, clears it for its own
+  duration. Batches are unchanged in either mode, on every machine. A
+  one-value call costs, in ns:
+
+  | Machine | guard, default mode | extra with FTZ on | does `-ffast-math` turn FTZ on? | do new threads inherit it? |
+  |---|---|---|---|---|
+  | Zen 4, Windows, clang-cl 23 | 0.5–2.5 | 2–12 | no | no |
+  | Kaby Lake, macOS 13, AppleClang 15 | 0.7–4.7 | 2–7 | no | no |
+  | Coffee Lake, macOS 26, AppleClang 21 | 0.3–3.9 | 3–4 | no | no |
+  | Apple M1, macOS 27, AppleClang 21 | up to 1.2 | 42–79 | no | no |
+  | Ivy Bridge, Linux, clang 18 | 0.4–4.2 | 3–7 | yes, when linking | yes |
+
+  On Zen 4 the default mode makes one value through `erf` or `exp` up to
+  1.16x slower, and the heavier functions 1.01 to 1.05x. On the M1 with FTZ
+  on, a single `erf` or `exp` costs 6 to 8 times as much, because writing
+  FPCR is slow there; Coffee Lake has the same compiler version and pays 3 to
+  4 ns. On Linux GCC 13 also turns FTZ on at the link step, and a shared
+  library linked with `-ffast-math` turns it on for the whole program under
+  clang 18 but not GCC 13. `bench_span1`'s `scalar` column and its
+  `CORVUS_BENCH_FTZ=1` switch measure the cost (the `fp-env-guard/` folders
+  under `docs/bench-evidence/2026-12-2*-v1.3.0/`).
 - **The process's memory state** (v1.2.1). `erfcinv` read 4x slower in any
   program whose link left one constant on a page nothing else read, for
   the life of the process (14.7 ns per element against 3.4; one value
@@ -247,10 +261,11 @@ the quiet before-and-after run of 2026-11-26
   only the library, and a before-and-after comparison from two separate
   build trees, never from swapping a file in one.
 
-One more was found on Kaby Lake, at the same time (#120;
-`docs/bench-evidence/2026-11-26-kaby-v1.2.1/n7/`).
+One more was found on Kaby Lake, at the same time, and on Coffee Lake since
+(#120; `docs/bench-evidence/2026-11-26-kaby-v1.2.1/n7/`,
+`2026-12-23-coffeelake-v1.3.0/`).
 
-- **Where the linker put a constant** (Kaby Lake). On that CPU a load
+- **Where a constant sits in memory** (Kaby Lake, Coffee Lake). On these CPUs a load
   that follows an AVX2 gather and touches the 16 bytes at offset 0x7c0
   to 0x7cf of its 4 KB page is delayed; a standalone program shows it
   (13.7 ns against 18.2). A kernel that gathers and then loads an 8-byte
@@ -260,9 +275,14 @@ One more was found on Kaby Lake, at the same time (#120;
   moves with it (`erfinv` over [-0.999, 0.999]: 54.5 ns per element
   against 45.8). Two builds of the same kernel can therefore differ by
   that much. A before-and-after on a gather kernel there is checked by
-  moving one tree's constants 64 bytes. Which Kaby Lake figures on this
-  page were taken with a literal in the window is not known, nor whether
-  any other machine has one.
+  moving one tree's constants 64 bytes.
+  The stack does the same: constants the compiler spills and reloads after
+  a gather can land in the window, and where the stack starts depends on the
+  size of the environment. One unchanged `bench_erf` reads 5.4 or 7.7 ns per
+  element on Coffee Lake that way, so time such a kernel at several
+  environment sizes (`tools/audit/stack_sweep.py`). Which Kaby Lake figures
+  on this page were taken with a constant in the window is not known. Ivy
+  Bridge and the M1 have no gather instruction; Zen 4 has not been probed.
 
 A published performance claim needs at least the first two settled. **They
 are** — four microarchitectures, four system libms (§11), three of each

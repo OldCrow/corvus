@@ -3,474 +3,133 @@
 Detail policy: this file holds STATE — what's decided, what's open, the
 next concrete step, and lessons too expensive to re-learn. Full designs,
 session narratives, stage ledgers, and measurement play-by-play live in
-this file's git history (compacted 2026-08-06, 2026-08-13, 2026-11-02 and
-2026-11-27; the 2026-11-02 trim dropped the v1.1.0 order, read it at
+this file's git history (compacted 2026-08-06, 2026-08-13, 2026-11-02,
+2026-11-27 and 2026-12-23; the 2026-11-02 trim dropped the v1.1.0 order, read it at
 `adef4bd`; the 2026-11-27 trim dropped the v1.2.0 order table and the
-v1.2.1 per-machine leg narratives, read them at `6d4ddb6`), the GitHub
+v1.2.1 per-machine leg narratives, read them at `6d4ddb6`; the 2026-12-23
+trim dropped the v1.3.0 per-issue and per-machine notes and the v1.2.1
+summary, read them at `750b9dc`), the GitHub
 issues, docs/ACCURACY.md, docs/bench-evidence/, and the kernel/generator
 source, which are the official record for finished work. Binding
 cross-family engineering rules live in docs/NUMERICAL-DOCTRINE.md, not
 here.
 
-## Status [DERIVED] — 2026-11-27
+## Status [DERIVED] — 2026-12-23
 
-**v1.2.0: released 2026-11-02.** Signed tag `v1.2.0` on `691db43`,
-GitHub release published, milestone closed. Rows A1 to D of its issue
-order are done; #22 moved to v1.3.0. Nothing is owed for it.
+**v1.2.0** (2026-11-02, `691db43`) and **v1.2.1** (2026-11-27, `77bd92b`)
+are released, tagged and closed; nothing is owed for either.
 
-**v1.2.1: released 2026-11-27.** "One value through the span API": a
-one-value or short-span call no longer waits on the call before it. No
-result moves and the API is unchanged, so it is a patch (VERSIONING.md).
-PR #117 merged to `main` as `77bd92b`; signed tag `v1.2.1` on that
-commit, signature verified, `check_release_version.py` OK; CI green
-there on every job (run 46049888250); GitHub release published;
-milestone v1.2.1 closed. corvus has nothing owed for it.
-- Validation, at `6940de9`, the last code commit: Z (clang-cl 22.1.3)
-  40/40 on AVX3_ZEN4 and the AVX2, SSE4, SSSE3, SSE2 caps,
-  `masked_const` PASS; K (AppleClang 15) 40/40 on AVX2 and the SSE4,
-  SSSE3, SSE2 caps; M 40/40 on NEON; I (clang 18.1.3) 40/40 on SSE4
-  native with SSSE3 and SSE2 from CI's sweep. `span1` passes on every
-  tier. The release head passes 40/40 on K from a fresh `-Werror` build;
-  the docs pass's comment edits left all 19 library objects
-  byte-identical.
-- The v1.2.1 bump notes are with libstats and libhmm (Cross-machine
-  handshakes below); each library picks up its bump in its own session.
+**v1.3.0 is ready for the release workflow**, on `dev/v1.3.0`: every issue
+is closed, every fleet machine has passed and the docs pass is done.
 
 ## v1.3.0 — Consumer surface and audit hardening [OPEN, branch `dev/v1.3.0`]
 
-Started 2026-12-21 from `main` at `9f01710`. Milestone 8. A MINOR
-release (VERSIONING.md: functions added). What libstats and libhmm need
-to adopt corvus, plus guards that hold the 2026-12 audit's IEEE result
-(docs/PLACEMENT-SIMD-THREADING-AUDIT.md). **No kernel arithmetic
-changes:** a change that would move a result (F5's optional `Round` fix,
-say) leaves this milestone or gets its own decision.
+Milestone 8, a MINOR release (VERSIONING.md: functions added). What libstats
+and libhmm need to adopt corvus, plus guards that hold the 2026-12 audit's
+IEEE result (docs/PLACEMENT-SIMD-THREADING-AUDIT.md). No kernel arithmetic
+changed.
 
-**Scope [DECIDED, user, 2026-12-21]**
+**Next: the release workflow** (RELEASING.md step 7 onwards) [OPEN]
+- Put #140 on milestone v1.3.0: it is closed but carries no milestone.
+- Merge `main` into the branch (Dependabot's clang-format and actionlint
+  bumps, C's fleet-table row), then PR to `main`. That merge's CI is
+  the first run of this branch's code under clang-format 23.1.8.
+- Version bump, fresh build and full ctest, signed tag, GitHub release,
+  close the milestone, handshakes below.
 
-| Issue | What | Kind |
-|---|---|---|
-| #110 | scalar entry points for the 19 span-only functions | API (added) |
-| #128 | run-time SIMD tier cap (audit F2, libstats S11) | API (added) |
-| #129 | `test_edge_paths` guard; `hunt_probe` tier assertion (F3, F4) | tests, tools |
-| #130 | FP-environment and sNaN contract in `corvus.h`; NEON-AUDIT.md merge with its corrections; ENVIRONMENT.md contraction note (F5, F8) | docs |
-| #131 | configure notices: consumer ISA flags, non-pin Highway (F6, F10) | build |
-| #132 | audit coverage gaps: the release's exit validation | validation |
-| — | the unreleased dependency floors (Status above) ship here | build |
-
-**Order [DERIVED, proposal]:** #129 first (the guard then protects every
-later change; its source is in the audit report §3.4) → #110 and #128
-together (one API review: names, `noexcept`, thread-safety wording,
-USER-GUIDE examples) → #131, #130 → fleet validation (#132 rides on it)
-→ docs pass and release (RELEASING.md).
-
-**Closing criteria** (all must hold before the version bump, RELEASING.md
-step 8):
-1. #110, #128–#132 and #137 closed on a green CI run of their fix (AGENTS.md), or
-   moved off the milestone with the reason on the issue.
-2. API review done once for #110 and #128 together; `corvus.h`
-   documents each new function's contract (specials, NaN, thread safety);
-   USER-GUIDE.md has examples; `claims_check.py` passes.
-3. Every new test is in tests/CMakeLists.txt and in `$gates`
-   (tools/sweep_tiers.ps1); one that prints a ULP report is also in the
-   three ULP-report steps in ci.yml. `target_limit` and `fp_env` print
-   none, and CI runs them through ctest.
-   No new bench is planned; if one appears it joins the quiet_bench lists.
-4. No bound moves and no gate's ULP report changes on any tier: the
-   v1.2.1 reports reproduce line for line. Any movement stops the release
-   for a decision.
-5. Scalar entry points (#110) return the same bits as a span of one on
-   every tier, for the edge rows `test_edge_paths` uses.
-6. The run-time cap (#128) gives the same bits as the matching capped
-   build: the audit showed 0 of 87,927 rows differ on six tiers; re-shown
-   on the final code.
-7. Fleet validation below complete, each machine's result recorded here
-   and in ACCURACY.md's Validation matrix (a v1.3.0 paragraph like
-   v1.2.1's), evidence under `docs/bench-evidence/2026-*-v1.3.0/`.
-8. #132's checklist: each item done, or moved to a named milestone with
-   its reason.
-9. Release notes source: this section (surface: #110, #128; build:
-   floors, notices; docs: FP environment, sNaN; errata: expected none).
-10. Handshakes queued (Cross-machine handshakes): libstats (S11 cap, scalar
-    entry points), libhmm.
-
-**What each fleet machine owes [OPEN; refine as the issues land]**
-
-Common to every machine: session-start check (AGENTS.md); Release build
-with `CORVUS_WERROR=ON`; `CORVUS_EXPECT_TARGET=<tier> ctest` on the
-native tier and every capped tier below it, tier printed; the gate count
-is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
-
-| Machine | Tiers | Owes beyond the common gates |
-|---|---|---|
-| **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. **Done 2026-12-23, all pass, with the FTZ probe (#137) and `target_limit` (#128)** (Status below). AVX3_SPR and AVX10_2 pass under Intel SDE (emulated). |
-| **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). **Done 2026-12-23, all pass, with one finding on #128** (Status below). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass, with `target_limit` (#128) and #140 on Linux Clang** (Status below). |
-| **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
-| **C** — i9-9880H, Coffee Lake, macOS 26, AppleClang 21 (optional) | AVX2 native; SSE4, SSSE3, SSE2 capped | Nothing: no gate waits for it. Ran K's runbook, a full bench pass and K's binaries. **Done 2026-12-23, all pass** (Status below). |
-| **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
-
-Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
-measurement) except #137's: span-of-one and batch timing, default mode,
-before and after the guard, on Z (MXCSR) and M (FPCR), extended to K and I
-[DECIDED, user, 2026-12-22: is the FTZ cost the OS, the CPU or the
-compiler?], plus each machine's DAZ/FTZ test on its native tier. #110 is
-surface, not speed, after v1.2.1 (Milestones below).
+**Closing criteria [DERIVED 2026-12-23]:** met, except that the release notes
+are a draft and the handshakes wait for the tag.
+- Issues #110, #128 to #132, #137 and #140 closed, each on a green CI run.
+- Fleet: Z, K, C, M and I pass on every tier they run. ACCURACY.md's v1.3.0
+  paragraph has the tiers and compilers; the evidence is in
+  `docs/bench-evidence/2026-12-2*-v1.3.0/`. AVX3_SPR and AVX10_2 pass under
+  Intel SDE, emulated, so they carry no claim.
+- No bound moved, and every ULP report equals v1.2.1's line for line.
+- A run-time limit gives a capped build's bits: 87,927 edge rows, Z's 7 tiers.
+- `claims_check.py` passes.
 
 **API decisions [DECIDED, user, 2026-12-21]**
-- #110: scalar entry points for all 19 span-only functions (`erf`, `erfc`,
-  `lgamma`, `erfinv`, `erfcinv`, `lbeta`, `digamma`, `trigamma`, `i0`,
-  `i1`, `i0e`, `i1e`, `exp`, `expm1`, `log`, `log1p`, `log1pmx`, `cos`,
-  `sin`), `[[nodiscard]] double f(double...) noexcept`, same bits as a
-  span of one. Method: #42's dispatched `ScalarImpl` (broadcast, the same
-  kernel, lane 0); no narrow-lane kernel in v1.3.0 (a speed change for
-  v1.5.0 if wanted). Document the `std::` name hazard for
-  `using namespace corvus` callers.
-- #128: by target name, `[[nodiscard]] bool limit_target(const char*
-  name) noexcept` with the names `active_target()` prints, and
-  `void clear_target_limit() noexcept`; unknown or uncompiled name →
-  false, nothing changed. No Highway type in the public header. API only:
-  no environment variable.
+- #110: a scalar entry point for each of the 19 functions that had only the
+  span form, with the same bits as a span of one. No narrow-lane kernel in
+  v1.3.0 (a speed change for v1.5.0 if wanted).
+- #128: the tier is limited by target name, with no Highway type in the
+  public header and no environment variable.
+- #137: the flush-to-zero guard was pulled into v1.3.0 so that the release
+  libstats and libhmm pin is correct in `-ffast-math` processes. v1.4.0 and
+  v1.5.0 are drop-in bumps (no API change planned).
 
-**Not yet known [OPEN]**
-- Whether the audit evidence (`build-audit-evidence/`, git-ignored in the
-  audit worktree) should be copied into `docs/bench-evidence/` so #132's
-  probes are reproducible from the repo, or rewritten as tests.
-- Whether `test_edge_paths`'s 12-second run fits CI's per-tier budget on
-  every leg, or needs a reduced CI mode.
+**Known and not blocking [OPEN]**
+- `target_limit`'s threaded case has not run on Arm: it needs a NEON_BF16
+  host, which CI gets only sometimes. The fix it guards has no
+  architecture-specific code.
+- The Linux CI job has a 35-minute limit and has taken 19 to 32, most of the
+  spread in `edge_paths` under the sanitizers. Give that test a reduced
+  sanitizer mode if a run passes about 32.
+- 54 + 61 inverse-beta edge rows are uncertified by the oracle (timeout or
+  overflow).
 
-**Status [DERIVED 2026-12-21]:**
-- #129 closed [DERIVED 2026-12-21]: CI run 50842185859 on `f20ca57` green
-  on every leg (CI runs on a PR or workflow_dispatch, not on a dev-branch
-  push). `tests/test_edge_paths.cpp` (ctest `edge_paths`, and
-  `$gates` in sweep_tiers.ps1; like `span1` it is not a ULP-report step)
-  widens the audit's 21-value pool with 59 region-spanning finite values
-  for unary and binary functions, and adds a whole-pool long span. Z: 42
-  of 42 on AVX3_ZEN4 and the AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 caps,
-  tier-asserted, `CORVUS_WERROR=ON`, 0 warnings; the guard takes 10 s
-  natively. Built against the audit's seeded defects it fails all three
-  (M1 9,234 failures, M2 access violation, M3 825,138) and passes clean.
-  `test_span1` now compares NaNs by exact bits (passes on all 7 tiers).
-  `hunt_probe` exits 2 on a tier mismatch (stderr only) and
-  `tools/hunt/core.py` sets `CORVUS_EXPECT_TARGET` per tier.
-- CI headroom [DERIVED 2026-12-21]: under Debug ASan+UBSan `edge_paths`
-  took 233 s on run 50842185859 and 175 s on 50849221143 (with #110's
-  scalar checks); the Linux job ran 31.5 and 26.7 of its 35 min. Runner
-  speed varies; [OPEN] watch it, and give `edge_paths` a reduced
-  sanitizer mode if a run passes ~32 min.
-- #128 and #110 closed [DERIVED 2026-12-21]: CI run 50849221143 on
-  `82419bd` green on every leg, NEON included.
-  `limit_target(name)` (src/target.cpp) looks the name up in corvus's own
-  compiled `HWY_TARGETS`, refuses it unless `hwy::SupportedTargets()`
-  (with any earlier limit lifted) has it, then calls
-  `hwy::DisableTargets(bit - 1)`, which disables every better target and
-  resets dispatch. Contract in corvus.h: not thread-safe, process-wide,
-  shared with any other user of the same Highway library;
-  `clear_target_limit()` clears that mask whoever set it. Below the
-  baseline there is nothing to clamp to: a name not compiled in is
-  refused. `tests/test_target_limit.cpp` (ctest `target_limit`, `$gates`)
-  checks the name and cos(1)'s FMA-dependent last bit per accepted tier,
-  refusals, and clear. #110: 19 `double f(double...)` overloads through
-  `DriveScalarUnary` / `DriveScalarBinary` (lbeta); `test_edge_paths`
-  now checks each of the 27 scalar entry points against the span of one
-  on every row (a seeded `+ 0.0` in the scalar path fails it, 37
-  failures). USER-GUIDE §5 (scalar, `<cmath>` name clash) and §9
-  (pinning the tier). Z: 43 of 43 on all 7 tiers, `CORVUS_WERROR=ON`, 0
-  warnings. Criterion 6 on Z: the audit's Part 3 probe (1,888,260 cases)
-  run under `limit_target` at AVX3_ZEN4, AVX2, SSE4, SSSE3 and SSE2 is
-  byte-identical to the compile-time-capped dumps.
-- #131 done on the branch [DERIVED 2026-12-21, Z], awaiting CI.
-  `corvus_isa_flags` and `corvus_highway_pin_verdict`
-  (cmake/ToolchainGuard.cmake, script-tested in `toolchain_guard`, which
-  fails on wrong expectations) feed two configure messages in
-  CMakeLists.txt, WARNING top-level and NOTICE from a consumer: an ISA
-  flag in `CMAKE_CXX_FLAGS[_<CONFIG>]` or the directory's compile options
-  (F6), and a system Highway other than `CORVUS_HWY_PIN` (F10). Z: plain
-  preset silent; `/arch:AVX2` warns; a stand-in Highway 1.5.0 package
-  warns; a consumer's `add_compile_options(/clang:-mavx2)` gets the
-  NOTICE. USER-GUIDE §5 and ENVIRONMENT.md updated. The NEON CI leg
-  (Homebrew Highway) will warn once Homebrew passes 1.4.0, by design.
-- #130 done on the branch [DERIVED 2026-12-21], docs only (corvus.h
-  comment-only, confirmed against HEAD with comments stripped). corvus.h's
-  common contract now states the signalling-NaN behaviour (bits returned
-  unchanged; invalid may still be raised; lbeta the exception) and the FP
-  environment (round-to-nearest, masked; flags unspecified; cos/sin on
-  SSSE3/SSE2 wrong under directed rounding). ACCURACY.md's sNaN sentence
-  corrected; USER-GUIDE §5; ENVIRONMENT.md's contraction check (IR/object
-  count; A/B is blind on AppleClang/NEON). NEON-AUDIT.md merged from
-  `claude/audit-neon-336e11` with its two corrections and its checklist
-  marked. The optional mode-independent `ops::Round` on SSSE3/SSE2 was
-  not taken: filed as #135; M's optional Min/Max guard (NEON-AUDIT.md
-  checklist 4) filed as #136; both v1.5.0 [DECIDED, user, 2026-12-21].
-- #132, Z's items [DERIVED 2026-12-21, Z]. Probes in the scratchpad (`g132/`), not in the repo:
-  - Gather index range: CONFIRMED in bounds. `ops::GatherIndex` patched
-    in a scratch copy to record the lowest and highest index over ALL
-    lanes, masked-off and padding included; the edge probe with all paths
-    on 7 tiers (0 path mismatches): every table's last index touched is
-    its last element (kErfTable 4,611, kExpTable* and kLogTable* 128,
-    kTrigPhTab* 1,001, kLgammaTab 1,947). `kBetaLnFact*` is not reached
-    by the edge rows (no min(a, b) in (2.5, 16]); a targeted probe on
-    every tier with NaN, inf, huge and negative lanes beside it reads
-    indices 2-16 of 17 at all 14 sites. Both callers scrub before
-    `ConvertToInt`.
-  - DAZ/FTZ over the edge rows, 7 tiers: path identity holds (0
-    mismatches); 41,888 differences are f(subnormal as zero), 2,380
-    flushed subnormal results. 2,139 more come from normal inputs whose
-    intermediates pass through the subnormal range: erf(|x| < 2^-967)
-    returns +-0; beta_p_inv/beta_q_inv with a shape at DBL_MIN or near
-    DBL_MAX lose most digits (161 + 161 rows per tier); beta_p on SSE
-    tiers 6 rows ~1e-8 relative; gamma_p_inv/gamma_q_inv with subnormal
-    a return a number where a = 0 is a domain NaN. DAZ/FTZ is outside
-    the contract: corvus.h's environment bullet and USER-GUIDE §5 now
-    say so; #137 later removed the limit (below).
-  - Evidence: probe sources, logs and result TSVs in the git-ignored
-    `build-audit-evidence/g132/`.
-  - MSVC 19.52 (Ninja, Release): all 19 TUs `/fp:precise`, no `/arch`,
-    capped at AVX2 as designed; the edge probe passes path identity on
-    AVX2, SSE4, SSSE3, SSE2, and its span-of-one bits equal clang-cl's on
-    all 87,927 rows of each.
-  - Oracle, beta_p_inv and beta_q_inv, all 4,332 edge rows each, 7 tiers
-    (tiers agree on every row): 3 + 10 flagged, all within contract. 8
-    are a = b tiny with p or q next to 1/2, the backward regime
-    (corvus.h): F(x) within 1 ulp of p or q. 5 have b at or near DBL_MAX
-    with q tiny, where the oracle is uncertified and its reference wrong;
-    checked against I_x(a, b) = P(a, bx) + O(1/b) at 80 digits, corvus
-    is within 0.45 ulp forward (the subnormal one correctly rounded). 54
-    + 61 rows stay uncertified (oracle timeout, OverflowError,
-    MemoryError).
-  - AVX3_SPR / AVX10_2 under Intel SDE 10.17.0 [DERIVED 2026-12-23, Z]:
-    39 of 39 test programs, 18 ULP reports identical to AVX3_ZEN4, 87,927
-    edge rows with 0 path mismatches and 27 of 27 hashes equal to
-    AVX3_ZEN4's, on both. Emulated, so no native-silicon claim. AVX10_2 is
-    compiled from Clang 23 or GCC 15.2 on. Evidence:
-    `docs/bench-evidence/2026-12-23-sde-v1.3.0/`.
-- #131 and #130 closed [DERIVED 2026-12-21]: CI run 50854652043 on
-  `8080629` green on every leg (the NEON job re-run after its first
-  attempt got no runner).
-- M's leg done at `42e62cd` [DERIVED 2026-12-22, M]: evidence
-  `docs/bench-evidence/2026-12-21-m1-v1.3.0/`. 44/44 on NEON, `fp_env` ran
-  (27 functions, 21,816 rows, 0 failures). Criterion 4: 18 gates, 0
-  differ. #132: 87,927 edge rows, 0 path mismatches, all 27 function
-  hashes equal Z's AVX3_ZEN4. #128: a NEON build accepts `NEON` only, bits
-  equal; `NEON_WITHOUT_AES`, `EMU128` and `SCALAR` are refused, so there
-  is no lower tier to limit to. #137's timing: Open items below.
-- I's leg done at `2ea73e5` [DERIVED 2026-12-23, I]: evidence
-  `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/`.
-  Clang 18.1.3 and GCC 13.3.0 alike, on SSE4 native and the SSSE3, SSE2
-  caps: 44/44, 0 warnings, 18 gates 0 differ, 87,927 rows 0 path
-  mismatches, 27 of 27 hashes equal Z's; the two compilers' ULP reports are
-  identical. GCC: `-ffp-contract=off` on all 19 TUs, and last after a
-  consumer's `=fast`, whose edge rows equal the default build's; FMA
-  instructions 28,812 in both, 37,283 with the flag deleted. TSan:
-  `conc_probe 3000` 0 reports, 0 mismatches.
-  Two fixes in `tools/audit`: `edge_probe --tiers=all` ran tiers the CPU
-  lacks (SIGILL on I; Highway's test hook skips detection) and now skips
-  them; the README runs the TSan probe under `setarch -R`, because GCC 13's
-  runtime rejects this kernel's address randomization.
-  FTZ on I: `-ffast-math` or `-Ofast` at the LINK step starts the program
-  with 0x8040, compile-only does not; a plain program that loads a
-  `-ffast-math` shared library starts with it under clang 18 and not under
-  GCC 13; new threads inherit; `fesetenv` clears and restores.
-  #137's timing: Open items below.
-- `tools/audit` configures with an installed Highway [DERIVED 2026-12-22,
-  M]: its CMakeLists.txt sets `CMAKE_FIND_PACKAGE_TARGETS_GLOBAL`, which M
-  had passed by hand (user-approved), because the imported `hwy::hwy` was
-  scoped to corvus's subdirectory. Installed and fetched 1.4.0 both build,
-  and both reproduce Z's 27 hashes; the installed build's `edge_probe` is
-  byte-identical to the one M's results came from.
-- K's leg done at `fd9c966` [DERIVED 2026-12-23, K]: evidence
-  `docs/bench-evidence/2026-12-23-kaby-v1.3.0/`. 44/44, 0 warnings, 18 gates
-  0 differ on AVX2 and the SSE4, SSSE3, SSE2 caps; 87,927 edge rows, 0 path
-  mismatches, 27 of 27 hashes equal Z's on each tier; the SSE tiers' ULP
-  reports are identical to I's. SSE2 is not a run-time tier on macOS x86-64
-  (AppleClang's baseline is SSSE3), so its rows come from a capped build.
-- #128: a bare Highway query cancels the limit [DERIVED 2026-12-23, K;
-  documented]. `hwy::SupportedTargets()` stores the unmasked targets as the
-  chosen ones (Highway 1.4.0, hwy/targets.cc:811-828); ordinary dispatch in
-  other code stores the masked set and keeps the limit. corvus exposes no
-  Highway call, so this is mainly a rule for tests and tools
-  (ENVIRONMENT.md, src/target.cpp), with a short note in USER-GUIDE §9 for
-  programs that also use Highway directly.
-- #128: threads that started right after `limit_target()` could run at the
-  best tier [fixed on the branch 2026-12-23, K; passes on K, Z and I;
-  not owed on M, where NEON has no lower tier]. The limit returned with
-  dispatch unresolved, and the first call resolves it in two stores, unmasked then masked, so another thread's
-  call between them took the best tier, inside corvus.h's contract. Probe on
-  K, limit SSE4, 20,000 rounds: wrong-tier calls in 9,035 rounds at 2 threads
-  and 19,315 at 6 (`limit-rerun/limit_race.*`). `limit_target()` now resolves
-  dispatch before it returns, on the refusal path too (`ApplyLimit`,
-  src/target.cpp). `test_target_limit` has a threaded case, which fails
-  without the fix on both paths. No kernel changed. On K: 44 of 44 at AVX2,
-  SSE4, SSSE3 and SSE2, 0 warnings; edge-row hashes under a limit equal Z's.
-  On Z at `878a53d` [DERIVED 2026-12-23, Z]: 44 of 44 on all 7 tiers, 0
-  warnings, 0 wrong rounds; edge rows not re-run, as no kernel changed.
-  Evidence: `docs/bench-evidence/2026-12-21-zen4-v1.3.0/target-limit/`.
-  On I at `e520e35` [DERIVED 2026-12-23, I]: clang 18 and GCC 13, 44 of 44 at
-  SSE4, SSSE3 and SSE2, 0 warnings, 0 wrong rounds. Evidence:
-  `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/target-limit/`.
-- Z's v1.3.0 compiler is clang-cl 23.1.7 [DERIVED 2026-12-23, Z]: the audit
-  and v1.3.0 records said 22.1.3, but all 17 December build trees were
-  configured with 23.1.7. Labels corrected; no result changes. v1.2.1's
-  22.1.3 stands: that validation predates the install.
-- CI run 51443299942 on `fec44a7`, the race fix included, green on every leg
-  [DERIVED 2026-12-23]; the NEON job got a runner on attempt 2. Linux took
-  31.4 of its 35 min. The threaded case of `target_limit` has not run on Arm:
-  the NEON runner was an M1 without BF16, so it had no lower tier. It runs
-  when CI lands on a NEON_BF16 host; the merge does not wait for that, because
-  the fix has no architecture-specific code.
-- `tools/audit` fixes [DERIVED 2026-12-23, K]: from `daad9e4` until this
-  fix, `edge_probe --limit` called `hwy::SupportedTargets()` after setting
-  the limit, so on K it ran AVX2 under the SSE4 and SSSE3 names. It now
-  queries only for `--tiers=all`, and fails if the tier is not still active
-  after its rows (with the call put back, it fails). `fleet_check.sh` takes
-  the SSE2 rows from a capped build where the compiler's baseline is above
-  SSE2. The whole script gives `ALL PASS` on K at `58482d6`. M's and I's
-  step 1 ran before `daad9e4`.
-- #132 closed 2026-12-23 [DERIVED]: all seven items done, evidence linked
-  on the issue. Uncertified by the oracle: 54 + 61 inverse-beta edge rows.
-- #140: the compiler could open another Highway than the one CMake chose
-  [DERIVED 2026-12-23, K; closed, fd365b8, merged as e33ecb7 (PR #141), CI
-  run 51486653802 green on every job; clang 18 `ctest` passes on I].
-  `CPATH` and `-I` beat `-isystem`, and macOS's `c++` shim sets
-  `CPATH=/usr/local/include`. The chosen headers now go first (Clang, GNU
-  driver) and a version mismatch stops the build (every compiler);
-  ENVIRONMENT.md has the detail. No kernel changed. Adds one or two ctest
-  entries: `hwy_headers_tripwire`, and `hwy_headers_order` where it applies.
-  On K: 46 of 46 fetched, 45 of 45 with Homebrew's 1.4.0, 0 warnings, and
-  all 19 library objects byte-identical to `e520e35`'s, so no fleet
-  accuracy or timing run is owed again. Clang on Linux is not in CI; on
-  I at `11aa608` [DERIVED 2026-12-23, I]: clang 18, 46 of 46 at SSE4, 0
-  compiler warnings, all 19 library objects byte-identical to `e520e35`'s.
-  Evidence: `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/highway-headers/`.
-- C's leg done at `e520e35` [DERIVED 2026-12-23, C]: evidence
-  `docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`. 44/44, 0 warnings, 18
-  gates 0 differ on AVX2 and the SSE4, SSSE3, SSE2 caps; 87,927 edge rows, 0
-  path mismatches, 27 of 27 hashes equal Z's; all 72 ULP reports
-  byte-identical to K's. The only x86-64 macOS leg above both supported floors.
-  At `faceff0` (#140, MacPorts Highway): 46/46 on AVX2, 0 warnings, all 19
-  library objects byte-identical to `e520e35`'s.
-- Kaby Lake against Coffee Lake, same binaries [DERIVED 2026-12-23, both
-  halves]: C / K is 0.79 to 0.85 per bench, libm included, so the machine and
-  not the compiler; AppleClang 21 against 15 on C reads 1.00, and v1.3.0
-  against v1.2.1 reads 1.00 with either. K's half:
-  `docs/bench-evidence/2026-12-23-kaby-packaged-binaries/`. The exception is
-  the first item below.
-- For v1.4.0, from C [OPEN; none changes a result or holds v1.3.0]:
-  - #120 also acts through the stack [DERIVED 2026-12-23, C]: `erf`'s batch
-    loop reloads spilled constants right after its gathers, and a slot at page
-    offset 0x7c0 delays them. One unchanged binary reads 5.4 or 7.7 ns per
-    element by environment size alone; the machine code predicts all 18 slow
-    positions of 136, on K's v1.3.0 and v1.2.1 builds. This, not code placement
-    (#127), is why K's `bench_erf` read slow on C. AppleClang 21 spills fewer
-    constants there, so its build is hardly affected.
-  - Consequences [OPEN]: moving constants in the binary cannot remedy #120 by
-    itself; a remedy must also keep spilled constants away from the loads after
-    a gather, or not gather (#22). A timing run on an affected Intel CPU must
-    vary the environment size, or it measures one stack position (#97).
-  - #97, #121: the slow mode at spans of 3 and 7 (12 to 15 ns, seen with and
-    without #137's guard) is set by stack position too [DERIVED]; which load is
-    hit is not traced [OPEN].
-  - #120 by machine: C has K's window, same offsets, at another stepping and
-    microcode [DERIVED]. I cannot have it: no AVX2, and the SSE4, SSSE3 and
-    SSE2 code has no gather [DERIVED]. Z is unknown [OPEN]: its AVX2 and
-    AVX-512 targets all gather and reload constants, native AVX3_ZEN4 included,
-    so run `tools/audit/gather_probe.cpp` there (whole page, 256-bit and
-    512-bit; command in `tools/audit/README.md`). On C it finds the window and
-    nothing else, built with AppleClang 21, clang 23 or GCC 15: the window is
-    the CPU's, and the compiler only decides what is reloaded. Its 512-bit
-    half has not run anywhere yet.
-  - K's stack sweep [OPEN]: `tools/audit/stack_sweep.py`, about 5 minutes; the
-    command is in `tools/audit/README.md`.
-- FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
-  the advice that holds everywhere (USER-GUIDE §5). At the release docs
-  pass, this table goes into PERFORMANCE.md with the ranges, and the guide
-  gains a snippet for turning the mode off around a loop if every machine
-  shows `fesetenv` clearing and restoring it; corvus.h's "as a -ffast-math
-  program sets at startup" is then corrected to what was measured.
+**Release notes, draft [OPEN until published]**
 
-  | Machine | `-ffast-math` starts with FTZ on? | New thread inherits? | Extra per one-value call, FTZ on |
-  |---|---|---|---|
-  | M: M1, macOS 27, AppleClang 21 | no | no | 42-79 ns |
-  | Z: Zen 4, Windows, clang-cl 23 | no | no | about 2-12 ns |
-  | K: Kaby Lake, macOS 13, AppleClang 15 | no | no | about 2-7 ns |
-  | C: Coffee Lake, macOS 26, AppleClang 21 | no | no | about 3-4 ns |
-  | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | yes, set at the link step; a `-ffast-math` shared library also sets it under clang 18, not GCC 13 | yes | about 2-7 ns (clang 18) |
-- Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
-  `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0
-  differ. 6 holds over all 87,927 edge rows on all 7 tiers:
-  `edge_probe --limit=<tier>` in the uncapped build equals each capped
-  build bit for bit, and both match `tools/audit/z_edge_hashes.txt`.
-- `tools/audit` fix [DERIVED 2026-12-21]: M must use `af4baca` or later.
-  Before it, `edge_probe --tiers=native` evaluated no row on NEON and
-  still passed.
-- Criterion 4 on Z, first run, before #137 [DERIVED 2026-12-21]: `v1.2.1` (git archive) and `dev/v1.3.0` built at all 7 tiers;
-  the 18 ULP-report gates' output identical line for line, exit codes
-  too, every tier asserted. Evidence:
-  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/`. Criterion 2:
-  `claims_check.py` passes (42 claims, 0 failures).
-- #132 probes for M and I [DECIDED, user, 2026-12-21]: committed in
-  `tools/audit/` (README has each machine's steps): `gen_edges.py`
-  (87,927 rows, same file on every machine), `edge_probe.cpp` (now checks
-  all 27 scalar entry points), `hash_edges.py`, `conc_probe.cpp`, and Z's
-  hashes per tier and function. Z's run: 0 path mismatches on 7 tiers;
-  the 4 FMA tiers agree, SSE4/SSSE3/SSE2 differ from them in 8 functions.
+> **corvus v1.3.0: every function takes a single value, and flush-to-zero no
+> longer changes a result.** No accuracy bound changes, and every ULP report
+> equals v1.2.1's on every tier.
+>
+> *Added*
+> - A `double f(double...)` form for the 19 functions that had only spans:
+>   `erf`, `erfc`, `erfinv`, `erfcinv`, `lgamma`, `lbeta`, `digamma`,
+>   `trigamma`, `i0`, `i1`, `i0e`, `i1e`, `exp`, `expm1`, `log`, `log1p`,
+>   `log1pmx`, `cos`, `sin`. All 27 functions now have both forms, with the
+>   same bits (#110).
+> - `limit_target(name)` and `clear_target_limit()`: hold dispatch to a lower
+>   SIMD tier at run time, with the bits of a build capped to that tier. Set
+>   the limit while no other thread is inside corvus (#128).
+>
+> *Fixed*
+> - Results are correct when the calling thread has flush-to-zero or
+>   denormals-are-zero on, as a Linux program linked with `-ffast-math` does
+>   from the start. Before, some tiny or extreme arguments returned wrong
+>   values: `erf` of |x| < 2^-967 returned 0. Each call turns the mode off
+>   and restores it, for a few ns per call in the default mode; batches are
+>   unchanged. It covers x86, and AArch64 with GCC or Clang (#137).
+> - The build compiles against the Highway that CMake chose. Another copy on
+>   `CPATH` or `-I` could replace it; a version mismatch now stops the build
+>   (#140).
+>
+> *Build*
+> - Compiler and platform floors, supported / enforced: AppleClang 16 / 15,
+>   MSVC 19.44 / 19.38 (enforced was 19.30), GCC 13, Clang and clang-cl 17,
+>   macOS 15 / 13. Below the enforced floor configure stops; below the
+>   supported one it warns.
+> - Configure names an inherited `-march` or `/arch` flag that raises the CPU
+>   baseline, and a system Highway other than the audited 1.4.0 (#131).
+>
+> *Documentation*
+> - The floating-point environment and signalling-NaN contracts are written
+>   down. Correction: corvus returns a signalling NaN unchanged but does raise
+>   invalid; ACCURACY.md said it did not (#130).
+>
+> *Source compatibility.* Each name is now an overload set. Code that takes a
+> function's address without its type, or calls `erf(x)` unqualified after
+> `using namespace corvus`, may need the form named (USER-GUIDE §5).
+>
+> *Errata:* none.
 
-**Unreleased: dependency floors [DERIVED 2026-12-13, on `main` via PR
-#125, `9e8950b`; CI green there, both floor jobs included].** corvus takes the fleet's two floors
-(standards CMAKE-HOUSE-STYLE, decided for libstats v3.0.0):
-`cmake/CompilerFloor.cmake` stops configure below the enforced floor and
-warns between it and the supported one — AppleClang 15/16, MSVC
-19.38/19.44 (replacing the 19.30 fatal guard), GCC 13, Clang and
-clang-cl 17, macOS deployment target 13/15 when set, and a warning on a
-host below Darwin 24. Tested by the `compiler_floor` ctest (script mode).
-CI adds `macos-floor` (macos-15, Xcode 16.0) and `windows-msvc-floor`
-(windows-2022, MSVC 19.44), each asserting its compiler.
-- Ships with the next release that is needed anyway, not on its own:
-  no tag now, so libstats' `corvus-pin-currency` canary stays quiet.
-  corvus has no CHANGELOG; this block is the release-notes source
-  (RELEASING step 14: "Build: dependency floors"). Raising MSVC's
-  enforced floor from 19.30 to 19.38 is the one change a user can feel.
-- K (macOS Ventura, AppleClang 15) is now below both supported floors:
-  its configure prints two warnings and builds. Its validation runs stay
-  valid; they are no longer the supported configuration.
-
-**What v1.2.1 shipped [DERIVED]** (the published notes say the same)
-- What changed, all in how a call reaches a kernel (no kernel
-  arithmetic):
-  1. A span of one element skips the tail: broadcast, kernel, store one
-     lane (`src/driver-inl.h`).
-  2. The 27 dispatched `Impl` functions take pointers and one length,
-     not `std::span` by value.
-  3. `ErfcinvVec`'s and `Log1pVec`'s special-value selects sit behind a
-     branch.
-  4. A tail of 2 to N-1 elements is assembled in registers, with no
-     masked load or store; a tail of one element leaves through
-     `GetLane` (`0dfe170`).
-- Why: two loads that could not be forwarded from the stores they
-  overlapped made each short call wait for the one before it (the masked
-  tail's load, and under the Windows x64 convention the wrapper's copy
-  of a `std::span`); and a merge-masked load of a constant with an empty
-  mask took a slow path while its page was unmapped.
-- Figures, `main` against the branch, quiet runs, two build trees:
-  - Zen 4, Windows (`docs/bench-evidence/2026-11-26-zen4-v1.2.1/`): one
-    value through a span, `erfinv` central 64.7 -> 29.3 ns, `erf` 32.9 ->
-    15.7, `exp` 35.8 -> 14.4; `erfcinv` 132.0 -> 29.4 one value and
-    14.7 -> 3.4 per element in a batch; `log1p` 3.2x.
-  - Off Windows the gain is small and at one value: Kaby Lake AVX2
-    0.84x to 1.01x (layout-matched, see #120), Ivy Bridge SSE4 0.89x to
-    0.98x, M1 NEON 4 to 10% less per call. On NEON the serialisation
-    never existed.
-- Guards: `tests/test_span1.cpp` (27 span functions; every length 1 to
-  9 at every offset equals the same values in a long span, bit for bit)
-  and `tests/test_masked_const.cpp` (Windows: a band reads the same with
-  the image's pages trimmed and mapped). The suite is 40 tests.
-- No bound moved; no API change; errata: none.
-- Known and left for v1.3.0: #120 (Kaby Lake: a load after a gather is
-  delayed at one page offset) and #121 (the 2-to-3 element tail after a
-  full vector, the full-vector load, `bench_span1`'s caller).
-- Consumer note: libstats v3.0.0 pins v1.2.1 [DECIDED, user]. Its scalar
-  Gaussian and LogNormal quantiles are one `erfcinv` call each (72 ->
-  106 ns on Z when it adopted corvus, OldCrow/libstats#156); the effect
-  there is not yet measured.
+**For v1.4.0, from C [OPEN; none changes a result]**
+- #120 is on Coffee Lake too, at the same page offsets, and also acts through
+  the stack: `erf`'s batch loop reloads spilled constants right after its
+  gathers, so one unchanged binary reads 5.4 or 7.7 ns per element by
+  environment size alone [DERIVED].
+- So moving constants in the binary cannot remedy #120 by itself: a remedy
+  must also keep spilled constants away from the loads after a gather, or not
+  gather (#22). A timing run on an affected CPU must vary the environment
+  size, or it measures one stack position (#97).
+- #97, #121: the slow mode at spans of 3 and 7 is set by stack position too
+  [DERIVED]; which load is hit is not traced.
+- I and M cannot have #120, having no gather instruction. Z is unknown: run
+  `tools/audit/gather_probe.cpp` there. K owes `tools/audit/stack_sweep.py`,
+  about 5 minutes. Both commands are in `tools/audit/README.md`.
+- C runs the same binaries in 0.79 to 0.85 of K's time, and neither the
+  compiler (AppleClang 21 against 15) nor v1.3.0 against v1.2.1 changes speed.
 
 **v1.2.1: what is not known [OPEN]**
 - Which change produces the gain off Windows. All three Unix legs gain a
@@ -497,12 +156,7 @@ CI adds `macos-floor` (macos-15, Xcode 16.0) and `windows-msvc-floor`
 **Milestones [DECIDED, user, re-cut 2026-12-21 after the placement
 audit].** Order: consumer surface, then measurement, then tuning, so no
 speed figure behind a tuning decision carries a placement mode.
-- v1.3.0 "Consumer surface and audit hardening": #110 scalar entry
-  points, #128 run-time tier cap (both public additions, one API
-  review), #129 edge-and-path guard and hunt tier assertion, #130 FP
-  environment / sNaN docs and the NEON-AUDIT.md merge, #131 build
-  notices, #132 audit coverage gaps (exit validation). Ships the
-  dependency floors. No kernel arithmetic changes.
+- v1.3.0 "Consumer surface and audit hardening": the section above.
 - v1.4.0 "Measurement and placement": #133 bench placement and mandatory
   tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
   #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
@@ -512,12 +166,12 @@ speed figure behind a tuning decision carries a placement mode.
 - v1.6.0 "von Mises complement": #19 (was v1.4.0).
 
 Superseded cut of 2026-11-26: v1.3.0 "Scalar paths and ISA tuning"
-held #110, #111, #22, #97, #120, #121. #110 stays as the scalar entry points' API: after v1.2.1 a
-length-1 span costs what a broadcast costs, so what is left is a uniform
-surface, not speed. The branch `exp/narrow-lane-scalar` (`23398fa`, not
-for merge) stays on origin until #110 is done [DECIDED, user,
-2026-11-27]: it holds the only copy of the harness that ran `erfcinv` at
-one and two lanes (bit-identical, and little faster; figures on #110).
+held #110, #111, #22, #97, #120, #121. The branch
+`exp/narrow-lane-scalar` (`23398fa`, not for merge) was to stay on origin
+until #110 was done [DECIDED, user, 2026-11-27]. #110 is done, so deleting
+it is [OPEN], the user's call: it holds the only copy of the harness that ran
+`erfcinv` at one and two lanes (bit-identical, and little faster; figures on
+#110).
 #19 is a new export with its own unfreeze. Gated work does not roll
 between versions: #18, #20, #21, #28, #29, #44 and #95 sit off every
 milestone with their trigger on the issue.
@@ -565,15 +219,29 @@ it; row 12 mislabelled the restatement) and beta's gamma-limit slice
 
 **v1.2.1:** none recorded.
 
+**v1.3.0:** none.
+
 ## Cross-machine handshakes [OPEN]
 
-- libstats v3.0.0 pins v1.2.1 [DECIDED, user]; libhmm adopts and spikes
-  (libhmm #106) against the same release (standards workplan tasks 2 and
-  7; fleet coherence rule). v1.2.1 is tagged (2026-11-27), so the pin
-  can ride along with libstats' correctness leg that follows its pool
-  fix; a sweep with no row moved is the per-tier proof that no result
-  changed. Both libraries' PLAN.md carry the bump note as of 2026-11-27
-  (OldCrow/libstats#340 and OldCrow/libhmm#155, both merged).
+- Both libraries pin v1.3.0 [DECIDED, user, 2026-12-21], which replaces the
+  v1.2.1 pin their PLAN.md files carry (OldCrow/libstats#340,
+  OldCrow/libhmm#155). libhmm adopts and spikes (libhmm #106) against the
+  same release (standards workplan tasks 2 and 7; fleet coherence rule).
+- **Queued for both, to send once v1.3.0 is tagged [OPEN]:**
+  - Bump the pin to v1.3.0. No result moves from v1.2.1 with flush-to-zero
+    off; with it on, results are now correct. A sweep with no row moved is
+    the per-tier proof.
+  - Every function has a `double f(double...)` form, so a one-value call no
+    longer needs a length-1 span. Same bits; a uniform surface, not a speedup.
+    Qualify the call: `erf(x)` is ambiguous after `using namespace corvus`.
+  - Compiler floors rise: MSVC's enforced floor is 19.38.
+- **Queued for libstats besides [OPEN]:** its SIMD tier cap can now reach
+  corvus (libstats S11). Pass the Highway name (`AVX2`, `SSE4`, `SSSE3`,
+  `SSE2`; AVX-512 is `AVX3`, `AVX3_DL` or `AVX3_ZEN4`) to
+  `corvus::limit_target()` before any thread calls corvus, and check what it
+  returns: `false` changes nothing. On macOS x86-64 there is no run-time SSE2
+  tier, and on NEON no lower tier. The limit is process-wide, and a direct
+  `hwy::SupportedTargets()` call ends it.
 - libstats #156 (open): its v2.5.0 throughput gate waits on v1.2.0.
   #42's NEON targets (gamma_p ≤ 40, beta_p ≤ 30 ns/el) are out of reach
   under the accuracy contract (gamma's prefactor alone is 29 ns/el on 8
@@ -657,41 +325,13 @@ REPORT.md). Rerun takes about a minute.
 
 ## Open items
 
-**Audit: IEEE edge cases, placement, SIMD and threading [OPEN; decided,
-user, 2026-12-20/21]:** run it in a fresh session with its own subagents,
-from the brief [docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md](docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md).
-It carries the libstats audits' findings (a public `vector_pow` wrong on
-four tiers, results changing at size thresholds, 4K aliasing in a corvus
-`erf` bench, Z's two core classes, the SIMD cap not reaching corvus). Full
-IEEE compliance on every edge case, every target and every size comes
-first. Report: `docs/PLACEMENT-SIMD-THREADING-AUDIT.md`.
-Split [decided, user, 2026-12-20]: Z runs the brief (x86). On M, a NEON-only
-audit runs in parallel, limited to ARM-only items that need no Z harness:
-ISA-divergent NaN/±0/out-of-range semantics of `Min`/`Max`/`ConvertTo`/
-`GatherIndex` (NEON FMIN/FMAX propagate NaN, FCVTZS maps NaN to 0), FP
-contraction under AppleClang arm64, two-lane tails and in-place paths,
-and concurrent first dispatch under TSan. Report: `docs/NEON-AUDIT.md`,
-merged into Z's report. NEON-only items done 2026-12-20 (worktree branch
-`claude/audit-neon-336e11`, report and probes uncommitted): no wrong
-result, race or contraction; NaN-semantics differential bit-identical.
-Highway 1.4.0 on A64 uses FMINNM/FMAXNM (NaN-ignoring);
-NUMERICAL-DOCTRINE.md's masked-lanes rule now says so. The brief's Part 3
-tells Z how to dump every x86 tier with M's probe and diff it against
-`neon-edge.tsv` (wrapper build verified on M).
-Z run done 2026-12-20/21 [DERIVED], report
-`docs/PLACEMENT-SIMD-THREADING-AUDIT.md`, NEON-AUDIT.md merged into it:
-no wrong result under the documented contract on 7 x86 tiers or NEON.
-Part 3: NEON bit-identical to AVX3_ZEN4 and AVX2 on all 16,969 tuples;
-SSE4/SSSE3/SSE2 differ on 4 (cos/sin, 1 ulp). Findings F1–F10: bench
-placement (Z has two core classes), no run-time tier cap, an
-edge-and-path guard (tail path x86-only), hunt tier assertion,
-FP-environment and sNaN docs, consumer ISA flags, masked stores (x86-only),
-Highway version notice. NEON-AUDIT.md errs on sNaN quieting and on `lbeta`
-payload (report §3.5). Key claims re-run by the orchestrator (report's last
-section); evidence in `build-audit-evidence/` of the audit worktree
-(git-ignored). Fixes filed and scheduled 2026-12-21 [DECIDED, user]: #128–#134 across v1.3.0–v1.5.0 (Milestones above). [OPEN] NEON against Z's edge rows and
-the oracle, GCC/MSVC, x86 TSan (report §6); timing T1–T5, M's P/E cores
-and Z's core classes need a quiet sitting.
+**Audit: IEEE edge cases, placement, SIMD and threading [DERIVED
+2026-12-21]:** done; no wrong result under the documented contract on 7 x86
+tiers or NEON. Report: `docs/PLACEMENT-SIMD-THREADING-AUDIT.md`, with
+`docs/NEON-AUDIT.md` merged into it; brief:
+`docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md`. Its fixes are v1.3.0; still
+open are the timing probes T1 to T5, M's P and E cores and Z's core classes
+(v1.4.0, a quiet sitting).
 
 **Open issues** (each carries its trigger and detail):
 - #18 erfcx (P2; no filed need).
@@ -718,54 +358,19 @@ and Z's core classes need a quiet sitting.
 - #96 untraced 1–3% cost on the lgamma zone and lbeta main band after C3,
   same sign on three machines; a record, re-read in v1.4.0 under fixed layout.
 - #97 cause of the process-to-process speed modes (v1.4.0; new lead: Z's two core classes, 1.4–1.5×, and an unpinned bench thread).
-- #110 scalar code paths for the span-only functions (v1.3.0; libstats
-  calls twelve of them one value at a time).
 - #111 `lbeta` and `LgammaDiffDd` cost on the non-FMA tier (v1.5.0;
   three questions, no design).
-- #120 on Kaby Lake a load after an AVX2 gather is delayed at page
-  offset 0x7c0 to 0x7cf, so a gather kernel's one-value cost depends on
+- #120 on Kaby Lake and Coffee Lake a load after an AVX2 gather is delayed at
+  page offset 0x7c0 to 0x7cf, so a gather kernel's one-value cost depends on
   where the linker puts its 8-byte literals: 10 to 30 ns per call, at
-  about 3 of 64 positions (v1.4.0 diagnosis, v1.5.0 remedy; three questions: other machines,
-  which PERFORMANCE.md Kaby figures are affected, a remedy).
+  about 3 of 64 positions (v1.4.0 diagnosis, v1.5.0 remedy; open: Z, which
+  PERFORMANCE.md Kaby figures are affected, a remedy). See "For v1.4.0" above.
 - #121 short spans after v1.2.1 (v1.5.0): the 2-to-3 element tail after
   a full vector is 2 to 8 ns slower than the masked one on AVX2; the
   full-vector load still waits on the caller's stores (about 30 ns on
   `erfinv`); `bench_span1`'s write loop is a `memcpy` call on AppleClang.
 - #127 JCC-erratum placement sensitivity of the span kernels (v1.4.0; T3).
-- #128 run-time SIMD tier cap (v1.3.0; audit F2, libstats S11).
-- #129 edge-and-path guard and hunt tier assertion (v1.3.0; audit F3, F4).
-- #130 FP-environment and sNaN docs, NEON-AUDIT.md merge (v1.3.0; F5, F8).
-- #131 build notices: consumer ISA flags, non-pin Highway (v1.3.0; F6, F10).
-- #132 audit coverage gaps, v1.3.0's exit validation.
 - #133 bench placement control, mandatory tier assertion (v1.4.0; F1, F9).
-- #137 on Z [DERIVED 2026-12-21]:
-  guard in `src/fp_env.h`, in all 54 entry points. A first version relied
-  on the call being opaque; the SSE2 cap's `test_fp_env` failed (30 rows,
-  scalar path: lgamma of a subnormal gave inf, sin 0), because a
-  single-target build calls the Impl directly and the compiler moved
-  arithmetic across the MXCSR write, even with the Impl `HWY_NOINLINE`.
-  Fixed with `Fence()` (empty volatile asm) on scalar arguments and
-  results and a compiler barrier in the guard. Then: 44/44 on all 7 tiers
-  (`test_fp_env` 0 failures; 9,058 with the guard disabled); the DAZ
-  sweep's 87,927 rows x 7 tiers identical to the default-mode results.
-  Timing (quiet, 3 rounds): default mode 0.5-2.5 ns a call, batches
-  unchanged; FTZ on about 10-12 ns more a call. Evidence:
-  `docs/bench-evidence/2026-12-21-zen4-v1.3.0/fp-env-guard/`.
-- #137 closed [DERIVED 2026-12-21]: CI run 50928230049 on `af4baca`, all
-  jobs green. M [DERIVED 2026-12-22]: `test_fp_env` passes on NEON (FPCR
-  path); timing (quiet, 3 rounds): default mode at most 1.2 ns a call,
-  batches unchanged; FTZ on about 42-79 ns more a call (Zen 4: 10-12), so
-  a single `erf` or `exp` call costs 6-8 times as much there. Evidence:
-  `docs/bench-evidence/2026-12-21-m1-v1.3.0/fp-env-guard/`.
-  I [DERIVED 2026-12-23]: timing (quiet, 3 rounds, two sittings): default
-  mode 0.4-4.2 ns per one-value call pinned and warmed, batches unchanged;
-  FTZ on about 2-7 ns more. Evidence:
-  `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/clang/fp-env-guard/`.
-- #137 FTZ/DAZ: conditional save/clear/restore of MXCSR/FPCR at dispatch
-  entry, measured [DECIDED, user, 2026-12-21: pulled into v1.3.0, so the
-  pinned release libstats and libhmm adopt is correct in `-ffast-math`
-  processes; v1.3.0 stays the consumers' pin, v1.4.0 and v1.5.0 are drop-in
-  bumps (no API change planned)].
 - #134 masked stores into kernel state, x86 (v1.5.0; F7, gated on T5).
 - #135 `cos`/`sin` under directed rounding on SSSE3/SSE2: a
   mode-independent `ops::Round` (v1.5.0; F5(a), optional in #130).
