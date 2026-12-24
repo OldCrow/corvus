@@ -1,0 +1,14 @@
+#!/bin/bash
+# bench_span1 (C's v1.3.0 build), 5 fresh processes per padding around the
+# one padding (576) where n=3 and n=7 read slow in every function.
+set -u
+W=$HOME/corvus-v130; O=$W/evidence-stack; eval "$(grep '^export SUSPEND=' "$W/run_d.sh")"
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT; trap 'exit 1' INT TERM
+hold STOP; ok=0
+for g in 1 2 3 4 5 6 7 8; do i=$(/usr/bin/top -l 2 -s 5 -n 0 | grep 'CPU usage' | tail -1 | sed -E 's/.* ([0-9.]+)% idle.*/\1/'); echo "idle $i%"
+  if awk -v i="$i" 'BEGIN{exit !(100-i<4)}'; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 2 ] && break; done
+[ $ok -ge 2 ] || { echo "GATE FAILED"; exit 3; }
+: > $O/span1_repeat.txt
+for r in 1 2 3 4 5; do for p in 576 512 608 544 640 592 560; do pad=$(printf "%${p}s" '' | tr ' ' x)
+  env -i CORVUS_EXPECT_TARGET=AVX2 P="$pad" $W/new-AVX2/tests/bench_span1 | awk -v p=$p '/in place/{s=1} s&&/^(erf |exp|erfinv)/{printf "%s %s %s\n",p,$1,$(NF-4)" "$(NF-3)" "$(NF-2)" "$(NF-1)" "$NF}' >> $O/span1_repeat.txt; done; done

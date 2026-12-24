@@ -353,15 +353,22 @@ surface, not speed, after v1.2.1 (Milestones below).
   `docs/bench-evidence/2026-12-23-kaby-packaged-binaries/`. The exception is
   the first item below.
 - For v1.4.0, from C [OPEN; none changes a result or holds v1.3.0]:
-  - #127, #120: K's `bench_erf` reads 7.8 to 8.4 ns per element on C and 6.4 to
-    7.4 on K; C's own builds read 5.4 to 5.6 on C. #120's window does not
-    explain it alone. Next step: relink K's `libcorvus.a` on C with its code
-    and its constants shifted separately.
+  - #120 also acts through the stack [DERIVED 2026-12-23, C]: `erf`'s batch
+    loop reloads spilled constants right after its gathers, and a slot at page
+    offset 0x7c0 delays them. One unchanged binary reads 5.4 or 7.7 ns per
+    element by environment size alone; the machine code predicts all 18 slow
+    positions of 136, on K's v1.3.0 and v1.2.1 builds. This, not code placement
+    (#127), is why K's `bench_erf` read slow on C. AppleClang 21 spills fewer
+    constants there, so its build is hardly affected.
+  - Consequences [OPEN]: moving constants in the binary cannot remedy #120 by
+    itself; a remedy must also keep spilled constants away from the loads after
+    a gather, or not gather (#22). A timing run on an affected Intel CPU must
+    vary the environment size, or it measures one stack position (#97).
+  - #97, #121: the slow mode at spans of 3 and 7 (12 to 15 ns, seen with and
+    without #137's guard) is set by stack position too [DERIVED]; which load is
+    hit is not traced [OPEN].
   - #120: C has K's gather window, same offsets, at another stepping and
-    microcode. Zen 4 is not probed.
-  - #97, #121: spans of 3 and 7 read 12 to 15 ns slower in some processes, by a
-    mode fixed at start (16 of 20 before #137's guard, 0 of 20 after it, 20 of
-    20 with FTZ on). Not the guard; cause not known.
+    microcode. K's stack sweep and any probe of Zen 4 are not run [OPEN].
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide

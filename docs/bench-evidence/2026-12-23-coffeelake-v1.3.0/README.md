@@ -46,8 +46,7 @@ processes each:
 
 So the guard is not the cause: the version without it has the mode, and FTZ
 runs read fast at n = 3 in the first set. At equal levels the guard costs 0.3 to
-1.5 ns there. What sets the mode is **not known**; stack position is a suspect
-(K's `stack_slide.txt`), untested here. `tail-modes/summary.txt` counts cells
+1.5 ns there. Stack position sets the mode (`bench_erf` section below). `tail-modes/summary.txt` counts cells
 12% above the minimum, which misses `erfcinv`: its step is 15 ns on 163.
 
 ## Own-build passes (`bench/`)
@@ -76,20 +75,44 @@ those K recorded.
   with either compiler. One moves in a single round (`betainv` deep-small,
   884 then 1,122 ns).
 
-### `bench_erf` is slow in K's binaries, on C only
+### `bench_erf` in K's binaries: two speeds, set by the stack
 
 | `erf` batch, ns per element | on K | on C |
 |---|---|---|
 | K's binaries (v1.3.0, v1.2.1) | 6.4 to 7.4 | 7.8 to 8.4 |
 | C's own builds | not run | 5.4 to 5.6 |
 
-The same program is slower on the faster machine. The cause is **not known**.
-- It is not #120's window by itself. `erf_window.txt` finds constants in that
-  window in both of K's `bench_erf` and in neither of C's, but K has the same
-  window and runs the program at full speed, and K's v1.3.0 `bench_span1` is
-  slow for batch `erf` on C (7.5) with no constant in the window.
-- Code placement (#127) is untested. Deciding needs K's `libcorvus.a` relinked
-  with its code and its constants shifted separately.
+Cause found the same day (`stack-position/`): #120's window, reached through
+the **stack**. The batch loop keeps its constants in stack slots and reloads
+them just after its gathers. When a slot lies at page offset 0x7c0 the load is
+delayed, exactly as for a constant in the binary. Where the stack starts depends
+on the environment variables and the program's path, so one binary has both
+speeds.
+
+`stack_sweep.sh` moved the stack through one page, 136 steps of 32 bytes, by
+padding the environment. `predict.py` works out from the machine code which
+steps put a slot the loop reads at 0x7c0 (`predict.txt`):
+
+| K's v1.3.0 `bench_erf` on C | steps | slow | median, ns |
+|---|---|---|---|
+| a slot read after the gathers is at 0x7c0 | 11 | 11 | 7.73 |
+| a slot read before them is | 7 | 7 | 6.54 |
+| neither | 118 | 2 | 5.45 |
+
+- K's v1.2.1 build: 11 of 11, 7 of 7, 0 of 118.
+- C's build has five such slots, none read just after a gather, plus one spill:
+  slow at all six, 6.5 to 6.6 ns and 8.2 at the spill. The script lists more
+  slots for it, because it also counts the rarely taken branch.
+- So a constant in the binary is not needed, which is why K's `bench_span1` was
+  slow without one. K's half read fast because its environment put the stack
+  elsewhere: inferred, not swept on K.
+- The addresses come from a stand-in program and the disassembly, not a debugger.
+
+The slow mode at n = 3 and 7 follows the stack too. `bench_span1` (C's v1.3.0
+build) at padding 560 is slow in 4 of 5 processes, at 576 in 1 of 5, and at 544
+and 592 in none, for `erf`, `erfinv` and `exp` together (`span1_repeat.txt`).
+The start address varies by 16 bytes between processes, hence the mix. Which
+load is hit there was not traced.
 
 ## The gather window is here too (#120, `bench/gather/`)
 
