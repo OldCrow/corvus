@@ -9,6 +9,7 @@
 #include <array>
 #include <cmath>
 #include <iostream>
+#include <string>
 
 int main() {
   const std::array<double, 5> in{-2.0, -1.0, 0.0, 1.0, 2.0};
@@ -35,6 +36,22 @@ int main() {
               << "; expected " << erf1 << ", " << -erf1 << ", +0\n";
     return 1;
   }
+
+  // The scalar form returns the bits of the span form.
+  if (corvus::erf(1.0) != out[3]) {
+    std::cerr << "Verification failed: scalar erf(1) differs from the span\n";
+    return 1;
+  }
+
+  // Limiting dispatch to the tier already in use must be accepted, and must
+  // change no result.
+  const std::string tier = corvus::active_target();
+  if (!corvus::limit_target(tier.c_str()) || tier != corvus::active_target() ||
+      corvus::erf(1.0) != out[3]) {
+    std::cerr << "Verification failed: limit_target(\"" << tier << "\")\n";
+    return 1;
+  }
+  corvus::clear_target_limit();
 
   std::cout << "\nVerification passed.\n";
   return 0;

@@ -8,8 +8,9 @@ CMakeLists.txt comment above the install block).
 
 ## Prerequisites
 
-A system Highway 1.4+ install (`find_package(hwy 1.4)` must succeed) and corvus
-built and installed against it:
+A system Highway 1.4+ install (`find_package(hwy 1.4)` must succeed; corvus
+is audited against 1.4.0 and warns about any other version) and corvus built
+and installed against it:
 
 ```bash
 cd /path/to/corvus
@@ -39,4 +40,6 @@ time (the exported `corvus-targets.cmake` references `hwy::hwy` via
 - `corvus::corvus` target provides headers and the static library, with the
   transitive `hwy::hwy` link resolving correctly
 - `#include <corvus/corvus.h>` resolves correctly from the install tree
-- `corvus::erf` computes correct values on a small span
+- `corvus::erf` computes correct values on a small span, and its scalar form
+  returns the same bits
+- `corvus::limit_target()` accepts the tier in use and changes no result

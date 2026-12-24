@@ -10,7 +10,7 @@
 ///     log B(a,b)   = lgamma(a) + lgamma(b) - lgamma(a+b)
 ///
 /// and both are differences of large nearly-equal numbers, which by now is a
-/// familiar warning sign in these examples. The other four showed the fix as
+/// familiar warning sign in these examples. The other examples show the fix as
 /// "call the member of the pair that computes your quantity directly". This
 /// one shows the other fix: a DEDICATED function whose derivation removes the
 /// cancellation before any floating point happens.
@@ -76,14 +76,22 @@ void log_binom_via_lbeta(std::span<const double> n, std::span<const double> k,
     const std::size_t m = n.size();
     std::vector<double> a(m);
     std::vector<double> b(m);
+    std::vector<double> log_n1(m);
     for (std::size_t i = 0; i < m; ++i) {
         a[i] = k[i] + 1.0;
         b[i] = n[i] - k[i] + 1.0;
+        log_n1[i] = n[i] + 1.0;
     }
     corvus::lbeta(a, b, out);
+    corvus::log(log_n1, log_n1);
     for (std::size_t i = 0; i < m; ++i) {
-        out[i] = -std::log(n[i] + 1.0) - out[i];
+        out[i] = -log_n1[i] - out[i];
     }
+}
+
+/// @brief The same identity for one (n, k), with the scalar forms.
+double log_binom(double n, double k) {
+    return -corvus::log(n + 1.0) - corvus::lbeta(k + 1.0, n - k + 1.0);
 }
 
 bool close_enough(double got, double want, double rel_tol) {
@@ -105,24 +113,22 @@ int main() {
     // -----------------------------------------------------------------------
     // 1. Exact anchors. B(1,1) = 1 so its log is zero; B(1/2,1/2) = pi.
     // -----------------------------------------------------------------------
-    constexpr std::array<double, 2> kAnchorA{1.0, 0.5};
-    constexpr std::array<double, 2> kAnchorB{1.0, 0.5};
-    std::array<double, 2> anchor{};
-    corvus::lbeta(kAnchorA, kAnchorB, anchor);
+    const double lb_one = corvus::lbeta(1.0, 1.0);
+    const double lb_half = corvus::lbeta(0.5, 0.5);
 
     std::cout << std::scientific << std::setprecision(17);
-    std::cout << "  lbeta(1, 1)     = " << anchor[0]
+    std::cout << "  lbeta(1, 1)     = " << lb_one
               << "   (B = 1, so ln B = 0)\n";
-    std::cout << "  lbeta(1/2, 1/2) = " << anchor[1]
+    std::cout << "  lbeta(1/2, 1/2) = " << lb_half
               << "   (B = pi, log pi = " << 1.1447298858494002 << ")\n";
 
     // On the lines a = 1 and b = 1, B(1, x) = 1/x, so ln B = -ln x and corvus
     // rounds it correctly; at (1, 1) that is exactly +0.
-    if (anchor[0] != 0.0 || std::signbit(anchor[0])) {
-        std::cerr << "lbeta(1,1) is not +0: " << anchor[0] << "\n";
+    if (lb_one != 0.0 || std::signbit(lb_one)) {
+        std::cerr << "lbeta(1,1) is not +0: " << lb_one << "\n";
         ok = false;
     }
-    if (!close_enough(anchor[1], 1.1447298858494002, 2.3e-16)) {
+    if (!close_enough(lb_half, 1.1447298858494002, 2.3e-16)) {
         std::cerr << "lbeta(1/2,1/2) missed log(pi)\n";
         ok = false;
     }
@@ -135,21 +141,17 @@ int main() {
     // lgamma's negative axis and digamma's zeros: an ill-conditioned band gets
     // an absolute guarantee, and a library that claimed 1 ULP there would be
     // claiming something that cannot be measured, never mind met.
-    constexpr std::array<double, 1> kBandA{2.0};
-    constexpr std::array<double, 1> kBandB{0.618};
     constexpr double kBandRef = 7.600288814634757e-05;  // mpmath, 200 bits
-    std::array<double, 1> band{};
-    corvus::lbeta(kBandA, kBandB, band);
+    const double band = corvus::lbeta(2.0, 0.618);
     constexpr double kAbs53 = 1.1102230246251565e-16;  // 2^-53
-    std::cout << "  lbeta(2, 0.618) = " << band[0]
-              << "   (near the zero curve)\n";
+    std::cout << "  lbeta(2, 0.618) = " << band << "   (near the zero curve)\n";
     std::cout
         << "    ln B is near zero here, so the bound is absolute (2^-53 = "
         << kAbs53 << "),\n    not relative — and the error "
-        << std::abs(band[0] - kBandRef) << " is inside it.\n";
-    if (std::abs(band[0] - kBandRef) > kAbs53) {
+        << std::abs(band - kBandRef) << " is inside it.\n";
+    if (std::abs(band - kBandRef) > kAbs53) {
         std::cerr << "lbeta(2, 0.618) outside its documented absolute bound: "
-                  << band[0] << "\n";
+                  << band << "\n";
         ok = false;
     }
 
@@ -266,24 +268,20 @@ int main() {
     // 4. What it is for: a binomial log-probability at a scale that has no
     //    non-log formulation at all.
     // -----------------------------------------------------------------------
-    constexpr std::array<double, 1> kBigN{1.0e6};
-    constexpr std::array<double, 1> kBigK{500000.0};
-    std::array<double, 1> log_c{};
-    log_binom_via_lbeta(kBigN, kBigK, log_c);
-
-    const double log_pmf = log_c[0] + 1.0e6 * std::log(0.5);
+    const double log_c = log_binom(1.0e6, 500000.0);
+    const double log_pmf = log_c + 1.0e6 * corvus::log(0.5);
     std::cout << "\n  log P(X = 500000) for X ~ Binomial(1e6, 1/2)\n\n";
     std::cout << "    log C(1e6, 5e5) = " << std::fixed << std::setprecision(8)
-              << log_c[0] << "\n";
+              << log_c << "\n";
     std::cout << "    log P           = " << std::setprecision(12) << log_pmf
               << "\n";
     std::cout << "    P               = " << std::scientific
-              << std::setprecision(9) << std::exp(log_pmf) << "\n";
+              << std::setprecision(9) << corvus::exp(log_pmf) << "\n";
     std::cout << "    sqrt(2/(pi n))  = "
               << std::sqrt(2.0 / (3.141592653589793 * 1.0e6))
               << "   <- the Stirling limit it should approach\n";
 
-    if (!close_enough(log_c[0], 693140.04701306368, 1e-14)) {
+    if (!close_enough(log_c, 693140.04701306368, 1e-14)) {
         std::cerr << "log C(1e6, 5e5) wrong\n";
         ok = false;
     }
