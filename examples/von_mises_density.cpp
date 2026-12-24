@@ -157,7 +157,7 @@ int main() {
             ok = false;
         }
     }
-    std::cout << "\n  The last three rows are past the point I0 itself exists "
+    std::cout << "\n  The last two rows are past the point I0 itself exists "
                  "as a double.\n";
 
     // -----------------------------------------------------------------------

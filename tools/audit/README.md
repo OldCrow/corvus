@@ -62,7 +62,7 @@ python tools/audit/gen_edges.py . > edges.txt
 `--limit=<tier>` runs one tier through the public `corvus::limit_target()`
 (#128); its results should equal a build capped to that tier.
 
-## Fleet runbook, v1.3.0: K and I
+## Fleet runbook, v1.3.0: K and I (done 2026-12-22 and 23)
 
 Do the steps in order. If a check fails or differs, keep the output, report
 it, and do not work around it. Change no source.
@@ -252,7 +252,7 @@ agree on every function; SSE4, SSSE3 and SSE2 differ from them in eight
 within their bounds, because a fused multiply-add rounds once. A function that differs
 is a finding: send its rows to Z for a row-level diff.
 
-## I (GCC): flags, contraction and TSan
+## I (GCC): flags, contraction and TSan (done 2026-12-22)
 
 - Configure with GCC 13.3 and keep `compile_commands.json`
   (`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`): every corvus TU should carry

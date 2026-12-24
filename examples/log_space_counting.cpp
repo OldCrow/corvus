@@ -253,8 +253,8 @@ int main() {
 
     std::cout
         << "\n  C(10,5) = 252 either way. At n = 1e15 the lgamma route is "
-           "wrong in\n"
-           "  the first decimal place — it is subtracting numbers near 3.35e16 "
+           "wrong by\n"
+           "  more than 1 — it is subtracting numbers near 3.35e16 "
            "—\n"
            "  while the identity route never forms anything larger than 170.\n";
 

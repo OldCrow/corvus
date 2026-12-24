@@ -129,8 +129,8 @@ void erf(std::span<const double> in, std::span<double> out) noexcept;
 /// \brief out[i] = erfc(in[i]).
 ///
 /// Accuracy on validated tiers: <!-- claim: erfc.core erfc.subnormal --> max 1 ULP for |x| <= 6 and for subnormal
-/// results; <!-- claim: erfc.tail --> max 2 ULP for normal-result x > 6 (bounded by the tail
-/// polynomial fit; see docs/ACCURACY.md). Specials: erfc(-inf) = 2,
+/// results; <!-- claim: erfc.tail --> max 2 ULP for normal-result x > 6 (the contract; it
+/// measures below that, see docs/ACCURACY.md). Specials: erfc(-inf) = 2,
 /// erfc(+inf) = 0, results underflow gradually past x ~ 26.5, NaN
 /// propagates (payload preserved).
 void erfc(std::span<const double> in, std::span<double> out) noexcept;
@@ -393,9 +393,9 @@ void gamma_p_inv(std::span<const double> a, std::span<const double> p,
 ///
 /// The survival-function quantile of a Gamma(a, 1) variate. Same span
 /// contract, same exact side switch and the same accuracy statement as
-/// gamma_p_inv -- the two are one kernel with one bit of orientation, so a
-/// q of 1e-300 is solved as accurately as the corresponding p of
-/// 1 - 1e-300 could never be represented.
+/// gamma_p_inv -- the two are one kernel with one bit of orientation. A q of
+/// 1e-300 is solved to that accuracy, although the matching p, 1 - 1e-300,
+/// cannot be represented as a double.
 ///
 /// Specials: q = 0 gives +inf and q = 1 gives +0; q outside [0, 1] gives
 /// NaN, as do a <= 0 and a = +inf; NaN propagates (payload preserved).
@@ -466,9 +466,9 @@ void beta_p_inv(std::span<const double> a, std::span<const double> b,
 ///
 /// The survival-function quantile of a Beta(a, b) variate. Same span contract,
 /// same exact side switch and the same accuracy statement as beta_p_inv -- the
-/// two are one kernel with one bit of orientation, so a q of 1e-300 is solved
-/// as accurately as the corresponding p of 1 - 1e-300 could never be
-/// represented. The swap identity documented on beta_p_inv applies here too:
+/// two are one kernel with one bit of orientation. A q of 1e-300 is solved to
+/// that accuracy, although the matching p, 1 - 1e-300, cannot be represented
+/// as a double. The swap identity documented on beta_p_inv applies here too:
 /// `1 - x` at full relative precision is `beta_q_inv(b, a, p)`.
 ///
 /// Specials: q = 0 gives 1 and q = 1 gives +0; the parameter degeneracies and

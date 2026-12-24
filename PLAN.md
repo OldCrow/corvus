@@ -242,7 +242,7 @@ it; row 12 mislabelled the restatement) and beta's gamma-limit slice
   returns: `false` changes nothing. On macOS x86-64 there is no run-time SSE2
   tier, and on NEON no lower tier. The limit is process-wide, and a direct
   `hwy::SupportedTargets()` call ends it.
-- libstats #156 (open): its v2.5.0 throughput gate waits on v1.2.0.
+- libstats #156 (open): its v2.5.0 throughput gate waited on v1.2.0, now out.
   #42's NEON targets (gamma_p ≤ 40, beta_p ≤ 30 ns/el) are out of reach
   under the accuracy contract (gamma's prefactor alone is 29 ns/el on 8
   lanes); told to libstats on #156 (2026-10-29). Re-baselining its gate is
@@ -400,7 +400,7 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
 - [OPEN] Size drift to watch, not refactor (2026-10-10 sweep): BetaVec
   (511 lines) and BetaInvForward (413) exceed the 400-line tripwire;
   BesselSeriesS (10) and GammaInvConsider (11) exceed 8 parameters.
-- [OPEN] AGENTS.md is 8.8 KB (155 lines, after the 2026-12-04 reduction
+- [OPEN] AGENTS.md is 9.6 KB (167 lines, after the 2026-12-04 reduction
   from 10.4 KB) against the ~4 KB core budget (Decisions). What remains
   is the reading map and the non-negotiables; trim further or re-budget.
 - [OPEN] `gen_betainv_reference.status()` appends to an old scratchpad
@@ -674,7 +674,7 @@ reuse must guard routes.
 Even/odd in x, one table both signs (CopySign last — dd Fast2Sum can turn
 −0 into +0). Series in q = x²/4 below 8 (exact q via TwoProd + first-order
 q_lo correction), tail Chebyshev in 1/x above, ÷√(2πx) in dd with exact
-prescale. No log_i0 export (log(i0e) + x composes at < 1 ulp for x ≳ 2);
+prescale. No log_i0 export (log(i0e) + x composes at < 1 ulp for x ≳ 4, 1.7 on [2, 4]);
 no recurrence helper (von Mises CDF: Miller backward recurrence on
 scaled values, recipe given to libstats #51). The non-FMA replay rule
 (NUMERICAL-DOCTRINE.md) comes from this family's G4 sweep.

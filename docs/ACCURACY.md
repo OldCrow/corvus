@@ -270,7 +270,7 @@ Since #43 erf truncates the correction at d^6, not d^8: the d^7/d^8 terms
 serve erfc's relative precision near 6, and dropping them costs erf at
 most 0.012 ulp (worst at r = 0). erfc is unchanged.
 
-Cell j = 0 (|x| <= 1/512), #80 (dev/v1.2.0). The table path returned
+Cell j = 0 (|x| <= 1/512), #80 (v1.2.0). The table path returned
 RN(S·RN(p)) there, with S = 2/√π rounded: two roundings plus S's own
 error, and ~26% of the cell was not correctly rounded (real error up to
 1.13 ULP; 3.7% of subnormal inputs too). erf now takes that cell
@@ -686,7 +686,7 @@ the coefficient extraction must run on the P-side identity — the Q-side
 difference is a 1-minus-tiny cancellation that needs thousands of digits.
 
 The φ primitive's worst error is ~2^-67.6 relative, just above its 1/16
-series cut (log_dd's error amplified by 2/u). It stays (#68, dev/v1.2.0)
+series cut (log_dd's error amplified by 2/u). It stays (#68, v1.2.0)
 because it does not reach results: every consumer takes φ into an
 exponent capped near 800, or into a term no larger than ~8, so it is at
 most ~0.03 ULP downstream. Measured on Z (AVX3_ZEN4) with a shadow build
@@ -788,7 +788,7 @@ core is gamma's twin: it takes ½ erfc(z) from the same ErfcCoreDd, whose
 gamma's to cpsi = 25 (z = 5), where the shared dd G starts; the gates
 stay at 1 on every tier. betainv's forward reads the same constant.
 
-**R3 p-direction rows in Reinsch's form (#80, dev/v1.2.0).** beta_q's R3
+**R3 p-direction rows in Reinsch's form (#80, v1.2.0).** beta_q's R3
 direct cell read 1.356 real (FMA) at the gamma-limit ridge entry. The
 cause is the S table's evaluation, not its fit (the fit is exact to
 2^-61 there). Ridge lanes have p ~ 1e-11, so the p-direction Clenshaw
@@ -1010,10 +1010,10 @@ validation machinery and each a lesson with reach beyond beta:
    neighbours must be rejected; the gamma-limit stratum uses the
    kernel's 2^47 boundary (it had drifted at 2^59) and adds fresh points
    with no stored row. Rows within 1e-30 of a midpoint are declined, not
-   passed: two of the four declined are a genuine defect, Q at
-   (2, 1, 1−2^-53) and P at its mirror (1, 2, 2^-53) store the odd
-   neighbour of the exact midpoint 2^-52 − 2^-106 (row 12 regenerates
-   them).
+   passed: two of the four declined were a genuine defect. Q at
+   (2, 1, 1−2^-53) and P at its mirror (1, 2, 2^-53) stored the odd
+   neighbour of the exact midpoint 2^-52 − 2^-106; both now store
+   2^-52.
 
 Specials (gamma-consistent doctrine, exercised by the smoke test's full
 251-row table): x = 0 → P = +0, Q = 1 and x = 1 → P = 1, Q = +0 at any
@@ -1765,7 +1765,7 @@ branch is correctly rounded on every row.
 | log1p | all buckets (corner, near-0, general) | 0 ULP (17,976 rows) |
 
 Method: thin assemblies over the audited internal dd cores — nothing
-new was fit. Since #43 (dev/v1.1.0) exp and log first run a fast path on
+new was fit. Since #43 (v1.1.0) exp and log first run a fast path on
 the same tables (exp ~2^−66.8, log ~2^−63.5 relative, budgets at the
 definition sites in src/exp-inl.h and src/log-inl.h, valid on FMA and
 non-FMA tiers) and certify each lane with CRlibm's rounding test,

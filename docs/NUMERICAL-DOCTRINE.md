@@ -33,19 +33,13 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   helpers inline — outlining erfinv's central polynomial cost a measured
   0.5–0.7 ns/el on its 3 ns/el fast path for no meaningful codegen
   relief, and was reverted. MEASURED EXEMPTIONS (recorded 2026-08-29;
-  the rule is a build-time tool, not an end in itself): lgamma's cores
-  and LgammaVec stay HWY_INLINE — the 2026-08-11 retro pass measured that
-  outlining its log call alone (today the shared OutlinedLogDd,
-  log_dd-inl.h) met the build-time goal (193 s → 72 s) and
-  stopped there deliberately; erf/erfc carry no HWY_NOINLINE at all —
-  they are the cheapest TUs in the library and have never shown a
-  build-time problem; the elementary family's Vec wrappers (ExpVec,
-  LogVec, Log1pVec, CosVec, SinVec; TrigVec under Cos/Sin) stay HWY_INLINE
-  too, because each is a thin composition (fast path, AllTrue check, dd
-  fallback) and the heavy regions it calls (ExpFast, LogFast, ExpDdVec,
-  LogDdVec, OutlinedLogDd, TrigReduce, TrigCores, TrigReducePh) are the
-  outlined ones. Each exemption is void the moment its TU shows up
-  in a slow-build report. The per-family DRIVER loop lives in
+  the rule is a build-time tool, not an end in itself): the thin
+  elementary wrappers (ExpVec, LogVec, CosVec, SinVec) stay HWY_INLINE,
+  because each only composes a fast path, an AllTrue check and a dd
+  fallback, and the heavy regions it calls are the outlined ones. The
+  exemption is void the moment its TU shows up in a slow-build report.
+  lgamma's cores and the erf/erfc cores were exempt once; they are
+  `CORVUS_OUTLINE` now (below). The per-family DRIVER loop lives in
   src/driver-inl.h (DriveUnary/Binary/Ternary): each family's exported
   Impl is a dispatch-table root that is never inlined, so every
   instantiation is one outlined driver per family per target and the
@@ -75,8 +69,8 @@ tier capping, and CI see `docs/ENVIRONMENT.md`.
   corvus's accuracy-first contract, so no public corvus function may be
   backed by it. Internal use through the facade is permitted where the
   consuming kernel's audited budget absorbs a ~1-ULP transcendental —
-  `op::Exp` in gammainv/betainv's Newton/Picard steps is the existing,
-  gated example. That usage is part of those kernels' measured bounds,
+  `op::Exp` in gammainv/betainv's Newton/Picard steps and in erfinv's
+  mid-region Halley slope are the existing, gated examples. That usage is part of those kernels' measured bounds,
   never a public claim.
 
 - **A dispatched function takes pointers and scalars, never a small

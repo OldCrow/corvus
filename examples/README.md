@@ -70,7 +70,7 @@ same lessons in runnable form.
 Beyond "here is the call", each example is built around a decision a user
 actually has to make:
 
-- **Batch, don't loop.** Every example calls corvus once for a whole span. The
+- **Batch, don't loop.** Every example hands corvus whole spans. The
   kernels dispatch to the widest SIMD target the CPU supports and handle the
   ragged end themselves. For a single value, such as the closed-form checks in
   `gamma_mle_fit`, `students_t` and `log_space_counting`, use the scalar form:

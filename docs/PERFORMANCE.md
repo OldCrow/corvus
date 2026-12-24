@@ -189,8 +189,8 @@ processes; the M1 showed none at 1.50× in thirteen, but seven bands step
 
 ## 6. What would change these numbers
 
-Everything here is one point in a space with at least four axes, and three of
-them are unexplored.
+Every figure on this page holds for one machine, one libm, one compiler and
+one build. What moves them:
 
 - **Another microarchitecture.** An earlier "wins from N lanes up" claim died
   on a Kaby Lake measurement. §8 is the second machine: a 4-lane AVX2 part
@@ -200,15 +200,19 @@ them are unexplored.
   `lgamma` is 12–20 ns/el in the same bands and corvus loses to it in every
   band on Kaby Lake (§8.1); on the M1 corvus wins only the table band (§11.2).
   This is the largest single source of error on this page.
-- **Another compiler.** clang-cl only. MSVC cannot reach AVX-512 at all and
-  would be measuring a different tier under the same name. Every fleet
-  column is a clang-family build; §15.4 has the one GCC reading there is.
+- **Another compiler.** Every fleet column is a clang-family build. MSVC
+  cannot reach AVX-512 at all and would be measuring a different tier under
+  the same name. §15.4 has the one GCC reading there is. AppleClang 15 and
+  21 builds, both run on Coffee Lake, read the same at the median of every
+  bench but `bench_erf`, where the stack position decides (#120, below;
+  `docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`).
 - **More runs.** §5 exists because two runs looked like agreement until a third
   disagreed.
 
-The next three were found on Zen 4 under Windows. Their figures are from
-the quiet before-and-after run of 2026-11-26
-(`docs/bench-evidence/2026-11-26-zen4-v1.2.1/`), v1.2.0 against v1.2.1.
+The next four concern how a call is made and timed. The figures marked
+v1.2.1 were found on Zen 4 under Windows, in the quiet before-and-after run
+of 2026-11-26 (`docs/bench-evidence/2026-11-26-zen4-v1.2.1/`), v1.2.0
+against v1.2.1.
 
 - **The caller's shape** (v1.2.1). Every figure on this page is array to
   array. A consumer calling one value at a time, value in and result out,
@@ -286,7 +290,7 @@ One more was found on Kaby Lake, at the same time, and on Coffee Lake since
 
 A published performance claim needs at least the first two settled. **They
 are** — four microarchitectures, four system libms (§11), three of each
-first at v0.9.0 and again at v1.2.0, the fourth at v1.2.0 (§15). The compiler axis and §5 remain open;
+first at v0.9.0 and again at v1.2.0, the fourth at v1.2.0 (§15). GCC, MSVC and §5 remain open;
 the README quotes ranges with their libm named, never a single number.
 
 ---
@@ -655,8 +659,7 @@ multiply-accumulate) costs ~10 ns/el on this machine, so a 24-node rule
 corvus's region cores already run at fixed cost; the depth, not the
 method, was the open question.
 
-**Owed:** ~~the same A/B on M1 (NEON, the tier #42's targets name) and on
-Kaby Lake (AVX2)~~ (§12.1, §12.2). #42's NEON targets (gamma_p <= 40,
+The same A/B on Kaby Lake is §12.1 and on the M1 §12.2. #42's NEON targets (gamma_p <= 40,
 beta_p <= 30 ns/el) are out of reach under the accuracy contract; gamma's
 prefactor alone costs 29 ns/el here across 8 lanes, and on NEON B reads
 `gamma_p` R1 at 272 and `beta_p` R1 at 823 ns/el (§12.2).
@@ -770,8 +773,7 @@ variants, which bounds the machine's drift across the run.
 **Costs.** The zone and lbeta's main band each read 3% slower. The cause is
 not traced.
 
-**Owed:** ~~the same A/B on Kaby Lake (11 gathers on a gather-weak part)~~
-(§13.1) ~~and on M1~~ (§13.2).
+The same A/B on Kaby Lake is §13.1 and on the M1 §13.2.
 
 ### 13.1 Kaby Lake AVX2 (2026-10-30)
 
@@ -1054,4 +1056,4 @@ row, by 2–8% on most and by 15–18% on `gamma_p` R3 Temme, the
 `gamma_p_inv` ridge and beyond-resolution bands and `trigamma`'s asymptotic
 bands. `expm1` goes the other way: GCC reads 21.96 ns/el against clang's
 24.75. One pass against two, so these are sizes, not rankings; they are the
-only reading of §6's compiler axis so far.
+only GCC reading so far (§6).

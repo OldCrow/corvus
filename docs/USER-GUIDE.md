@@ -453,7 +453,7 @@ log C(n,k) = -log(n+1) - lbeta(k+1, n-k+1)
 ```
 
 At `n = 1e15` the three-`lgamma` route is subtracting numbers near 3.35e16 to
-produce an answer near 135, and it is wrong in the first decimal place. The
+produce an answer near 135, and it is wrong by more than 1. The
 identity above never forms anything larger than 170.
 
 ---
