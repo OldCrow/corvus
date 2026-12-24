@@ -272,6 +272,10 @@ endif()
 # capped library measured by an uncapped test is the failure mode
 # CORVUS_EXPECT_TARGET exists to catch.
 set(CORVUS_HWY_TARGET_DEFS "")
+# The version src/ops-inl.h checks its Highway headers against (#140).
+if(CORVUS_HWY_EXPECTED)
+  list(APPEND CORVUS_HWY_TARGET_DEFS CORVUS_HWY_EXPECTED=${CORVUS_HWY_EXPECTED})
+endif()
 set(corvus_disabled_targets "${CORVUS_DISABLED_TARGETS}")
 
 # Known-bad Windows toolchain/tier combinations (#36); the rationale and the
@@ -279,13 +283,8 @@ set(corvus_disabled_targets "${CORVUS_DISABLED_TARGETS}")
 # matters to — and only runs for — GCC.
 set(corvus_wide_targets FALSE)
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_NAME MATCHES "^(Windows|CYGWIN|MSYS)$")
-  if(CORVUS_HWY_PROVIDER STREQUAL "fetched")
-    set(corvus_hwy_includes "${highway_SOURCE_DIR}")
-  else()
-    get_target_property(corvus_hwy_includes hwy::hwy INTERFACE_INCLUDE_DIRECTORIES)
-  endif()
   corvus_probe_wide_x86_targets(corvus_wide_targets
-    "${corvus_disabled_targets}" "${corvus_hwy_includes}")
+    "${corvus_disabled_targets}" "${CORVUS_HWY_INCLUDE_DIRS}")
 endif()
 corvus_toolchain_verdict(corvus_toolchain
   SYSTEM_NAME "${CMAKE_SYSTEM_NAME}"

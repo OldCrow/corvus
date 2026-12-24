@@ -14,6 +14,14 @@
 #endif
 
 #include "hwy/highway.h"
+// The Highway CMake chose, not another one earlier in the search order (#140,
+// cmake/FindOrFetchHighway.cmake). Before the next include, so that a
+// mismatched tree fails here first.
+#if defined(CORVUS_HWY_EXPECTED) && \
+    HWY_MAJOR * 1000000 + HWY_MINOR * 1000 + HWY_PATCH != CORVUS_HWY_EXPECTED
+#error \
+    "corvus: these Highway headers are not the ones CMake chose; another Highway is earlier in the include search order (CPATH, -I) -- see cmake/FindOrFetchHighway.cmake"
+#endif
 #include "hwy/contrib/math/math-inl.h"
 
 // Outlining for HOT per-vector regions (#43). MSVC's codegen time is
