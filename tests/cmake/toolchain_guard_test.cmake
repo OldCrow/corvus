@@ -41,7 +41,7 @@ expect(MSVC_CAP       SYSTEM_NAME Windows COMPILER_ID MSVC)
 expect(MSVC_CAP       SYSTEM_NAME Windows COMPILER_ID MSVC ALLOW_UNSUPPORTED ON)
 expect(MSVC_UNBLOCKED SYSTEM_NAME Windows COMPILER_ID MSVC MSVC_UNBLOCK ON)
 
-# #131 (audit F6): flags that raise every target's ISA baseline.
+# #131: flags that raise every target's ISA baseline.
 function(expect_isa want flags)
   corvus_isa_flags(got "${flags}")
   if(NOT "${got}" STREQUAL "${want}")
@@ -66,7 +66,7 @@ expect_isa("-msse4.2" "-msse4.2")
 expect_isa("-mavx512f" "-O2;-mavx512f")                    # a CMake list
 expect_isa("-mssse3" "-mssse3")
 
-# #131 (audit F10): only the pin itself is PIN.
+# #131: only the pin itself is PIN.
 function(expect_pin want found)
   corvus_highway_pin_verdict(got "${found}" 1.4.0)
   if(NOT got STREQUAL want)

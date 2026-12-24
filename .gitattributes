@@ -28,11 +28,8 @@ examples/.clang-format export-ignore
 # Maintainer docs and evidence. ARCHITECTURE.md and its SVG ship: README
 # embeds the diagram. Shipped docs may name repo-only files as provenance,
 # but must read without them.
-docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md export-ignore
 docs/ENVIRONMENT.md export-ignore
-docs/NEON-AUDIT.md export-ignore
 docs/NUMERICAL-DOCTRINE.md export-ignore
-docs/PLACEMENT-SIMD-THREADING-AUDIT.md export-ignore
 docs/RELEASING.md export-ignore
 docs/bench-evidence/ export-ignore
 docs/branding/ export-ignore

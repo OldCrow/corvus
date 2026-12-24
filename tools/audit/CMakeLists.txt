@@ -1,4 +1,4 @@
-# Audit probes (docs/PLACEMENT-SIMD-THREADING-AUDIT.md, #132). A standalone
+# Audit probes (#132, tools/audit/README.md). A standalone
 # project that builds corvus from this checkout as a subproject:
 #
 #   cmake -S tools/audit -B build-audit -DCMAKE_BUILD_TYPE=Release

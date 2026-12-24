@@ -3,7 +3,7 @@
 // clearing restores the starting target.
 //
 // The kernel check reads cos(1), whose last bit differs between the tiers
-// with FMA and those without (docs/PLACEMENT-SIMD-THREADING-AUDIT.md §3.5):
+// with FMA and those without (docs/ACCURACY.md, "Do results differ between machines?"):
 // 0x3FE14A280FB5068B on AVX2, the AVX-512 tiers and NEON, 0x3FE14A280FB5068C
 // on SSE4, SSSE3 and SSE2. So a limit that moved only the reported name would
 // fail here. That the limited results equal a compile-time-capped build's,

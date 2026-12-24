@@ -110,7 +110,7 @@ endfunction()
 # corvus_isa_flags(<out> <flags>)
 #
 # The flags in <flags> that raise the instruction-set baseline every
-# Highway target is compiled from (#131, audit F6). Highway's per-target
+# Highway target is compiled from (#131). Highway's per-target
 # attributes add features to that baseline and never remove them, so with
 # /arch:AVX2 the SSE2 target is not compiled and the functions named SSE4
 # and SSSE3 are VEX-encoded: active_target() then reports a tier the code
@@ -139,7 +139,7 @@ endfunction()
 # corvus_highway_pin_verdict(<out> <found-version> <pin-version>)
 #
 # PIN when the Highway found is the version every accuracy bound was
-# measured against (#131, audit F10), OTHER otherwise. Only the pin's
+# measured against (#131), OTHER otherwise. Only the pin's
 # major.minor.patch counts: a 1.4.1 bug-fix release is still not what was
 # validated.
 function(corvus_highway_pin_verdict out found pin)

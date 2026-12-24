@@ -1,5 +1,5 @@
 // IEEE edges by exact bits on every path, and no access outside a span (#129,
-// from the 2026-12 audit, docs/PLACEMENT-SIMD-THREADING-AUDIT.md §3.4).
+// from the December 2026 audit).
 //
 // For each of the 27 public span functions, over a pool of special values and
 // region-spanning finite values (all values for unary functions, all pairs
@@ -19,7 +19,7 @@
 //  4. Spans that end at, or start at, an unmapped page, and zero-length spans
 //     that point into one. A read or write outside the span faults.
 //
-// Seeded-defect evidence (audit §3.4): a span-of-one NaN canonicalised, a
+// Seeded-defect evidence (from the audit): a span-of-one NaN canonicalised, a
 // one-element over-read in LoadTail, and tail NaNs canonicalised all fail
 // here; the rest of the suite missed the over-read and most of the third.
 // Run per tier under CORVUS_EXPECT_TARGET (the capped sweep): the multi-

@@ -1,7 +1,7 @@
 # Audit probes
 
 Probes from the placement, SIMD and threading audit
-(`docs/PLACEMENT-SIMD-THREADING-AUDIT.md`), kept so other fleet machines
+(its open part is `docs/bench-evidence/PLACEMENT-PROBES.md`), kept so other fleet machines
 can repeat #132's checks against Z's results. They are not tests: nothing
 here gates, and CI does not build them.
 

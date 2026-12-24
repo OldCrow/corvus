@@ -343,7 +343,7 @@ elseif(corvus_toolchain STREQUAL "MSVC_CAP")
 endif()
 
 # Two choices that build and pass but leave corvus off its validated state
-# (#131, audit F6 and F10). Both are the builder's to make, so neither is
+# (#131). Both are the builder's to make, so neither is
 # fatal; top-level they are WARNINGs, from a consuming project NOTICEs.
 if(PROJECT_IS_TOP_LEVEL)
   set(corvus_notice_level WARNING)
