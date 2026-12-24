@@ -14,43 +14,22 @@ source, which are the official record for finished work. Binding
 cross-family engineering rules live in docs/NUMERICAL-DOCTRINE.md, not
 here.
 
-## Status [DERIVED] — 2026-12-23
+## Status [DERIVED] — 2026-12-24
 
-**v1.2.0** (2026-11-02, `691db43`) and **v1.2.1** (2026-11-27, `77bd92b`)
-are released, tagged and closed; nothing is owed for either.
+**v1.2.0** (2026-11-02, `691db43`), **v1.2.1** (2026-11-27, `77bd92b`) and
+**v1.3.0** (2026-12-24, `76dfd0d`) are released and tagged, and their
+milestones are closed. `main` is the only branch on GitHub.
 
-**v1.3.0 is ready for the release workflow**, on `dev/v1.3.0`: every issue
-is closed, every fleet machine has passed and the docs pass is done.
-On 2026-12-24 ACCURACY.md and PERFORMANCE.md were shortened and laid out per
-function and per effect; their history is in `docs/bench-evidence/`
-(ACCURACY-HISTORY.md, PERFORMANCE-LEDGER-v1.2.0.md). The maintainer notes open by
-saying so. #133 to #136 link to the removed audit reports at `becdec8`.
+**Next [OPEN]:** send the v1.3.0 handshakes to libstats and libhmm (below),
+then v1.4.0 "Measurement and placement".
 
-## v1.3.0 — Consumer surface and audit hardening [OPEN, branch `dev/v1.3.0`]
+## v1.3.0 — Consumer surface and audit hardening [RELEASED 2026-12-24]
 
-Milestone 8, a MINOR release (VERSIONING.md: functions added). What libstats
-and libhmm need to adopt corvus, plus guards that hold the 2026-12 audit's
-IEEE result (reports in git at `becdec8`). No kernel arithmetic
-changed.
-
-**Next: the release workflow** (RELEASING.md step 7 onwards) [OPEN]
-- Put #140 on milestone v1.3.0: it is closed but carries no milestone.
-- Merge `main` into the branch (Dependabot's clang-format and actionlint
-  bumps, C's fleet-table row), then PR to `main`. That merge's CI is
-  the first run of this branch's code under clang-format 23.1.8.
-- Version bump, fresh build and full ctest, signed tag, GitHub release,
-  close the milestone, handshakes below.
-
-**Closing criteria [DERIVED 2026-12-23]:** met, except that the release notes
-are a draft and the handshakes wait for the tag.
-- Issues #110, #128 to #132, #137 and #140 closed, each on a green CI run.
-- Fleet: Z, K, C, M and I pass on every tier they run. ACCURACY.md's v1.3.0
-  paragraph has the tiers and compilers; the evidence is in
-  `docs/bench-evidence/2026-12-2*-v1.3.0/`. AVX3_SPR and AVX10_2 pass under
-  Intel SDE, emulated, so they carry no claim.
-- No bound moved, and every ULP report equals v1.2.1's line for line.
-- A run-time limit gives a capped build's bits: 87,927 edge rows, Z's 7 tiers.
-- `claims_check.py` passes.
+Milestone 8, issues #110, #128 to #132, #137 and #140, merged in #142. No
+bound moved, no kernel arithmetic changed, no errata. The release notes are on
+GitHub; the fleet evidence is in `docs/bench-evidence/2026-12-2*-v1.3.0/`. The
+notes, the closing criteria and the audit reports are in git at `76dfd0d` and
+`becdec8`.
 
 **API decisions [DECIDED, user, 2026-12-21]**
 - #110: a scalar entry point for each of the 19 functions that had only the
@@ -66,61 +45,14 @@ are a draft and the handshakes wait for the tag.
 - `target_limit`'s threaded case has not run on Arm: it needs a NEON_BF16
   host, which CI gets only sometimes. The fix it guards has no
   architecture-specific code.
-- The Linux CI job has a 35-minute limit and has taken 19 to 32, most of the
-  spread in `edge_paths` under the sanitizers. Give that test a reduced
-  sanitizer mode if a run passes about 32.
+- The Linux CI job has a 35-minute limit and took 31 and 32 on 2026-12-24
+  (19 to 32 over all runs), most of the spread in `edge_paths` under the
+  sanitizers. That is the agreed trigger: give that test a reduced sanitizer
+  mode early in v1.4.0.
+- Hosted macOS arm64 runners were short on 2026-12-24: jobs were cancelled
+  after 15 minutes with no runner. That is not a test failure; rerun the job.
 - 54 + 61 inverse-beta edge rows are uncertified by the oracle (timeout or
   overflow).
-
-**Release notes [DECIDED, user, 2026-12-24: text approved; publish with the tag]**
-
-> **corvus v1.3.0: every function takes a single value, and flush-to-zero no
-> longer changes a result.** No accuracy bound changes, and every ULP report
-> equals v1.2.1's on every tier.
->
-> *Added*
-> - A `double f(double...)` form for the 19 functions that had only spans:
->   `erf`, `erfc`, `erfinv`, `erfcinv`, `lgamma`, `lbeta`, `digamma`,
->   `trigamma`, `i0`, `i1`, `i0e`, `i1e`, `exp`, `expm1`, `log`, `log1p`,
->   `log1pmx`, `cos`, `sin`. All 27 functions now have both forms, with the
->   same bits (#110).
-> - `limit_target(name)` and `clear_target_limit()`: hold dispatch to a lower
->   SIMD tier at run time, with the bits of a build capped to that tier. Set
->   the limit while no other thread is inside corvus (#128).
->
-> *Fixed*
-> - Results are correct when the calling thread has flush-to-zero or
->   denormals-are-zero on, as a Linux program linked with `-ffast-math` does
->   from the start. Before, some tiny or extreme arguments returned wrong
->   values: `erf` of |x| < 2^-967 returned 0. Each call turns the mode off
->   and restores it, for a few ns per call in the default mode; batches are
->   unchanged. It covers x86, and AArch64 with GCC or Clang (#137).
-> - The build compiles against the Highway that CMake chose. Another copy on
->   `CPATH` or `-I` could replace it; a version mismatch now stops the build
->   (#140).
->
-> *Build*
-> - Compiler and platform floors, supported / enforced: AppleClang 16 / 15,
->   MSVC 19.44 / 19.38 (enforced was 19.30), GCC 13, Clang and clang-cl 17,
->   macOS 15 / 13. Below the enforced floor configure stops; below the
->   supported one it warns.
-> - Configure names an inherited `-march` or `/arch` flag that raises the CPU
->   baseline, and a system Highway other than the audited 1.4.0 (#131).
->
-> *Documentation*
-> - PERFORMANCE.md is rewritten: costs per region and per single call on five
->   machines, and what moves a timing. Correction: it said v1.2.1 changed no
->   array figure, but `erfcinv` on Zen 4 under Windows became up to 4 times
->   faster.
-> - The floating-point environment and signalling-NaN contracts are written
->   down. Correction: corvus returns a signalling NaN unchanged but does raise
->   invalid; ACCURACY.md said it did not (#130).
->
-> *Source compatibility.* Each name is now an overload set. Code that takes a
-> function's address without its type, or calls `erf(x)` unqualified after
-> `using namespace corvus`, may need the form named (USER-GUIDE §5).
->
-> *Errata:* none.
 
 **For v1.4.0, from C [OPEN; none changes a result]**
 - #120 is on Coffee Lake too, at the same page offsets, and also acts through
@@ -164,7 +96,7 @@ are a draft and the handshakes wait for the tag.
 **Milestones [DECIDED, user, re-cut 2026-12-21 after the placement
 audit].** Order: consumer surface, then measurement, then tuning, so no
 speed figure behind a tuning decision carries a placement mode.
-- v1.3.0 "Consumer surface and audit hardening": the section above.
+- v1.3.0 "Consumer surface and audit hardening": released.
 - v1.4.0 "Measurement and placement": #133 bench placement and mandatory
   tier assertion (timing probes T1–T5, Z core-class leg), #97, #127,
   #120 (diagnosis and remedy choice), #96 re-read under fixed layout.
@@ -174,12 +106,10 @@ speed figure behind a tuning decision carries a placement mode.
 - v1.6.0 "von Mises complement": #19 (was v1.4.0).
 
 Superseded cut of 2026-11-26: v1.3.0 "Scalar paths and ISA tuning"
-held #110, #111, #22, #97, #120, #121. The branch
-`exp/narrow-lane-scalar` (`23398fa`, not for merge) was to stay on origin
-until #110 was done [DECIDED, user, 2026-11-27]. #110 is done, so deleting
-it is [OPEN], the user's call: it holds the only copy of the harness that ran
-`erfcinv` at one and two lanes (bit-identical, and little faster; figures on
-#110).
+held #110, #111, #22, #97, #120, #121. Its experiment branch
+`exp/narrow-lane-scalar` (`23398fa`) was deleted on 2026-12-24 [DECIDED,
+user]; the figures are on #110. So was the NEON audit branch
+`claude/audit-neon-336e11` (`f3884b6`): its two facade patches are in #136.
 #19 is a new export with its own unfreeze. Gated work does not roll
 between versions: #18, #20, #21, #28, #29, #44 and #95 sit off every
 milestone with their trigger on the issue.
@@ -235,7 +165,7 @@ it; row 12 mislabelled the restatement) and beta's gamma-limit slice
   v1.2.1 pin their PLAN.md files carry (OldCrow/libstats#340,
   OldCrow/libhmm#155). libhmm adopts and spikes (libhmm #106) against the
   same release (standards workplan tasks 2 and 7; fleet coherence rule).
-- **Queued for both, to send once v1.3.0 is tagged [OPEN]:**
+- **For both, ready to send: v1.3.0 is tagged [OPEN]:**
   - Bump the pin to v1.3.0. No result moves from v1.2.1 with flush-to-zero
     off; with it on, results are now correct. A sweep with no row moved is
     the per-tier proof.
