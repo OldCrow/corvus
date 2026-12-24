@@ -1,0 +1,15 @@
+corvus 11aa608; Linux 7.0.0-56-generic x86_64; start Wed 23 Dec 2026 10:34:13 PM EST
+build exit 0, warnings 2
+library objects: 19 before, 19 after, 19 rebuilt, 0 differ
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/clang++-18
+CORVUS_WERROR:BOOL=ON
+ctest exit 0: 100% tests passed out of 46
+      Start 44: target_limit
+26/46 Test #44: target_limit .....................   Passed    0.04 sec
+      Start  6: hwy_headers_tripwire
+      Start  7: hwy_headers_order
+43/46 Test  #7: hwy_headers_order ................   Passed    0.00 sec
+44/46 Test  #6: hwy_headers_tripwire .............   Passed    0.07 sec
+end Wed 23 Dec 2026 10:45:21 PM EST
+RUN-DONE fail=0

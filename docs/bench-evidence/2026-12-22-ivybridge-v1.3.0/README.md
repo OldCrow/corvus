@@ -29,6 +29,15 @@ SSE2 build has no lower tier, so the case does not run there. The results
 above predate the fix; it changes no kernel, so they were not repeated.
 `run.sh.txt` is the script.
 
+## Highway headers, #140 (`highway-headers/`)
+
+2026-12-23, at `11aa608` (includes `e33ecb7`): step 1's clang 18 SSE4 tree,
+rebuilt with the fetched Highway 1.4.0. 46/46, among them
+`hwy_headers_tripwire` and `hwy_headers_order`, and 0 compiler warnings; the
+2 that `summary.txt` counts are two lines of one CMake deprecation notice in
+Highway's own `CMakeLists.txt`. All 19 library objects were rebuilt and are
+byte-identical to `e520e35`'s (`objects-*.txt`). `run.sh.txt` is the script.
+
 ## Step 2 (`gcc/gcc-checks/`)
 
 - **Flags** (`compile_commands-*.json`): all 19 corvus TUs carry

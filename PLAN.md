@@ -104,7 +104,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. **Done 2026-12-23, all pass, with the FTZ probe (#137) and `target_limit` (#128)** (Status below). AVX3_SPR and AVX10_2 pass under Intel SDE (emulated). |
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). **Done 2026-12-23, all pass, with one finding on #128** (Status below). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass, with `target_limit` (#128)** (Status below). **Still owed: a full clang 18 `ctest` at `e33ecb7` or later, for #140 on Linux Clang** (`target_limit` ran at `e520e35`, before that merge). |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass, with `target_limit` (#128) and #140 on Linux Clang** (Status below). |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **C** — i9-9880H, Coffee Lake, macOS 26, AppleClang 21 (optional) | AVX2 native; SSE4, SSSE3, SSE2 capped | Nothing: no gate waits for it. Ran K's runbook, a full bench pass and K's binaries. **Done 2026-12-23, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
@@ -329,7 +329,7 @@ surface, not speed, after v1.2.1 (Milestones below).
   on the issue. Uncertified by the oracle: 54 + 61 inverse-beta edge rows.
 - #140: the compiler could open another Highway than the one CMake chose
   [DERIVED 2026-12-23, K; closed, fd365b8, merged as e33ecb7 (PR #141), CI
-  run 51486653802 green on every job; OPEN: clang 18 `ctest` on I].
+  run 51486653802 green on every job; clang 18 `ctest` passes on I].
   `CPATH` and `-I` beat `-isystem`, and macOS's `c++` shim sets
   `CPATH=/usr/local/include`. The chosen headers now go first (Clang, GNU
   driver) and a version mismatch stops the build (every compiler);
@@ -337,8 +337,10 @@ surface, not speed, after v1.2.1 (Milestones below).
   entries: `hwy_headers_tripwire`, and `hwy_headers_order` where it applies.
   On K: 46 of 46 fetched, 45 of 45 with Homebrew's 1.4.0, 0 warnings, and
   all 19 library objects byte-identical to `e520e35`'s, so no fleet
-  accuracy or timing run is owed again. Clang on Linux is not in CI: I owes
-  a full clang 18 `ctest` after the merge; its `target_limit` run came before.
+  accuracy or timing run is owed again. Clang on Linux is not in CI; on
+  I at `11aa608` [DERIVED 2026-12-23, I]: clang 18, 46 of 46 at SSE4, 0
+  compiler warnings, all 19 library objects byte-identical to `e520e35`'s.
+  Evidence: `docs/bench-evidence/2026-12-22-ivybridge-v1.3.0/highway-headers/`.
 - C's leg done at `e520e35` [DERIVED 2026-12-23, C]: evidence
   `docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`. 44/44, 0 warnings, 18
   gates 0 differ on AVX2 and the SSE4, SSSE3, SSE2 caps; 87,927 edge rows, 0
