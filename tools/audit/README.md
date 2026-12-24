@@ -16,6 +16,21 @@ here gates, and CI does not build them.
 | `ulp_compare.sh` | The 18 ULP-report gates on two build trees, compared. `fleet_check.sh` calls it. |
 | `ftz_probe.cpp`, `ftz_startup.sh` | Which builds start with flush-to-zero on, whether threads inherit it, and what one switch costs. No corvus code. |
 | `guard_bench.sh`, `guard_medians.py` | #137's guard timing: before, after, after with FTZ on. Needs a quiet machine. |
+| `stack_sweep.py` | #120 through the stack: runs an unchanged `bench_erf` at 128 stack positions and predicts the slow ones from its machine code. macOS on an Intel CPU with AVX2 (K, C). Needs a quiet machine. |
+
+## Stack sweep (#120), K
+
+Optional, and v1.4.0's: nothing in v1.3.0 waits for it. About 2 minutes a
+program after two quiet samples. Use the packaged binaries, unpacked, so that
+the result compares with C's (`docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`):
+
+```sh
+python3 tools/audit/stack_sweep.py -o "$HOME/corvus-stack" <unpacked>/v1.3.0/tests/bench_erf <unpacked>/v1.2.1/tests/bench_erf
+```
+
+`summary.txt` draws the predicted and the measured slow positions, one above
+the other. If they match, the stack effect is on K too. If K is slow nowhere,
+that is a finding: keep the output.
 
 ## Build
 

@@ -1,0 +1,35 @@
+1: /Users/wolfman/corvus-v130/new-AVX2/tests/bench_erf
+ambient 3.4%
+ambient 4.2%
+  swept in 84 s, 10 positions run three times
+  128 positions: median 5.59 ns, range 5.53-6.69, slow 5
+  slots read after the gathers:  none
+  slots read before the gathers: 0x60 0x120 0x1a0 0x1c0 0x1e0
+  predicted  .....................B.....B...BBB..............................................................................................
+  measured   .....................+.....+...+++..............................................................................................
+  read before gathers    5 positions, slow   5, median 6.62 ns, range 6.50-6.69
+  neither              123 positions, slow   0, median 5.57 ns, range 5.53-5.97
+2: /Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223/v1.2.1/tests/bench_erf
+ambient 3.1%
+ambient 2.4%
+  swept in 94 s, 19 positions run three times
+  128 positions: median 5.50 ns, range 5.45-8.45, slow 17
+  slots read after the gathers:  0x1c0 0x1e0 0x200 0x220 0x240 0x260 0x280 0x2a0 0x2c0 0x2e0 0x300
+  slots read before the gathers: 0x60 0x120 0x320 0x340 0x360 0x380
+  predicted  .....B.....B....AAAAAAAAAAABBBB.................................................................................................
+  measured   .....#.....+....+##########++++.................................................................................................
+  read after gathers    11 positions, slow  11, median 7.76 ns, range 6.16-8.45
+  read before gathers    6 positions, slow   6, median 6.66 ns, range 6.49-7.50
+  neither              111 positions, slow   0, median 5.49 ns, range 5.45-5.79
+3: /Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223/v1.3.0/tests/bench_erf
+ambient 2.2%
+ambient 2.1%
+  swept in 100 s, 21 positions run three times
+  128 positions: median 5.53 ns, range 5.46-8.98, slow 20
+  slots read after the gathers:  0x1c0 0x1e0 0x200 0x220 0x240 0x260 0x280 0x2a0 0x2c0 0x2e0 0x300
+  slots read before the gathers: 0x60 0x120 0x320 0x340 0x360 0x380
+  predicted  ....B.....B....AAAAAAAAAAABBBB..................................................................................................
+  measured   ....#.....#...++##########++##.........................+.....................+..................................................
+  read after gathers    11 positions, slow  11, median 8.01 ns, range 6.57-8.98
+  read before gathers    6 positions, slow   6, median 6.96 ns, range 6.63-7.65
+  neither              111 positions, slow   3, median 5.49 ns, range 5.46-6.32

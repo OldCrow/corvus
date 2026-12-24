@@ -106,6 +106,9 @@ steps put a slot the loop reads at 0x7c0 (`predict.txt`):
 - So a constant in the binary is not needed, which is why K's `bench_span1` was
   slow without one. K's half read fast because its environment put the stack
   elsewhere: inferred, not swept on K.
+- `tools/audit/stack_sweep.py` is the portable version, 128 positions, slow ones
+  run three times, nothing suspended (`stack-position/portable/`): all 39
+  predicted positions over the three builds are slow, and 3 of the other 345.
 - The addresses come from a stand-in program and the disassembly, not a debugger.
 
 The slow mode at n = 3 and 7 follows the stack too. `bench_span1` (C's v1.3.0

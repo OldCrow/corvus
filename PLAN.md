@@ -367,8 +367,15 @@ surface, not speed, after v1.2.1 (Milestones below).
   - #97, #121: the slow mode at spans of 3 and 7 (12 to 15 ns, seen with and
     without #137's guard) is set by stack position too [DERIVED]; which load is
     hit is not traced [OPEN].
-  - #120: C has K's gather window, same offsets, at another stepping and
-    microcode. K's stack sweep and any probe of Zen 4 are not run [OPEN].
+  - #120 by machine: C has K's window, same offsets, at another stepping and
+    microcode [DERIVED]. I cannot have it: no AVX2, and the SSE4, SSSE3 and
+    SSE2 code has no gather [DERIVED]. Z is unknown [OPEN]: its AVX2 and
+    AVX-512 targets all gather and reload constants, native AVX3_ZEN4 included,
+    so run `gather_alias2.cpp` there, then a 512-bit version (the probe is
+    256-bit). Not compiler-specific: the window is the CPU's; the compiler only
+    decides what is reloaded.
+  - K's stack sweep [OPEN]: `tools/audit/stack_sweep.py`, about 5 minutes; the
+    command is in `tools/audit/README.md`.
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide

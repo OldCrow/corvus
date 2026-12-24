@@ -1,0 +1,10 @@
+machdep.cpu.brand_string: Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz
+machdep.cpu.stepping: 13
+machdep.cpu.microcode_version: 260
+hw.model: MacBookPro16,1
+ProductName:		macOS
+ProductVersion:		26.7.5
+BuildVersion:		25G450
+6df3b911efdfccb2b10e4655552e92582db5fa0cf2178d3e6e6d20218ef404e8  /Users/wolfman/corvus-v130/new-AVX2/tests/bench_erf
+df66ef2fe2608840d05f4f581cd20b7af1b96409af129d796bbb7904b75aa1a6  /Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223/v1.2.1/tests/bench_erf
+bda1d1a52152536531c6dad553c79021372d81ace46d391707b4f2ba68937602  /Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223/v1.3.0/tests/bench_erf
