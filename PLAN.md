@@ -104,7 +104,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 |---|---|---|
 | **Z** — Ryzen 7 7445HS, Zen 4, Windows, clang-cl | AVX3_ZEN4 native; AVX3_DL, AVX3, AVX2, SSE4, SSSE3, SSE2 capped | Criterion 6 (run-time cap = capped build, all 87,927 rows, every tier); #131's notices checked with `/arch:AVX2` and a non-pin Highway; #132: gather-index range per `GatherIndex` site and DAZ/FTZ sweep over the edge rows, `beta_q_inv` oracle (≤ 6 workers, memory cap), MSVC build flags and edge-row diff (capped at AVX2); optional AVX3_SPR/AVX10_2 under Intel SDE. **Done 2026-12-23, all pass, with the FTZ probe (#137) and `target_limit` (#128)** (Status below). AVX3_SPR and AVX10_2 pass under Intel SDE (emulated). |
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). **Done 2026-12-23, all pass, with one finding on #128** (Status below). |
-| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass** (Status below). **Still owed: `target_limit` at `92af9d8` or later (#128).** |
+| **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass** (Status below). **Still owed: `target_limit` at `92af9d8` or later (#128); run it as a full clang 18 `ctest` once #140 is merged, which covers both.** |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
@@ -322,6 +322,17 @@ surface, not speed, after v1.2.1 (Milestones below).
   SSE2. The whole script gives `ALL PASS` on K at `58482d6`. M's and I's
   step 1 ran before `daad9e4`.
 - #132 owes nothing more: the optional SDE run on Z is done.
+- #140: the compiler could open another Highway than the one CMake chose
+  [DERIVED 2026-12-23, K; on `fix/highway-headers-140`, OPEN: CI, merge].
+  `CPATH` and `-I` beat `-isystem`, and macOS's `c++` shim sets
+  `CPATH=/usr/local/include`. The chosen headers now go first (Clang, GNU
+  driver) and a version mismatch stops the build (every compiler);
+  ENVIRONMENT.md has the detail. No kernel changed. Adds one or two ctest
+  entries: `hwy_headers_tripwire`, and `hwy_headers_order` where it applies.
+  On K: 46 of 46 fetched, 45 of 45 with Homebrew's 1.4.0, 0 warnings, and
+  all 19 library objects byte-identical to `e520e35`'s, so no fleet
+  accuracy or timing run is owed again. Clang on Linux is not in CI: I's
+  owed `target_limit` run, as a full `ctest` after the merge, covers it.
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide

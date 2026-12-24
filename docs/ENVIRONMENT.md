@@ -121,23 +121,28 @@ fleet. Since #78 it gets `-fno-fast-math` against icpx's default
 `-fp-model=fast`, and `src/fp_guard.h` refuses the build if that override
 does not take.
 
-**macOS: system Highway under an empty `CMAKE_OSX_SYSROOT` (#62).** When
-the selected Xcode's default SDK is the compiler's own, CMake leaves
-`CMAKE_OSX_SYSROOT` empty and passes no `-isysroot`. Apple Clang then adds
-`/usr/local/include` to its builtin search list as a *user* directory, and
-CMake, finding that directory among the compiler's implicit include
-directories, emits no `-isystem` for the imported `hwy::hwy` target at
-all — so a system Highway's headers compile as corvus's own code and
-`hwy/base.h` fails `-Wpedantic -Werror` on
-`-Wgnu-zero-variadic-macro-arguments`. With any explicit sysroot
-(`SDKROOT` set, `-DCMAKE_OSX_SYSROOT=...`, the CLT SDK) clang drops its
-builtin `/usr/local/include`, the directory stops being implicit, and
-CMake's `-isystem` does its job. `cmake/FindOrFetchHighway.cmake` closes
-the gap: when a found Highway's include directory is implicit for Apple
-Clang it adds `-isystem<dir>` to `hwy::hwy` explicitly, which clang honours
-by discarding its own duplicate. A fetched Highway is unaffected
-(`FetchContent_Declare(... SYSTEM)`). Not a `-Wno-` suppression, which
-would hide the same warning in corvus code.
+**Which Highway headers get compiled (#140, #62).** CMake passes Highway's
+directory as `-isystem`, and compilers search `CPATH` and `-I` directories
+before any `-isystem`, so another Highway there replaces the one CMake
+chose. On macOS that is the default: `/usr/bin/c++` is an `xcrun` shim that
+sets `CPATH=/usr/local/include` when no sysroot is given, the prefix of
+Homebrew on Intel and of a plain source install. Any other prefix (MacPorts,
+Fink, `/opt/homebrew`, an environment module) does the same once it is on
+`CPATH` or `-I`. `cmake/FindOrFetchHighway.cmake` has two defences:
+- Clang with the GNU driver gets the chosen directory as `-I`, which comes
+  before `CPATH`, and `--system-header-prefix=hwy/`, so the headers stay
+  system headers under `-Wpedantic -Werror` (#62; not a `-Wno-` suppression,
+  which would hide the same warning in corvus code).
+- Every compiler gets `CORVUS_HWY_EXPECTED`, the version in the chosen
+  `hwy/base.h`; `src/ops-inl.h` stops the build if the compiler opened
+  another. It compares versions, so it cannot tell two trees that both say
+  1.4.0 apart.
+
+If the build stops there, take the other Highway off `CPATH` or
+`CMAKE_CXX_FLAGS`, or build with the one it finds. ctest covers both:
+`hwy_headers_tripwire` (every compiler) and `hwy_headers_order` (Clang with
+Ninja or Makefiles, where the chosen directory is not one the compiler
+searches by itself; so not on an Intel Mac with Homebrew's Highway).
 
 **macOS: Homebrew GCC must be capped below AVX10.2.** Uncapped, GCC 16
 emits AVX10.2 mnemonics (`vcvttpd2qqs`) that Apple's assembler rejects, so

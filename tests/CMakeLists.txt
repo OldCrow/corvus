@@ -77,6 +77,7 @@ target_compile_options(fp_guard_override PRIVATE
 add_test(NAME fp_guard_override COMMAND fp_guard_override)
 # Without them the guard must fire. Built only by its test, which passes on
 # the #error text, so a build failing for any other reason does not pass.
+# The lock keeps a parallel ctest from running two builds in one directory.
 add_executable(fp_guard_tripwire EXCLUDE_FROM_ALL fp_guard_probe.cpp)
 target_include_directories(fp_guard_tripwire PRIVATE ${PROJECT_SOURCE_DIR})
 target_compile_options(fp_guard_tripwire PRIVATE ${corvus_fast_math_flag})
@@ -84,7 +85,54 @@ add_test(NAME fp_guard_tripwire
   COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
           --target fp_guard_tripwire --config $<CONFIG>)
 set_tests_properties(fp_guard_tripwire PROPERTIES
-  PASS_REGULAR_EXPRESSION "corvus: value-unsafe floating-point mode")
+  PASS_REGULAR_EXPRESSION "corvus: value-unsafe floating-point mode"
+  RESOURCE_LOCK corvus_build_dir)
+
+# #140: the chosen Highway's headers against a planted one of another version
+# (tests/planted_highway). Planted in front of everything, it must stop
+# the build on src/ops-inl.h's #error, on every compiler. The probes compile
+# like a kernel test but link only Highway, not corvus: the tripwire's build
+# would otherwise bring the whole library up to date first.
+function(corvus_hwy_probe_target name)
+  target_link_libraries(${name} PRIVATE hwy::hwy)
+  target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR})
+  target_compile_definitions(${name} PRIVATE ${CORVUS_HWY_TARGET_DEFS})
+  target_compile_features(${name} PRIVATE cxx_std_20)
+  target_compile_options(${name} PRIVATE ${CORVUS_WARN_FLAGS} ${CORVUS_FP_FLAGS})
+endfunction()
+if(CORVUS_HWY_EXPECTED)
+  add_executable(hwy_headers_tripwire EXCLUDE_FROM_ALL hwy_headers_probe.cpp)
+  corvus_hwy_probe_target(hwy_headers_tripwire)
+  target_include_directories(hwy_headers_tripwire BEFORE PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/planted_highway)
+  add_test(NAME hwy_headers_tripwire
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR}
+            --target hwy_headers_tripwire --config $<CONFIG>)
+  set_tests_properties(hwy_headers_tripwire PROPERTIES
+    PASS_REGULAR_EXPRESSION "corvus: these Highway headers are not the ones"
+    RESOURCE_LOCK corvus_build_dir)
+endif()
+# Planted on CPATH, it must lose to the chosen headers. Clang only (GCC has no
+# way to put them first), and only where the chosen directory is not one the
+# compiler searches by itself: clang can then ignore the -I that puts it first.
+# Built in ALL, so a search order that stops working breaks the build. The
+# launcher property needs Ninja or Makefiles.
+set(corvus_hwy_implicit FALSE)
+foreach(dir IN LISTS CORVUS_HWY_INCLUDE_DIRS)
+  if(dir IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+    set(corvus_hwy_implicit TRUE)
+  endif()
+endforeach()
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang"
+   AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+   AND CMAKE_GENERATOR MATCHES "Ninja|Makefiles"
+   AND NOT corvus_hwy_implicit)
+  add_executable(hwy_headers_order hwy_headers_probe.cpp)
+  corvus_hwy_probe_target(hwy_headers_order)
+  set_target_properties(hwy_headers_order PROPERTIES CXX_COMPILER_LAUNCHER
+    "${CMAKE_COMMAND};-E;env;CPATH=${CMAKE_CURRENT_SOURCE_DIR}/planted_highway")
+  add_test(NAME hwy_headers_order COMMAND hwy_headers_order)
+endif()
 
 add_executable(test_exp_dd test_exp_dd.cpp)
 corvus_kernel_test_target(test_exp_dd)

@@ -66,8 +66,8 @@ CXX=g++-13 PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOM
 Expect `ALL PASS`, and in `evidence/summary.txt`:
 - Highway 1.4.0, and 0 compiler warnings. K's configure warns that
   AppleClang 15 is below the supported floor; that is expected.
-- 44 of 44 tests on every tier (Z's and M's count), `fp_env` run and not
-  skipped.
+- Every test passes on every tier: 44 of 44 up to `e520e35`, one or two more
+  with #140's `hwy_headers_*` tests. `fp_env` run and not skipped.
 - 18 gates, 0 differ, on every tier.
 - 87,927 rows and 0 path mismatches per tier, and every function's hash
   equal to Z's for the same tier. A function that differs is a finding: keep
