@@ -25,7 +25,7 @@ through the reading map in [AGENTS.md](../AGENTS.md).
 | Machine | OS | CPU | SIMD | Compiler | Validation role |
 |---|---|---|---|---|---|
 | Asus TUF A16 (Zen 4) | Windows 11 | Ryzen 7 7445HS | AVX-512 | clang-cl | AVX-512 native (`AVX3`, `AVX3_DL`, `AVX3_ZEN4`); every lower x86 tier by capping |
-| MacBook Pro (Coffee Lake) | macOS 26 | i9-9880H | AVX2, FMA | AppleClang 21 | AVX2 native; SSE4, SSSE3 and SSE2 by capping |
+| MacBook Pro (Coffee Lake) | macOS 26 | i9-9880H | AVX2, FMA | AppleClang 21 | optional second AVX2 machine, which no release gate waits for; SSE4, SSSE3 and SSE2 by capping |
 | MacBook Pro 2017 (Kaby Lake) | macOS 13 | i7-7820HQ | AVX2, FMA | AppleClang 15 | AVX2 native; SSE4, SSSE3 and SSE2 by capping |
 | MacBook Pro 2012 (Ivy Bridge) | Linux Mint 22.3, glibc 2.39 | i7-3820QM | AVX; no AVX2, no FMA | clang 18, also GCC 13.3 | SSE4 as the native top tier; the non-FMA path at its real cost; a glibc baseline |
 | Mac Mini | macOS 27 | Apple M1 | NEON, FMA | AppleClang 21 | NEON |
