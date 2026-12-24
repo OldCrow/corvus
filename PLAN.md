@@ -24,7 +24,7 @@ is closed, every fleet machine has passed and the docs pass is done.
 On 2026-12-24 ACCURACY.md and PERFORMANCE.md were shortened and laid out per
 function and per effect; their history is in `docs/bench-evidence/`
 (ACCURACY-HISTORY.md, PERFORMANCE-LEDGER-v1.2.0.md). The maintainer notes open by
-saying so. [OPEN] #133 to #136 still link to the audit reports removed that day.
+saying so. #133 to #136 link to the removed audit reports at `becdec8`.
 
 ## v1.3.0 — Consumer surface and audit hardening [OPEN, branch `dev/v1.3.0`]
 
@@ -371,7 +371,8 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
   process start, not a kernel, constant or buffer. Not separated: clock ramp,
   Z's two core classes (1.4–1.5×) with an unpinned thread, power throttling.
   Test: pin and warm for 2 s (#133); on I that removed the same symptom. M1's
-  1.07–1.30× steps are a different effect, cause unknown. Not yet on the issue.
+  1.07–1.30× steps are a different effect, cause unknown. Posted on
+  the issue 2026-12-24.
 - #111 `lbeta` and `LgammaDiffDd` cost on the non-FMA tier (v1.5.0;
   three questions, no design).
 - #120 on Kaby Lake and Coffee Lake a load after an AVX2 gather is delayed at
