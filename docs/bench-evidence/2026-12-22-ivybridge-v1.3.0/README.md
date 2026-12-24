@@ -18,6 +18,17 @@ is the native top tier; SSSE3 and SSE2 are capped builds. The runbook is
 | 3. #137, flush-to-zero startup | done | done |
 | 4. #137, guard timing | default mode: 0.4 to 4.2 ns per one-value call; FTZ on: 2.6 to 7.2 ns more (`clang/fp-env-guard/`) | not owed |
 
+## `target_limit` re-run (`target-limit/`)
+
+2026-12-23, at `e520e35`: `limit_target()` now resolves dispatch before it
+returns (`92af9d8`, #128). Step 1's build trees, rebuilt with both compilers
+at SSE4, SSSE3 and SSE2: 44/44 each, 0 warnings. The threaded case of
+`target_limit` reads 0 wrong rounds, after a limit and after a refusal, on
+the SSE4 build (limits SSSE3 and SSE2) and the SSSE3 build (limit SSE2). The
+SSE2 build has no lower tier, so the case does not run there. The results
+above predate the fix; it changes no kernel, so they were not repeated.
+`run.sh.txt` is the script.
+
 ## Step 2 (`gcc/gcc-checks/`)
 
 - **Flags** (`compile_commands-*.json`): all 19 corvus TUs carry

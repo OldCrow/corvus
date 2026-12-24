@@ -1,0 +1,24 @@
+#!/bin/bash
+# target_limit re-run on I (#128): rebuild step 1's trees at HEAD, then all 44
+# tests per tier (4 at a time) and target_limit on its own, tier asserted.
+set -u
+R=/home/wolfman/Development/corvus; O=$HOME/corvus-v130-limit
+cd "$R" || exit 2
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "local changes"; exit 2; }
+git merge-base --is-ancestor 92af9d8 HEAD || { echo "HEAD lacks the fix"; exit 2; }
+echo "corvus $(git rev-parse --short HEAD); $(uname -srm); start $(date)"
+fail=0
+for c in clang gcc; do
+  mkdir -p "$O/$c"
+  for t in SSE4 SSSE3 SSE2; do
+    B=$HOME/corvus-v130-$c/new-$t; E=$O/$c
+    { cmake -S "$R" -B "$B" && cmake --build "$B"; } > "$E/$t-build.txt" 2>&1; b=$?
+    [ $b -eq 0 ] || { echo "FAIL $c $t: build exit $b"; fail=1; continue; }
+    CORVUS_EXPECT_TARGET=$t ctest --test-dir "$B" -j4 --output-on-failure > "$E/$t-ctest.txt" 2>&1; x=$?
+    CORVUS_EXPECT_TARGET=$t "$B/tests/test_target_limit" > "$E/$t-target_limit.txt" 2>&1; l=$?
+    v=PASS; [ $x -eq 0 ] && [ $l -eq 0 ] || { v=FAIL; fail=1; }
+    echo "$v $c $t: $(grep 'CMAKE_CXX_COMPILER:\|CORVUS_WERROR:' "$B/CMakeCache.txt" | sed 's/.*=//' | tr '\n' ' ')warnings $(grep -c 'warning:' "$E/$t-build.txt"); $(grep 'tests passed' "$E/$t-ctest.txt"); target_limit exit $l, $(tail -1 "$E/$t-target_limit.txt")"
+  done
+  echo "$c finished $(date)"
+done
+echo "RUN-DONE fail=$fail"
