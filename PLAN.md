@@ -321,7 +321,8 @@ surface, not speed, after v1.2.1 (Milestones below).
   the SSE2 rows from a capped build where the compiler's baseline is above
   SSE2. The whole script gives `ALL PASS` on K at `58482d6`. M's and I's
   step 1 ran before `daad9e4`.
-- #132 owes nothing more: the optional SDE run on Z is done.
+- #132 closed 2026-12-23 [DERIVED]: all seven items done, evidence linked
+  on the issue. Uncertified by the oracle: 54 + 61 inverse-beta edge rows.
 - #140: the compiler could open another Highway than the one CMake chose
   [DERIVED 2026-12-23, K; closed, fd365b8, merged as e33ecb7 (PR #141), CI
   run 51486653802 green on every job; OPEN: clang 18 `ctest` on I].
