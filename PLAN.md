@@ -21,12 +21,16 @@ are released, tagged and closed; nothing is owed for either.
 
 **v1.3.0 is ready for the release workflow**, on `dev/v1.3.0`: every issue
 is closed, every fleet machine has passed and the docs pass is done.
+On 2026-12-24 ACCURACY.md and PERFORMANCE.md were shortened and laid out per
+function and per effect; their history is in `docs/bench-evidence/`
+(ACCURACY-HISTORY.md, PERFORMANCE-LEDGER-v1.2.0.md). The maintainer notes open by
+saying so. [OPEN] #133 to #136 still link to the audit reports removed that day.
 
 ## v1.3.0 — Consumer surface and audit hardening [OPEN, branch `dev/v1.3.0`]
 
 Milestone 8, a MINOR release (VERSIONING.md: functions added). What libstats
 and libhmm need to adopt corvus, plus guards that hold the 2026-12 audit's
-IEEE result (docs/PLACEMENT-SIMD-THREADING-AUDIT.md). No kernel arithmetic
+IEEE result (reports in git at `becdec8`). No kernel arithmetic
 changed.
 
 **Next: the release workflow** (RELEASING.md step 7 onwards) [OPEN]
@@ -104,6 +108,10 @@ are a draft and the handshakes wait for the tag.
 >   baseline, and a system Highway other than the audited 1.4.0 (#131).
 >
 > *Documentation*
+> - PERFORMANCE.md is rewritten: costs per region and per single call on five
+>   machines, and what moves a timing. Correction: it said v1.2.1 changed no
+>   array figure, but `erfcinv` on Zen 4 under Windows became up to 4 times
+>   faster.
 > - The floating-point environment and signalling-NaN contracts are written
 >   down. Correction: corvus returns a signalling NaN unchanged but does raise
 >   invalid; ACCURACY.md said it did not (#130).
@@ -140,7 +148,7 @@ are a draft and the handshakes wait for the tag.
   `Log1pVec` are changed. `tests/bench_cold.cpp` flags nothing on the
   branch, which says only that this link exposes no such constant. The
   static count is done [DERIVED]: about 1,850 masked constant loads per
-  AVX-512 target on Z (2026-12-21, audit F7, #134). Per kernel file, by K's
+  AVX-512 target on Z (2026-12-21, #134). Per kernel file, by K's
   narrower count of merge-masked loads in the AVX3_ZEN4 code (2026-12-23,
   AppleClang 15, 1,191 in all): betainv 304, beta 293, gammainv 235, gamma
   116, lgamma 113, erfinv 67, the rest 63. Whether any of them costs time is
@@ -182,7 +190,7 @@ not a new tier: it adds the non-FMA Dekker path at its real cost, a
 glibc baseline, and `SSE4` as a native top tier. An uncapped,
 tier-asserted ctest run is one of the release validation legs; the quiet
 bench re-runs only when the dd path or the table kernels change.
-PERFORMANCE.md §15 and ACCURACY.md's validation-leg line are written.
+PERFORMANCE.md has its column and ACCURACY.md's matrix its row.
 - [OPEN] No capped-`SSE4` ULP report is published (CI prints AVX2 only),
   so the native leg is not diffed against a capped one. A candidate:
   have CI's sweep print the report per tier, or save one from Kaby Lake.
@@ -327,9 +335,9 @@ REPORT.md). Rerun takes about a minute.
 
 **Audit: IEEE edge cases, placement, SIMD and threading [DERIVED
 2026-12-21]:** done; no wrong result under the documented contract on 7 x86
-tiers or NEON. Report: `docs/PLACEMENT-SIMD-THREADING-AUDIT.md`, with
-`docs/NEON-AUDIT.md` merged into it; brief:
-`docs/AUDIT-BRIEF-PLACEMENT-SIMD-THREADING.md`. Its fixes are v1.3.0; still
+tiers or NEON. The reports and the brief were
+removed on 2026-12-24 (git has them at `becdec8`); what is still open is in
+`docs/bench-evidence/PLACEMENT-PROBES.md`. The fixes are v1.3.0; still
 open are the timing probes T1 to T5, M's P and E cores and Z's core classes
 (v1.4.0, a quiet sitting).
 
@@ -345,7 +353,7 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
   there; needs a selection mechanism and a new accuracy audit).
   [DERIVED 2026-11-11] Sizing step before any code: cap Kaby Lake to
   `SSE4` and time the table bands against its AVX2 build. The Ivy
-  Bridge rows (PERFORMANCE.md §15.3, clang both sides: lgamma table
+  Bridge rows (the v1.2.0 ledger's §15.3, clang both sides: lgamma table
   0.66×, exp 0.84×, erf 1.13× of Kaby AVX2 per element) support the
   premise but are cross-machine, so silicon is still confounded.
 - #28 upstream Highway HWY_BROKEN_MSVC version floor (needs Highway's own
@@ -357,7 +365,13 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
   0.69 → 0.33 bracket ulp; costs R3 throughput; the bound holds).
 - #96 untraced 1–3% cost on the lgamma zone and lbeta main band after C3,
   same sign on three machines; a record, re-read in v1.4.0 under fixed layout.
-- #97 cause of the process-to-process speed modes (v1.4.0; new lead: Z's two core classes, 1.4–1.5×, and an unpinned bench thread).
+- #97 cause of the process-to-process speed modes (v1.4.0). [DERIVED
+  2026-12-23, from the v1.2.0 raw output] Z's 1.50× mode hits only the first
+  rows a program times and slows UCRT's `exp` as well, so it is the core at
+  process start, not a kernel, constant or buffer. Not separated: clock ramp,
+  Z's two core classes (1.4–1.5×) with an unpinned thread, power throttling.
+  Test: pin and warm for 2 s (#133); on I that removed the same symptom. M1's
+  1.07–1.30× steps are a different effect, cause unknown. Not yet on the issue.
 - #111 `lbeta` and `LgammaDiffDd` cost on the non-FMA tier (v1.5.0;
   three questions, no design).
 - #120 on Kaby Lake and Coffee Lake a load after an AVX2 gather is delayed at
@@ -375,7 +389,7 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
 - #135 `cos`/`sin` under directed rounding on SSSE3/SSE2: a
   mode-independent `ops::Round` (v1.5.0; F5(a), optional in #130).
 - #136 guard against kernels that depend on ISA-specific `Min`/`Max`/
-  `ConvertTo` semantics (v1.5.0; NEON-AUDIT.md checklist 4).
+  `ConvertTo` semantics (v1.5.0).
 
 **Unfiled, still open** (recorded only in closed #82 or here):
 - [OPEN] Four kernel routes neither reached nor argued unreachable, each

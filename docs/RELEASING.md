@@ -1,7 +1,11 @@
 # Release Checklist
 
-Maintainer ritual for tagging a corvus release. Work top to bottom; a
-failed step stops the release until fixed.
+These are the maintainer notes for tagging a corvus release. Work from top to
+bottom. A failed step stops the release until it is fixed.
+
+The checklist is written for people. A coding agent can also follow it, through
+the reading map in [AGENTS.md](../AGENTS.md), but a maintainer approves the merge,
+the tag and the release, and signs the tag.
 
 ## Preconditions
 
@@ -11,8 +15,8 @@ failed step stops the release until fixed.
 3. The validation matrix in [ACCURACY.md](ACCURACY.md) is current:
    every cell either validated or explicitly marked open, and no open
    cell contradicts a bound the release notes will claim.
-4. [PERFORMANCE.md](PERFORMANCE.md) status headers reflect what has
-   and has not been reproduced.
+4. [PERFORMANCE.md](PERFORMANCE.md) says which version each table was
+   measured at, and its text matches what later releases changed.
 5. [PLAN.md](../PLAN.md) holds live state only: finished rows collapsed to
    one line, superseded status blocks and closed issues' working notes cut
    (issues, commit messages and git history keep them). Keep the
