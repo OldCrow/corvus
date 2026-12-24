@@ -56,9 +56,10 @@ failed step stops the release until fixed.
     `export-ignore` in `.gitattributes` keeps contributor and
     maintainer files (agent and plan files, CI, `tools/`, maintainer
     docs, bench evidence) in the repo only. A new top-level file or
-    doc gets classified there in the change that adds it. CI's Linux
+    doc is classified in the change that adds it: there, or in the
+    checker's `SHIPPED` list if consumers need it. CI's Linux
     job extracts an archive, runs `tools/check_release_tarball.py` on it
-    (no repo-only path present, no Markdown link to an unshipped file)
+    (nothing unlisted present, no Markdown link to an unshipped file)
     and builds and tests it, so a green run on the tagged commit covers
     this. Read the listing with `git archive HEAD | tar -t` before
     tagging all the same. Release
