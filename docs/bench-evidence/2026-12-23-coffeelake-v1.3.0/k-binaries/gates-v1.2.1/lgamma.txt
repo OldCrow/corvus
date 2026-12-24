@@ -1,0 +1,3 @@
+corvus active SIMD target: AVX2
+max scaled error vs std::lgamma over (0,40]: 4.349e-16 at x=11.519786969924185
+all checks passed

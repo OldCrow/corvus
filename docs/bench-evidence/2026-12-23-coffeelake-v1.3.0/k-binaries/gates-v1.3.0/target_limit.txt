@@ -1,0 +1,7 @@
+corvus active SIMD target: AVX2
+  limit_target(AVX2): accepted
+  limit_target(SSE4): accepted
+  limit_target(SSSE3): accepted
+  threads after limit_target(SSE4): 0 wrong rounds, 0 after refusals
+  threads after limit_target(SSSE3): 0 wrong rounds, 0 after refusals
+test_target_limit: PASS (3 accepted targets, 0 failures)

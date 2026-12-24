@@ -1,0 +1,29 @@
+e520e357627a404877079857aa9aa0a0b091add2
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+machdep.cpu.brand_string: Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz
+machdep.cpu.stepping: 13
+machdep.cpu.microcode_version: 260
+ProductName:		macOS
+ProductVersion:		26.7.5
+BuildVersion:		25G450
+Now drawing from 'AC Power'
+suspended: spotlightknowledged spotlightknowledged.updater corespotlightd mdworker_shared mdbulkimport mediaanalysisd photoanalysisd photolibraryd VTEncoderXPCService VTDecoderXPCService contactsd cloudd bird suggestd duetexpertd IntelligencePlatformComputeService siriinferenced siriknowledged knowledge-agent BiomeAgent biomesyncd studentd peopled postersyncd [user-app] [user-app] [user-app]
+3678247776 86144 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_bessel
+522011545 1033800 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_beta
+4177998770 1319584 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_betainv
+3622925726 14240 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_cold
+506974980 92888 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_digamma
+2952742388 83536 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_erf
+2572943313 141480 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_erfc
+485617593 177464 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_erfinv
+3740133088 86344 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_exp
+2118153584 461000 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_gamma
+405048479 707864 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_gammainv
+3182294305 1791384 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_igamma_components
+1078683160 1023512 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_lbeta
+1137031018 192288 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_lgamma
+1596742421 330872 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_lgamma_components
+781106456 146608 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_log
+2706280900 454832 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_span1
+1925933021 113984 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_trig
+3792762525 81360 /Users/wolfman/corvus-v130/new-AVX2/tests/bench_trigamma

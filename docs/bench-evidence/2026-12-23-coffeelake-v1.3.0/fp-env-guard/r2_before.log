@@ -1,0 +1,9 @@
+20:19:15 quiet_bench.sh  build=/Users/wolfman/corvus-v130/before/build  expect=AVX2  targets=1
+20:19:15 gate          : ambient < 4% over two consecutive 10s windows
+20:19:15 machine       : Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz; macOS 26.7.5
+20:19:25 ambient sample : 0.10%
+20:19:36 ambient sample : 1.23%
+20:19:36 gate passed at: 0.10 1.23%
+20:19:47 bench_span1: noise before 0.71%  top: 0.9%sed 0.9%awk 0.4%sh 
+20:19:47 bench_span1: rc=0 0s target=AVX2
+20:19:47 done fail=0. Raw per-target output: /Users/wolfman/corvus-v130/before/build/quiet_bench/quiet_bench_<target>.txt

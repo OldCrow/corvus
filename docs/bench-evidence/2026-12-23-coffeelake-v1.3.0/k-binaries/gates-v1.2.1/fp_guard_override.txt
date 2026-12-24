@@ -1,0 +1,1 @@
+fp guard override: IEEE NaN and signed zero

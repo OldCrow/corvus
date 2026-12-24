@@ -1,0 +1,11 @@
+2026-12-24T01:16:25Z start
+2026-12-24T01:16:59Z r1_before: rc=0 gate passed at: 0.90 0.69%;bench_span1: noise before 0.67%  top: 1.5%runningboardd 0.9%awk 0.9%sed ;bench_span1: rc=0 1s target=AVX2;
+2026-12-24T01:17:33Z r1_after: rc=0 gate passed at: 1.04 0.64%;bench_span1: noise before 0.57%  top: 0.6%runningboardd 0.4%[user-app] 0.2%Application ;bench_span1: rc=0 1s target=AVX2;
+2026-12-24T01:18:06Z r1_after_ftz: rc=0 gate passed at: 0.69 0.64%;bench_span1: noise before 1.05%  top: 0.4%[user-app] 0.3%Application 0.1%imagent ;bench_span1: rc=0 0s target=AVX2;
+2026-12-24T01:18:41Z r2_after: rc=0 gate passed at: 0.84 0.67%;bench_span1: noise before 0.60%  top: 0.3%runningboardd 0.2%Application 0.1%WindowServer ;bench_span1: rc=0 1s target=AVX2;
+2026-12-24T01:19:14Z r2_after_ftz: rc=0 gate passed at: 0.67 3.01%;bench_span1: noise before 0.67%  top: 0.5%[user-app] 0.4%WindowServer 0.2%Application ;bench_span1: rc=0 0s target=AVX2;
+2026-12-24T01:19:47Z r2_before: rc=0 gate passed at: 0.10 1.23%;bench_span1: noise before 0.71%  top: 0.9%sed 0.9%awk 0.4%sh ;bench_span1: rc=0 0s target=AVX2;
+2026-12-24T01:20:22Z r3_before: rc=0 gate passed at: 0.30 1.04%;bench_span1: noise before 0.73%  top: 0.9%runningboardd 0.3%[user-app] 0.2%corebrightnessd ;bench_span1: rc=0 1s target=AVX2;
+2026-12-24T01:20:55Z r3_after: rc=0 gate passed at: 0.72 0.65%;bench_span1: noise before 0.75%  top: 2.4%Application 0.8%mdworker_shared 0.7%bluetoothd ;bench_span1: rc=0 0s target=AVX2;
+2026-12-24T01:21:28Z r3_after_ftz: rc=0 gate passed at: 3.04 0.63%;bench_span1: noise before 0.30%  top: 3.3%Application 0.5%runningboardd 0.2%Application ;bench_span1: rc=0 0s target=AVX2;
+2026-12-24T01:21:29Z DONE

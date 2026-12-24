@@ -1,0 +1,15 @@
+corvus active SIMD target: AVX2
+tests/data/erfc_reference.txt: 17704 rows gated in 12 strata, 0 deferred
+core abs(x)<=6  n=  7093  max ULP=  1 (gate 1)  not-CR: 52 (0.73%)  worst x=2.5300200499747909
+BOUND erfc|core abs(x)<=6|ulp|1
+PIN erfc|core abs(x)<=6|fma|0.889334|1.25
+  real core abs(x)<=6                   max=0.8893  contract 1.25  pin 0.91
+tail normal     n=  8675  max ULP=  1 (gate 2)  not-CR: 1 (0.01%)  worst x=21.976309043295885
+BOUND erfc|tail normal|ulp|2
+PIN erfc|tail normal|fma|0.500017|2.25
+  real tail normal                      max=0.5000  contract 2.25  pin 0.53
+tail subnormal  n=  1936  max ULP=  0 (gate 1)  not-CR: 0 (0.00%)  worst x=0
+BOUND erfc|tail subnormal|ulp|1
+PIN erfc|tail subnormal|fma|0.499997|1.25
+  real tail subnormal                   max=0.5000  contract 1.25  pin 0.52
+PASS: all regions within gates

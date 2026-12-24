@@ -1,0 +1,2 @@
+corvus active SIMD target: AVX2
+fp_env: 27 functions, 21816 rows, span and scalar: 0 failures

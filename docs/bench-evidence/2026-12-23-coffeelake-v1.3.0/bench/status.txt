@@ -1,0 +1,8 @@
+20:30:18 pass1 gate=2.5% rc=0; gate passed at: 2.26 0.81%; max noise 3.33%
+20:34:14 pass2 gate=2.5% rc=0; gate passed at: 0.60 1.00%; max noise 2.90%
+20:35:24 rep1 gate=2.5% rc=0; gate passed at: 0.60 0.52%; max noise 3.01%
+20:36:44 rep2 gate=2.5% rc=0; gate passed at: 2.17 0.60%; max noise 3.07%
+20:38:15 rep3 gate=2.5% rc=0; gate passed at: 0.58 0.68%; max noise 2.71%
+20:39:25 rep4 gate=2.5% rc=0; gate passed at: 0.64 0.61%; max noise 3.17%
+gather_alias 17 s
+gather_alias2 28 s

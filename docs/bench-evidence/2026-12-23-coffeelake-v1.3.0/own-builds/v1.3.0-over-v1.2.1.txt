@@ -1,0 +1,26 @@
+v1.2.1: 283 cells, passes per cell [2]
+  7 cells are in only one set
+corvus   B/A: median, min, max over cells
+  bessel       24   0.991  0.971  1.057
+  beta         12   1.020  0.972  1.033
+  betainv      27   0.999  0.984  1.125
+  digamma      10   1.022  1.013  1.034
+  erf           4   1.023  1.022  1.028
+  erfc          6   0.992  0.988  1.001
+  erfinv       20   1.011  0.984  1.047
+  exp           8   1.006  1.002  1.011
+  gamma        16   1.003  0.986  1.046
+  gammainv     21   1.002  0.987  1.070
+  lbeta         4   0.987  0.985  1.001
+  lgamma       10   1.000  0.991  1.006
+  log          12   1.001  0.982  1.030
+  span1        41   1.004  0.979  1.063
+  trig          8   1.002  0.988  1.027
+  trigamma     12   1.033  1.015  1.054
+libm (the OS's)   B/A: median, min, max over cells
+  erf           4   1.005  0.995  1.009
+  erfc          6   0.992  0.980  0.998
+  exp           8   1.002  0.944  1.026
+  lgamma       10   1.002  0.995  1.018
+  log          12   1.005  0.984  1.062
+  trig          8   0.998  0.994  1.004

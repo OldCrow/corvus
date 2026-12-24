@@ -3,8 +3,8 @@
 2026-12-23, K (MacBookPro14,3, i7-7820HQ, macOS 13.7.8). One half of a
 comparison: C (MacBook Pro 16" 2019, Coffee Lake, macOS 26, AppleClang 21)
 runs these same binaries, to separate the CPU's effect from the compiler's.
-**C's half is not here yet.** Nothing in PERFORMANCE.md quotes this folder,
-and it replaces none of K's other records.
+C's half: `../2026-12-23-coffeelake-v1.3.0/`. Nothing in
+PERFORMANCE.md quotes this folder, and it replaces none of K's other records.
 
 ## Not the same as K's other timings
 

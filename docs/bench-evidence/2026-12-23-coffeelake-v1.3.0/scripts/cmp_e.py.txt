@@ -1,0 +1,42 @@
+import os,re,statistics as st,sys
+H=os.path.expanduser("~/corvus-v130/evidence-bench"); D="docs/bench-evidence"
+P={"C1":f"{H}/pass1","C2":f"{H}/pass2","K":f"{D}/2026-11-01-kaby-v1.2.0/pass2","M":f"{D}/2026-11-01-m1-v1.2.0/pass2"}
+BL="erf erfc lgamma erfinv gamma beta digamma trigamma gammainv betainv bessel lbeta trig exp log".split()
+def read(d,b):
+    lab,o,hd="",{},[]
+    for l in open(f"{d}/quiet_bench_bench_{b}.txt",encoding="utf-8",errors="replace"):
+        l=l.rstrip(); m=re.search(r"^(.*?)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)x\s*$",l)
+        if "speedup" in l or "upper bnd" in l: hd=re.split(r"\s{2,}",l.strip())
+        if not m:
+            if l and not l.startswith("corvus") and "speedup" not in l and "upper bnd" not in l: lab=re.sub(r"\s+"," ",l.split(": n=")[0])
+            continue
+        key=re.sub(r"\s+"," ",m[1].strip()); extra=len(hd)-4 if b in("gammainv","betainv") else 0
+        o[(b,lab," ".join(key.split()[:1]) if extra>0 else key)]=(float(m[2]),float(m[3]),float(m[4]))
+    return o
+R={k:{} for k in P}
+for k,d in P.items():
+    for b in BL: R[k].update(read(d,b))
+c1,c2,k,m=(R[x] for x in P)
+print("rows",{x:len(v) for x,v in R.items()}, "missing in K",len(set(c2)-set(k)),"in M",len(set(c2)-set(m)))
+dv=sorted(((c2[q][0]/c1[q][0]-1)*100,q) for q in c2)
+print("pass2/pass1 corvus: median %.1f%%, within 5%%: %d of %d"%(st.median(x for x,_ in dv),sum(abs(x)<=5 for x,_ in dv),len(dv)))
+for x,q in dv:
+    if abs(x)>5: print("   %+.1f%% %s %s->%s"%(x,q,c1[q][0],c2[q][0]))
+r=sorted((c2[q][0]/k[q][0],q) for q in c2 if q in k); v=[x for x,_ in r]
+print("C/K corvus time: median %.2f, 10-90%% %.2f-%.2f"%(st.median(v),v[len(v)//10],v[-len(v)//10])); print("lowest",r[:5]); print("highest",r[-8:])
+sc=sorted(c2[q][1]/k[q][1] for q in c2 if q in k); print("C/K second column: median %.2f %.2f-%.2f"%(st.median(sc),sc[len(sc)//10],sc[-len(sc)//10]))
+r=sorted((c2[q][0]/m[q][0],q) for q in c2 if q in m); v=[x for x,_ in r]
+print("C/M corvus: median %.2f, faster on C in %d of %d"%(st.median(v),sum(x<1 for x in v),len(v))); print("lowest",r[:6]); print("highest",r[-6:])
+print("\nlibm families, largest n: C ns(ratio) K ns(ratio) M ns(ratio)")
+last={}
+for q in c2:
+    if q[0] in("erf","erfc","lgamma","trig","exp","log"):
+        n=q[2].split(); last[(q[0],q[1]," ".join(n[1:]))]=q
+for q in last.values(): print("  %-60s"%(" ".join(q)[:60]),*("%s %.2f (%.2f, %.2fx)"%(n,d[q][0],d[q][1],d[q][2]) if q in d else n+" -" for n,d in(("C",c2),("K",k),("M",m))))
+print("\nrepeats: spread of min/max over pass1,2,rep1-4")
+runs=[f"{H}/{x}" for x in("pass1","pass2","rep1","rep2","rep3","rep4")]
+for b in("digamma","trigamma","erfinv","bessel"):
+    a=[read(d,b) for d in runs]
+    for q in a[0]:
+        x=[d[q][0] for d in a]
+        if max(x)/min(x)>1.05: print("  %.2fx %s %s"%(max(x)/min(x),q,x))

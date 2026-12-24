@@ -1,0 +1,38 @@
+#!/bin/bash
+# C: full-surface bench passes (as K's 2026-11-01 leg), the #120 gather probe
+# and a quiet repeat of the FTZ cost table. Gate 2.5%, falling back to 5%.
+set -u
+R=$1; W=$HOME/corvus-v130; B=$W/new-AVX2; O=$W/evidence-bench; cd "$R" || exit 2
+[ -e "$O" ] && { echo "$O exists"; exit 2; }
+mkdir -p "$O/gather"
+eval "$(grep '^export SUSPEND=' "$W/run_d.sh")"
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT; trap 'exit 1' INT TERM
+N7=docs/bench-evidence/2026-11-26-kaby-v1.2.1/n7
+for p in gather_alias gather_alias2; do c++ -std=c++20 -O2 -mavx2 -mfma $N7/$p.cpp -o "$W/$p" || exit 1; done
+{ git rev-parse HEAD; c++ --version | head -1; sysctl machdep.cpu.brand_string machdep.cpu.stepping machdep.cpu.microcode_version; sw_vers; pmset -g batt | head -1
+  echo "suspended: $SUSPEND"; cksum "$B"/tests/bench_*; } > "$O/environment.txt"
+hold STOP; sleep 30
+pass() { # <label> [bench ...]
+  local l=$1 g rc; shift
+  for g in 2.5 5; do
+    /bin/rm -rf "$B/quiet_bench"   # this script's own output, copied out below
+    hold STOP
+    tools/quiet_bench.sh -b "$B" -t AVX2 -m $g -w 5 "$@" > /dev/null 2>&1; rc=$?
+    mkdir -p "$O/$l"; /bin/cp -Rf "$B/quiet_bench/." "$O/$l/"
+    echo "$(date +%T) $l gate=$g% rc=$rc; $(grep 'gate passed' "$O/$l/quiet_bench.log" | cut -d' ' -f2-); max noise $(grep -o 'noise before [0-9.]*' "$O/$l/quiet_bench.log" | awk '{print $3}' | sort -n | tail -1)%" | tee -a "$O/status.txt"
+    [ $rc -eq 3 ] || return $rc
+    /bin/mv "$O/$l" "$O/$l-gatefail-$g"
+  done; return 3
+}
+fail=0
+if [ -e "$B/quiet_bench" ]; then /bin/mv "$B/quiet_bench" "$B/quiet_bench.stepD"; fi
+pass pass1 || fail=1
+pass pass2 || fail=1
+for i in 1 2 3 4; do pass rep$i bench_digamma bench_trigamma bench_erfinv bench_bessel || fail=1; done
+hold STOP
+for p in gather_alias gather_alias2; do s=$(date +%s); "$W/$p" > "$O/gather/$p.txt" 2>&1 || fail=1; echo "$p $(( $(date +%s)-s )) s" | tee -a "$O/status.txt"; done
+tools/audit/ftz_startup.sh clang++ > "$W/evidence/ftz_startup_quiet.txt" 2>&1 || fail=1
+pmset -g therm | tail -3
+hold CONT; sleep 1
+echo "stopped after: $(ps -U "$(id -u)" -o state= | grep -c '^T')"; echo "done fail=$fail $(date)"; exit $fail

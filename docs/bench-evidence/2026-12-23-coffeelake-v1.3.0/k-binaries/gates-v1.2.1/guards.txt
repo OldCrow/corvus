@@ -1,0 +1,8 @@
+corvus active SIMD target: AVX2
+harness                 7 points,      0 failures,      0 in known bands
+scalar=span         57600 points,      0 failures,      0 in known bands
+sign/range         104960 points,      0 failures,      0 in known bands
+beta symmetry        2711 points,      0 failures,      0 in known bands
+inverse bracket     35678 points,      0 failures,      0 in known bands
+inverse swap identity     2856 points,      0 failures,      0 in known bands
+PASS

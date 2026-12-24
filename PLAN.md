@@ -106,6 +106,7 @@ is v1.2.1's 40 (41 with `compiler_floor`) plus the new tests.
 | **K** — i7-7820HQ, Kaby Lake, macOS 13, AppleClang 15 | AVX2 native; SSE4, SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0, 1, 3, 4, 5.** `test_edge_paths` at W = 4 is the first real-silicon run of the multi-element tail outside Z; #128 cap AVX2 → SSE4 at run time; #137 FTZ probe and guard timing; note K is below both compiler floors (configure warns, still builds). **Done 2026-12-23, all pass, with one finding on #128** (Status below). |
 | **I** — i7-3820QM, Ivy Bridge, Linux, clang 18 and GCC 13.3 | SSE4 native (AVX, no FMA); SSSE3, SSE2 capped | **Runbook: `tools/audit/README.md`, "Fleet runbook", steps 0 to 5.** #137 FTZ probe (both compilers) and guard timing; both compilers, reports identical line for line; #132: GCC `compile_commands.json` flags and an edge-row diff with and without `-ffp-contract=off`; ThreadSanitizer build and the concurrent first-call probe on x86 (`tools/audit/conc_probe.cpp`). **Done 2026-12-23, all pass** (Status below). **Still owed: `target_limit` at `92af9d8` or later (#128); run it as a full clang 18 `ctest` at `e33ecb7` or later, which also covers #140 on Linux Clang.** |
 | **M** — Mac Mini M1, NEON, AppleClang | NEON native (NEON_BF16 compiled, not runnable) | #132: `tools/audit` steps (README): `edge_probe --tiers=native` on the 87,927 edge rows, hashes against Z's AVX3_ZEN4 (expected identical, as M's own pool was); `test_edge_paths` on NEON (tail path trivial at 2 lanes); #128: which caps exist below NEON at run time. **Done 2026-12-22, all pass** (Status below). |
+| **C** — i9-9880H, Coffee Lake, macOS 26, AppleClang 21 (optional) | AVX2 native; SSE4, SSSE3, SSE2 capped | Nothing: no gate waits for it. Ran K's runbook, a full bench pass and K's binaries. **Done 2026-12-23, all pass** (Status below). |
 | **CI** | Linux/GCC tier sweep, Apple-silicon NEON, Windows clang-cl, floor jobs | Green on the merge commit; the new tests in its ULP-report steps. |
 
 Not owed in v1.3.0: any timing or quiet sitting (v1.4.0 owns
@@ -335,11 +336,29 @@ surface, not speed, after v1.2.1 (Milestones below).
   all 19 library objects byte-identical to `e520e35`'s, so no fleet
   accuracy or timing run is owed again. Clang on Linux is not in CI: I's
   owed `target_limit` run, as a full `ctest` after the merge, covers it.
-- Kaby Lake against Coffee Lake, same binaries [DERIVED 2026-12-23, K's
-  half; OPEN: C's]: K built v1.3.0 (`e520e35`) and v1.2.1 with a static
-  Highway and timed them, three passes each, to separate CPU from compiler
-  effects. `docs/bench-evidence/2026-12-23-kaby-packaged-binaries/`; optional,
-  the release does not wait for it.
+- C's leg done at `e520e35` [DERIVED 2026-12-23, C]: evidence
+  `docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`. 44/44, 0 warnings, 18
+  gates 0 differ on AVX2 and the SSE4, SSSE3, SSE2 caps; 87,927 edge rows, 0
+  path mismatches, 27 of 27 hashes equal Z's; all 72 ULP reports
+  byte-identical to K's. The only x86-64 macOS leg above both supported floors.
+  At `faceff0` (#140, MacPorts Highway): 46/46 on AVX2, 0 warnings, all 19
+  library objects byte-identical to `e520e35`'s.
+- Kaby Lake against Coffee Lake, same binaries [DERIVED 2026-12-23, both
+  halves]: C / K is 0.79 to 0.85 per bench, libm included, so the machine and
+  not the compiler; AppleClang 21 against 15 on C reads 1.00, and v1.3.0
+  against v1.2.1 reads 1.00 with either. K's half:
+  `docs/bench-evidence/2026-12-23-kaby-packaged-binaries/`. The exception is
+  the first item below.
+- For v1.4.0, from C [OPEN; none changes a result or holds v1.3.0]:
+  - #127, #120: K's `bench_erf` reads 7.8 to 8.4 ns per element on C and 6.4 to
+    7.4 on K; C's own builds read 5.4 to 5.6 on C. #120's window does not
+    explain it alone. Next step: relink K's `libcorvus.a` on C with its code
+    and its constants shifted separately.
+  - #120: C has K's gather window, same offsets, at another stepping and
+    microcode. Zen 4 is not probed.
+  - #97, #121: spans of 3 and 7 read 12 to 15 ns slower in some processes, by a
+    mode fixed at start (16 of 20 before #137's guard, 0 of 20 after it, 20 of
+    20 with FTZ on). Not the guard; cause not known.
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has
   the advice that holds everywhere (USER-GUIDE §5). At the release docs
   pass, this table goes into PERFORMANCE.md with the ranges, and the guide
@@ -352,6 +371,7 @@ surface, not speed, after v1.2.1 (Milestones below).
   | M: M1, macOS 27, AppleClang 21 | no | no | 42-79 ns |
   | Z: Zen 4, Windows, clang-cl 23 | no | no | about 2-12 ns |
   | K: Kaby Lake, macOS 13, AppleClang 15 | no | no | about 2-7 ns |
+  | C: Coffee Lake, macOS 26, AppleClang 21 | no | no | about 3-4 ns |
   | I: Ivy Bridge, Linux, clang 18 / GCC 13.3 | yes, set at the link step; a `-ffast-math` shared library also sets it under clang 18, not GCC 13 | yes | about 2-7 ns (clang 18) |
 - Criteria 4 and 6 on Z, re-run on the code with #137's guard (library at
   `3fd4e6b`) [DERIVED 2026-12-21]: 4 holds again, 7 tiers x 18 gates, 0

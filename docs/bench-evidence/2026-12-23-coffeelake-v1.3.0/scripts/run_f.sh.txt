@@ -1,0 +1,33 @@
+#!/bin/bash
+# C: K's binaries (AppleClang 15) on C. Gates against K's own reports, then
+# timing of v1.2.1 and v1.3.0 from both compilers, two alternating rounds.
+set -u
+R=$1; W=$HOME/corvus-v130; KB=/Users/wolfman/Development/_tmp/corvus-k/corvus-k-binaries-20261223; O=$W/evidence-kbin
+cd "$R" || exit 2; [ -e "$O" ] && { echo "$O exists"; exit 2; }; mkdir -p "$O"
+fail=0
+for v in v1.3.0 v1.2.1; do
+  /bin/sh "$KB/run_gates.sh" $v AVX2 "$O/gates-$v" || fail=1
+  if diff -r "$KB/k-results/$v" "$O/gates-$v" > "$O/gates-$v.diff"; then echo "$v: reports identical to K's"; else echo "$v: DIFFERS"; head -20 "$O/gates-$v.diff"; fi
+done
+eval "$(grep '^export SUSPEND=' "$W/run_d.sh")"
+hold() { for d in $SUSPEND; do pkill "-$1" -u "$(id -u)" -x "$d"; done; }
+trap 'hold CONT' EXIT; trap 'exit 1' INT TERM
+ALL="bench_erf bench_erfc bench_lgamma bench_erfinv bench_gamma bench_beta bench_digamma bench_trigamma bench_gammainv bench_betainv bench_bessel bench_lbeta bench_trig bench_exp bench_log bench_span1"
+hold STOP; sleep 45
+pass() { # <label> <build>
+  local rc g
+  for g in 2.5 5; do
+    /bin/rm -rf "$2/quiet_bench"   # earlier output of these scripts, already copied out
+    hold STOP
+    tools/quiet_bench.sh -b "$2" -t AVX2 -m $g -s 5 -w 4 $ALL > /dev/null 2>&1; rc=$?
+    mkdir -p "$O/$1"; /bin/cp -Rf "$2/quiet_bench/." "$O/$1/"
+    echo "$(date +%T) $1 gate=$g% rc=$rc; $(grep 'gate passed' "$O/$1/quiet_bench.log" | cut -d' ' -f2-); max noise $(grep -o 'noise before [0-9.]*' "$O/$1/quiet_bench.log" | awk '{print $3}' | sort -n | tail -1)%" | tee -a "$O/status.txt"
+    [ $rc -eq 3 ] || return $rc
+    /bin/mv "$O/$1" "$O/$1-gatefail-$g"
+  done; return 3
+}
+one() { case $1 in K13) pass K13-r$2 "$KB/v1.3.0";; K12) pass K12-r$2 "$KB/v1.2.1";; C13) pass C13-r$2 "$W/new-AVX2";; C12) pass C12-r$2 "$W/old-AVX2";; esac || fail=1; }
+for x in K13 C13 K12 C12; do one $x 1; done
+for x in C12 K12 C13 K13; do one $x 2; done
+pmset -g therm | tail -3; hold CONT; sleep 1
+echo "stopped after: $(ps -U "$(id -u)" -o state= | grep -c '^T')"; echo "done fail=$fail $(date)"; exit $fail

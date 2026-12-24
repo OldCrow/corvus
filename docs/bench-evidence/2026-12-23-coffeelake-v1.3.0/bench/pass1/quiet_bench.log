@@ -1,0 +1,37 @@
+20:26:19 quiet_bench.sh  build=/Users/wolfman/corvus-v130/new-AVX2  expect=AVX2  targets=15
+20:26:19 gate          : ambient < 2.5% over two consecutive 10s windows
+20:26:19 machine       : Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz; macOS 26.7.5
+20:26:30 ambient sample : 2.26%
+20:26:40 ambient sample : 0.81%
+20:26:40 gate passed at: 2.26 0.81%
+20:26:51 bench_erf: noise before 0.74%  top: 0.9%Application 0.8%sed 0.7%awk 
+20:26:52 bench_erf: rc=0 1s target=AVX2
+20:27:03 bench_erfc: noise before 3.02%  top: 1.2%Application 0.4%NeptuneOneWallpaper 0.2%loginwindow 
+20:27:05 bench_erfc: rc=0 2s target=AVX2
+20:27:16 bench_lgamma: noise before 0.70%  top: 1.1%runningboardd 0.8%bluetoothd 0.4%NeptuneOneWallpaper 
+20:27:19 bench_lgamma: rc=0 3s target=AVX2
+20:27:30 bench_erfinv: noise before 0.90%  top: 1.0%runningboardd 0.9%airportd 0.9%WindowServer 
+20:27:34 bench_erfinv: rc=0 4s target=AVX2
+20:27:45 bench_gamma: noise before 0.62%  top: 0.4%NeptuneOneWallpaper 0.2%Application 0.2%corebrightnessd 
+20:28:03 bench_gamma: rc=0 18s target=AVX2
+20:28:14 bench_beta: noise before 0.70%  top: 1.2%runningboardd 0.4%NeptuneOneWallpaper 0.2%corebrightnessd 
+20:28:17 bench_beta: rc=0 3s target=AVX2
+20:28:27 bench_digamma: noise before 0.78%  top: 8.0%mdworker_shared 1.2%bluetoothd 0.6%rapportd 
+20:28:28 bench_digamma: rc=0 1s target=AVX2
+20:28:39 bench_trigamma: noise before 0.63%  top: 1.8%bluetoothd 0.4%runningboardd 0.4%NeptuneOneWallpaper 
+20:28:39 bench_trigamma: rc=0 0s target=AVX2
+20:28:50 bench_gammainv: noise before 0.66%  top: 1.5%airportd 0.4%NeptuneOneWallpaper 0.4%WindowServer 
+20:28:55 bench_gammainv: rc=0 5s target=AVX2
+20:29:06 bench_betainv: noise before 1.07%  top: 1.1%runningboardd 0.4%searchpartyd 0.4%bluetoothd 
+20:29:20 bench_betainv: rc=0 14s target=AVX2
+20:29:31 bench_bessel: noise before 0.68%  top: 0.4%Application 0.4%NeptuneOneWallpaper 0.4%mdworker_shared 
+20:29:31 bench_bessel: rc=0 0s target=AVX2
+20:29:42 bench_lbeta: noise before 0.58%  top: 0.3%[user-app] 0.3%NeptuneOneWallpaper 0.3%Application 
+20:29:42 bench_lbeta: rc=0 0s target=AVX2
+20:29:53 bench_trig: noise before 0.69%  top: 1.2%runningboardd 0.4%NeptuneOneWallpaper 0.3%Application 
+20:29:54 bench_trig: rc=0 1s target=AVX2
+20:30:05 bench_exp: noise before 3.33%  top: 0.6%airportd 0.4%NeptuneOneWallpaper 0.3%Application 
+20:30:06 bench_exp: rc=0 1s target=AVX2
+20:30:16 bench_log: noise before 0.66%  top: 0.4%Application 0.4%NeptuneOneWallpaper 0.2%mDNSResponder 
+20:30:18 bench_log: rc=0 2s target=AVX2
+20:30:18 done fail=0. Raw per-target output: /Users/wolfman/corvus-v130/new-AVX2/quiet_bench/quiet_bench_<target>.txt
