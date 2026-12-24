@@ -20,8 +20,8 @@ here.
 **v1.3.0** (2026-12-24, `76dfd0d`) are released and tagged, and their
 milestones are closed. `main` is the only branch on GitHub.
 
-**Next [OPEN]:** send the v1.3.0 handshakes to libstats and libhmm (below),
-then v1.4.0 "Measurement and placement".
+**Next [OPEN]:** v1.4.0 "Measurement and placement". The v1.3.0 handshakes to
+libstats and libhmm are sent (below).
 
 ## v1.3.0 — Consumer surface and audit hardening [RELEASED 2026-12-24]
 
@@ -161,25 +161,13 @@ it; row 12 mislabelled the restatement) and beta's gamma-limit slice
 
 ## Cross-machine handshakes [OPEN]
 
-- Both libraries pin v1.3.0 [DECIDED, user, 2026-12-21], which replaces the
-  v1.2.1 pin their PLAN.md files carry (OldCrow/libstats#340,
-  OldCrow/libhmm#155). libhmm adopts and spikes (libhmm #106) against the
-  same release (standards workplan tasks 2 and 7; fleet coherence rule).
-- **For both, ready to send: v1.3.0 is tagged [OPEN]:**
-  - Bump the pin to v1.3.0. No result moves from v1.2.1 with flush-to-zero
-    off; with it on, results are now correct. A sweep with no row moved is
-    the per-tier proof.
-  - Every function has a `double f(double...)` form, so a one-value call no
-    longer needs a length-1 span. Same bits; a uniform surface, not a speedup.
-    Qualify the call: `erf(x)` is ambiguous after `using namespace corvus`.
-  - Compiler floors rise: MSVC's enforced floor is 19.38.
-- **Queued for libstats besides [OPEN]:** its SIMD tier cap can now reach
-  corvus (libstats S11). Pass the Highway name (`AVX2`, `SSE4`, `SSSE3`,
-  `SSE2`; AVX-512 is `AVX3`, `AVX3_DL` or `AVX3_ZEN4`) to
-  `corvus::limit_target()` before any thread calls corvus, and check what it
-  returns: `false` changes nothing. On macOS x86-64 there is no run-time SSE2
-  tier, and on NEON no lower tier. The limit is process-wide, and a direct
-  `hwy::SupportedTargets()` call ends it.
+- Both libraries pin v1.3.0 [DECIDED, user, 2026-12-21]. **Handshakes sent
+  2026-12-24:** libstats `57571374` (`PLAN.md` on
+  `dev/v3.0.0-corvus-adoption`, with the bump's steps and the use of
+  `limit_target()` for its S11) and a comment on libstats #339; libhmm
+  `e44410e` (`PLAN.md` on `main`). libhmm adopts and spikes (libhmm #106)
+  against the same release (standards workplan tasks 2 and 7; fleet
+  coherence rule). The pin bumps are each library's own work [OPEN].
 - libstats #156 (open): its v2.5.0 throughput gate waited on v1.2.0, now out.
   #42's NEON targets (gamma_p ≤ 40, beta_p ≤ 30 ns/el) are out of reach
   under the accuracy contract (gamma's prefactor alone is 29 ns/el on 8
