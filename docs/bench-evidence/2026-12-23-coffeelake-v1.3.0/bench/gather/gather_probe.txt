@@ -1,0 +1,21 @@
+Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz
+AVX2 yes, AVX-512F no
+kind           table median ns  worst ns  slow start offsets of the 8-byte load
+gather256-i64  0x000     11.58     15.17  0x7b9-0x7cf
+gather256-i64  0x340     11.57     15.17  0x7b9-0x7cf
+gather256-i64  0x7c0     11.57     15.17  0x7b9-0x7cf
+gather256-i64  0xa80     11.57     15.17  0x7b9-0x7cf
+gather256-i64  0xff0     11.57     14.99  0x7b9-0x7cf
+gather256-i32  0x000     11.14     14.74  0x7b9-0x7cf
+gather256-i32  0x340     11.13     14.72  0x7b9-0x7cf
+gather256-i32  0x7c0     11.13     14.49  0x7b9-0x7cf
+gather256-i32  0xa80     11.13     14.42  0x7b9-0x7cf
+gather256-i32  0xff0     11.16     14.42  0x7b9-0x7cf
+load256        0x000      3.71      3.71  none
+load256        0x340      3.71      3.71  none
+load256        0x7c0      3.71      3.71  none
+load256        0xa80      3.71      3.71  none
+load256        0xff0      3.71      3.71  none
+gather512-i64  skipped: this CPU or OS lacks it
+gather512-i32  skipped: this CPU or OS lacks it
+load512        skipped: this CPU or OS lacks it

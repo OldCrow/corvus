@@ -373,9 +373,11 @@ surface, not speed, after v1.2.1 (Milestones below).
     microcode [DERIVED]. I cannot have it: no AVX2, and the SSE4, SSSE3 and
     SSE2 code has no gather [DERIVED]. Z is unknown [OPEN]: its AVX2 and
     AVX-512 targets all gather and reload constants, native AVX3_ZEN4 included,
-    so run `gather_alias2.cpp` there, then a 512-bit version (the probe is
-    256-bit). Not compiler-specific: the window is the CPU's; the compiler only
-    decides what is reloaded.
+    so run `tools/audit/gather_probe.cpp` there (whole page, 256-bit and
+    512-bit; command in `tools/audit/README.md`). On C it finds the window and
+    nothing else, built with AppleClang 21, clang 23 or GCC 15: the window is
+    the CPU's, and the compiler only decides what is reloaded. Its 512-bit
+    half has not run anywhere yet.
   - K's stack sweep [OPEN]: `tools/audit/stack_sweep.py`, about 5 minutes; the
     command is in `tools/audit/README.md`.
 - FTZ by machine [DERIVED 2026-12-23: every machine measured]. The user guide has

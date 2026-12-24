@@ -17,6 +17,23 @@ here gates, and CI does not build them.
 | `ftz_probe.cpp`, `ftz_startup.sh` | Which builds start with flush-to-zero on, whether threads inherit it, and what one switch costs. No corvus code. |
 | `guard_bench.sh`, `guard_medians.py` | #137's guard timing: before, after, after with FTZ on. Needs a quiet machine. |
 | `stack_sweep.py` | #120 through the stack: runs an unchanged `bench_erf` at 128 stack positions and predicts the slow ones from its machine code. macOS on an Intel CPU with AVX2 (K, C). Needs a quiet machine. |
+| `gather_probe.cpp` | #120 without corvus: scans a whole page for offsets where a load just after a gather is slow, 256-bit and 512-bit. For Z and any other new CPU. |
+
+## Gather probe (#120), Z
+
+Optional, and v1.4.0's. From the repo root in a vcvars64 prompt, on AC power,
+otherwise idle; well under 2 minutes:
+
+```bat
+clang-cl /O2 /EHsc /std:c++20 tools\audit\gather_probe.cpp
+gather_probe.exe > gather_probe.txt
+```
+
+Every row should name the CPU's own window or say `none`. Coffee Lake
+gives 0x7b9-0x7cf on all ten 256-bit gather rows and `none` on `load256`.
+Offsets that differ from row to row, or appear on a `load` row, are noise: run
+it again. `none` means that no delay reached past the end of the gather. Delete
+the `.exe` and `.obj` afterwards.
 
 ## Stack sweep (#120), K
 

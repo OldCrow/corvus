@@ -123,6 +123,8 @@ load is hit there was not traced.
 touches page offset 0x7c0 to 0x7cf: the same start offsets as K, 0x7b9 to 0x7cf,
 at all five table positions and both index widths, and nothing with a plain
 load. So it does not depend on K's stepping or microcode (0xF8).
+`tools/audit/gather_probe.cpp` scans the whole page and finds no other window
+(`gather_probe.txt`).
 
 ## Deviations
 
