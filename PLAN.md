@@ -108,8 +108,10 @@ speed figure behind a tuning decision carries a placement mode.
 Superseded cut of 2026-11-26: v1.3.0 "Scalar paths and ISA tuning"
 held #110, #111, #22, #97, #120, #121. Its experiment branch
 `exp/narrow-lane-scalar` (`23398fa`) was deleted on 2026-12-24 [DECIDED,
-user]; the figures are on #110. So was the NEON audit branch
-`claude/audit-neon-336e11` (`f3884b6`): its two facade patches are in #136.
+user]; the figures are on #110. The NEON audit branch
+`claude/audit-neon-336e11` (`f3884b6`) was deleted that day too, but is back on
+GitHub since 2026-12-31 and is kept [DECIDED, user]: it holds the only copy of
+the audit's probes and raw results. Its two facade patches are in #136.
 #19 is a new export with its own unfreeze. Gated work does not roll
 between versions: #18, #20, #21, #28, #29, #44 and #95 sit off every
 milestone with their trigger on the issue.
