@@ -446,8 +446,11 @@ open are the timing probes T1 to T5, M's P and E cores and Z's core classes
 
 **CI and tooling [2026-11-11]** (rules and incidents: CI House Style §1, §6, §8)
 - Runner labels all float on `*-latest`; nothing is pinned.
-- The canary runs weekly (Monday 03:45 UTC). A `canary-report` job opens
+- The canary runs weekly (Saturday 03:45 UTC). A `canary-report` job opens
   a "Canary failed" issue, or comments on the open one (#103).
+  Saturday because macOS runners are least contended then; GitHub starts
+  scheduled runs hours late.
+- A change to lint-tool pins only skips the macOS jobs (`changes` job).
 - Pre-commit is the formatting and hygiene gate (#104): the `precommit` CI
   job runs every hook on all files; the local hook is opt-in per clone
   (`python -m pre_commit install`). Dependabot updates the hook revs.
