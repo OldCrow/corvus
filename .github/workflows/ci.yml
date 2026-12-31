@@ -28,7 +28,7 @@ on:
   # toolchain drift without a push. Staggered after libhmm (03:15) and
   # libstats (03:30).
   schedule:
-    - cron: '45 3 * * 1'
+    - cron: '45 3 * * 6'
   # Manual runs, e.g. a dev branch before it has a PR:
   #   gh workflow run ci.yml --ref <branch>
   workflow_dispatch:
@@ -41,6 +41,60 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether a push or PR needs the macOS jobs. A change that touches only
+  # lint-tool pins (and docs) cannot affect a build, and macOS runners are
+  # scarce. Anything unrecognised builds, as do schedule and
+  # workflow_dispatch. A push is compared with the last green push run, not the
+  # previous commit: a lint-only push cancels the run before it, and must not
+  # leave that run's code unbuilt.
+  changes:
+    name: Detect lint-only changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # finds the last green push run
+    outputs:
+      build: ${{ steps.detect.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # the diff needs the base commit
+      - name: Classify changed files
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          build() { echo "build=true" >> "$GITHUB_OUTPUT"; echo "Building: $1"; exit 0; }
+          case "$EVENT" in
+            pull_request) range="$PR_BASE...$PR_HEAD" ;;
+            push)
+              base=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+                -f branch="$BRANCH" -f event=push -f status=success -f per_page=1 \
+                --jq '.workflow_runs[0].head_sha // empty') || build "run lookup failed"
+              [ -n "$base" ] || build "no green push run"
+              git merge-base --is-ancestor "$base" "$SHA" || build "last green run is not an ancestor"
+              range="$base..$SHA" ;;
+            *) build "$EVENT" ;;
+          esac
+          files=$(git diff --name-only --no-renames "$range") || build "diff failed"
+          [ -n "$files" ] || build "empty diff"
+          while IFS= read -r f; do
+            case "$f" in
+              *.md|docs/*|LICENSE) ;;  # mirrors paths-ignore
+              .pre-commit-config.yaml|.github/workflows/lint-workflows.yml) ;;
+              *) build "$f" ;;
+            esac
+          done <<< "$files"
+          echo "build=false" >> "$GITHUB_OUTPUT"
+          echo "Lint-only change since ${range%%.*}: skipping the macOS jobs"
+
   linux-x86:
     name: Linux x86-64 (tier sweep + sanitizers)
     runs-on: ubuntu-latest
@@ -409,6 +463,8 @@ jobs:
 
   macos-arm64:
     name: macOS arm64 (NEON)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.build == 'true') }}
     runs-on: macos-latest
     timeout-minutes: 15
     steps:
@@ -513,6 +569,8 @@ jobs:
   # -------------------------------------------------------------------------
   macos-floor:
     name: macOS arm64 (supported floor, Xcode 16.0)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.build == 'true') }}
     runs-on: macos-15  # pinned: the image that ships Xcode 16.0 (see above)
     timeout-minutes: 20
     env:
@@ -617,7 +675,7 @@ jobs:
   # runs on push or pull_request.
   canary-report:
     name: Canary failure report
-    needs: [linux-x86, windows-msvc, macos-arm64, macos-floor, windows-msvc-floor, precommit]
+    needs: [changes, linux-x86, windows-msvc, macos-arm64, macos-floor, windows-msvc-floor, precommit]
     if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
