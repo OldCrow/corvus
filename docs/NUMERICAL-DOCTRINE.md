@@ -295,48 +295,49 @@ bound. Twice a fix missed a copy that later proved wrong. So:
 
 ## Generators and reference sets
 
-Generators need mpmath in a throwaway venv. Only pip needs the network.
+Generators need mpmath in a venv; git ignores `.venv`. Only pip needs the
+network.
 
 ```sh
-python3 -m venv /tmp/mpv && /tmp/mpv/bin/pip install mpmath
-/tmp/mpv/bin/python tools/gen_erf_table.py        > src/erf_data.inc
-/tmp/mpv/bin/python tools/gen_erfc_tail_poly.py   > src/erfc_tail_data.h
-/tmp/mpv/bin/python tools/gen_erf_reference.py    > tests/data/erf_reference.txt
-/tmp/mpv/bin/python tools/gen_erfc_reference.py   > tests/data/erfc_reference.txt
-/tmp/mpv/bin/python tools/gen_exp_table.py        > src/exp_dd_data.inc
-/tmp/mpv/bin/python tools/gen_exp_dd_reference.py > tests/data/exp_dd_reference.txt
-/tmp/mpv/bin/python tools/gen_log_table.py        > src/log_dd_data.inc
-/tmp/mpv/bin/python tools/gen_log_dd_reference.py > tests/data/log_dd_reference.txt
-/tmp/mpv/bin/python tools/gen_lgamma_data.py      > src/lgamma_data.h
-/tmp/mpv/bin/python tools/gen_lgamma_reference.py > tests/data/lgamma_reference.txt
-/tmp/mpv/bin/python tools/gen_erfinv_data.py      > src/erfinv_data.h
-/tmp/mpv/bin/python tools/gen_erfinv_reference.py
-/tmp/mpv/bin/python tools/gen_dd_special_data.py  > src/dd_special_data.h
-/tmp/mpv/bin/python tools/gen_gamma_data.py       > src/gamma_data.h
-/tmp/mpv/bin/python tools/gen_gamma_reference.py
-/tmp/mpv/bin/python tools/gen_beta_data.py        > src/beta_data.h
-/tmp/mpv/bin/python tools/gen_beta_reference.py
-/tmp/mpv/bin/python tools/gen_digamma_data.py     > src/digamma_data.h
-/tmp/mpv/bin/python tools/gen_digamma_reference.py > tests/data/digamma_reference.txt
-/tmp/mpv/bin/python tools/gen_trigamma_data.py    > src/trigamma_data.h
-/tmp/mpv/bin/python tools/gen_trigamma_reference.py > tests/data/trigamma_reference.txt
-/tmp/mpv/bin/python tools/gen_gammainv_data.py    > src/gammainv_data.h
-/tmp/mpv/bin/python tools/gen_gammainv_reference.py
-/tmp/mpv/bin/python tools/gen_betainv_data.py     > src/betainv_data.h
-/tmp/mpv/bin/python tools/gen_betainv_reference.py
-/tmp/mpv/bin/python tools/gen_bessel_data.py      > src/bessel_data.h
-/tmp/mpv/bin/python tools/gen_bessel_reference.py
-/tmp/mpv/bin/python tools/gen_lbeta_reference.py
-/tmp/mpv/bin/python tools/gen_dd_special_gates.py
-/tmp/mpv/bin/python tools/gen_exp_reference.py    > tests/data/exp_reference.txt
-/tmp/mpv/bin/python tools/gen_expm1_reference.py  > tests/data/expm1_reference.txt
-/tmp/mpv/bin/python tools/gen_log_reference.py    > tests/data/log_reference.txt
-/tmp/mpv/bin/python tools/gen_log1p_reference.py  > tests/data/log1p_reference.txt
-/tmp/mpv/bin/python tools/gen_log1pmx_reference.py > tests/data/log1pmx_reference.txt
-/tmp/mpv/bin/python tools/gen_trig_table.py       > src/trig_data.h
-/tmp/mpv/bin/python tools/gen_trig_ph_table.py    > src/trig_ph_data.inc
-/tmp/mpv/bin/python tools/gen_trig_reference.py --fn cos > tests/data/cos_reference.txt
-/tmp/mpv/bin/python tools/gen_trig_reference.py --fn sin > tests/data/sin_reference.txt
+python3 -m venv .venv && .venv/bin/pip install mpmath
+.venv/bin/python tools/gen_erf_table.py        > src/erf_data.inc
+.venv/bin/python tools/gen_erfc_tail_poly.py   > src/erfc_tail_data.h
+.venv/bin/python tools/gen_erf_reference.py    > tests/data/erf_reference.txt
+.venv/bin/python tools/gen_erfc_reference.py   > tests/data/erfc_reference.txt
+.venv/bin/python tools/gen_exp_table.py        > src/exp_dd_data.inc
+.venv/bin/python tools/gen_exp_dd_reference.py > tests/data/exp_dd_reference.txt
+.venv/bin/python tools/gen_log_table.py        > src/log_dd_data.inc
+.venv/bin/python tools/gen_log_dd_reference.py > tests/data/log_dd_reference.txt
+.venv/bin/python tools/gen_lgamma_data.py      > src/lgamma_data.h
+.venv/bin/python tools/gen_lgamma_reference.py > tests/data/lgamma_reference.txt
+.venv/bin/python tools/gen_erfinv_data.py      > src/erfinv_data.h
+.venv/bin/python tools/gen_erfinv_reference.py
+.venv/bin/python tools/gen_dd_special_data.py  > src/dd_special_data.h
+.venv/bin/python tools/gen_gamma_data.py       > src/gamma_data.h
+.venv/bin/python tools/gen_gamma_reference.py
+.venv/bin/python tools/gen_beta_data.py        > src/beta_data.h
+.venv/bin/python tools/gen_beta_reference.py
+.venv/bin/python tools/gen_digamma_data.py     > src/digamma_data.h
+.venv/bin/python tools/gen_digamma_reference.py > tests/data/digamma_reference.txt
+.venv/bin/python tools/gen_trigamma_data.py    > src/trigamma_data.h
+.venv/bin/python tools/gen_trigamma_reference.py > tests/data/trigamma_reference.txt
+.venv/bin/python tools/gen_gammainv_data.py    > src/gammainv_data.h
+.venv/bin/python tools/gen_gammainv_reference.py
+.venv/bin/python tools/gen_betainv_data.py     > src/betainv_data.h
+.venv/bin/python tools/gen_betainv_reference.py
+.venv/bin/python tools/gen_bessel_data.py      > src/bessel_data.h
+.venv/bin/python tools/gen_bessel_reference.py
+.venv/bin/python tools/gen_lbeta_reference.py
+.venv/bin/python tools/gen_dd_special_gates.py
+.venv/bin/python tools/gen_exp_reference.py    > tests/data/exp_reference.txt
+.venv/bin/python tools/gen_expm1_reference.py  > tests/data/expm1_reference.txt
+.venv/bin/python tools/gen_log_reference.py    > tests/data/log_reference.txt
+.venv/bin/python tools/gen_log1p_reference.py  > tests/data/log1p_reference.txt
+.venv/bin/python tools/gen_log1pmx_reference.py > tests/data/log1pmx_reference.txt
+.venv/bin/python tools/gen_trig_table.py       > src/trig_data.h
+.venv/bin/python tools/gen_trig_ph_table.py    > src/trig_ph_data.inc
+.venv/bin/python tools/gen_trig_reference.py --fn cos > tests/data/cos_reference.txt
+.venv/bin/python tools/gen_trig_reference.py --fn sin > tests/data/sin_reference.txt
 ```
 
 **What the commands do not show:**
