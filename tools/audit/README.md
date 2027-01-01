@@ -75,8 +75,8 @@ pull. HEAD must contain this section and the tree must be clean.
 `gen_edges.py` needs mpmath:
 
 ```sh
-python3 -m venv build-mpv
-build-mpv/bin/pip install mpmath
+python3 -m venv .venv
+.venv/bin/pip install mpmath
 ```
 
 **1. Checks that need no quiet machine.** About 5 minutes a tier for the
@@ -85,17 +85,17 @@ edge rows on the M1; the builds come on top, and a 2012 laptop is slower.
 K (AppleClang 15):
 
 ```sh
-PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet AVX2 SSE4 SSSE3 SSE2
+PYTHON=.venv/bin/python tools/audit/fleet_check.sh build-fleet AVX2 SSE4 SSSE3 SSE2
 ```
 
 I, once per compiler, each with its own work folder:
 
 ```sh
-CXX=clang++-18 PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet-clang SSE4 SSSE3 SSE2
+CXX=clang++-18 PYTHON=.venv/bin/python tools/audit/fleet_check.sh build-fleet-clang SSE4 SSSE3 SSE2
 ```
 
 ```sh
-CXX=g++-13 PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet-gcc SSE4 SSSE3 SSE2
+CXX=g++-13 PYTHON=.venv/bin/python tools/audit/fleet_check.sh build-fleet-gcc SSE4 SSSE3 SSE2
 ```
 
 Expect `ALL PASS`, and in `evidence/summary.txt`:
