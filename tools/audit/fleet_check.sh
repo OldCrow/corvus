@@ -4,15 +4,15 @@
 # usage: tools/audit/fleet_check.sh <work dir> <native tier> [<capped tier> ...]
 #   K: AVX2 SSE4 SSSE3 SSE2     I: SSE4 SSSE3 SSE2     M: NEON
 # Environment: CXX picks the compiler; PYTHON a Python with mpmath (python3).
-# The work dir must be outside the repo and is where every build goes; use a
-# different one per compiler. <work dir>/evidence gets what belongs in
-# docs/bench-evidence/. A failed step is reported and the rest still run; the
-# exit code is non-zero if any failed.
+# Every build goes in the work dir: a git-ignored folder in the repo, such as
+# build-fleet. Use a different one per compiler. <work dir>/evidence gets what
+# belongs in docs/bench-evidence/. A failed step is reported and the rest still
+# run; the exit code is non-zero if any failed.
 set -u
 [ $# -ge 2 ] || { sed -n '4,5p' "$0"; exit 2; }
 R=$(cd "$(dirname "$0")/../.." && pwd); A=$R/tools/audit
 mkdir -p "$1" || exit 2; W=$(cd "$1" && pwd); shift
-case $W/ in "$R"/*) echo "the work dir must be outside the repo"; exit 2;; esac
+case $W/ in "$R"/*) git -C "$R" check-ignore -q "$W" || { echo "git does not ignore the work dir $W; use build-<name>"; exit 2; };; esac
 E=$W/evidence; mkdir -p "$E"; PYTHON=${PYTHON:-python3}
 [ -z "$(git -C "$R" status --porcelain --untracked-files=no)" ] || { echo "the checkout has local changes"; exit 2; }
 "$PYTHON" -c 'import mpmath' || { echo "PYTHON=$PYTHON has no mpmath (README.md)"; exit 2; }

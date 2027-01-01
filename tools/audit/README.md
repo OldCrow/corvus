@@ -42,7 +42,7 @@ program after two quiet samples. Use the packaged binaries, unpacked, so that
 the result compares with C's (`docs/bench-evidence/2026-12-23-coffeelake-v1.3.0/`):
 
 ```sh
-python3 tools/audit/stack_sweep.py -o "$HOME/corvus-stack" <unpacked>/v1.3.0/tests/bench_erf <unpacked>/v1.2.1/tests/bench_erf
+python3 tools/audit/stack_sweep.py -o build-stack <unpacked>/v1.3.0/tests/bench_erf <unpacked>/v1.2.1/tests/bench_erf
 ```
 
 `summary.txt` draws the predicted and the measured slow positions, one above
@@ -64,6 +64,9 @@ python tools/audit/gen_edges.py . > edges.txt
 
 ## Fleet runbook, v1.3.0: K and I (done 2026-12-22 and 23)
 
+Run every command from the repo root. All output goes in `build-*` folders
+there, which git ignores; delete them once the evidence is committed.
+
 Do the steps in order. If a check fails or differs, keep the output, report
 it, and do not work around it. Change no source.
 
@@ -72,8 +75,8 @@ pull. HEAD must contain this section and the tree must be clean.
 `gen_edges.py` needs mpmath:
 
 ```sh
-python3 -m venv "$HOME/corvus-mpv"
-"$HOME/corvus-mpv/bin/pip" install mpmath
+python3 -m venv build-mpv
+build-mpv/bin/pip install mpmath
 ```
 
 **1. Checks that need no quiet machine.** About 5 minutes a tier for the
@@ -82,17 +85,17 @@ edge rows on the M1; the builds come on top, and a 2012 laptop is slower.
 K (AppleClang 15):
 
 ```sh
-PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130" AVX2 SSE4 SSSE3 SSE2
+PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet AVX2 SSE4 SSSE3 SSE2
 ```
 
 I, once per compiler, each with its own work folder:
 
 ```sh
-CXX=clang++-18 PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130-clang" SSE4 SSSE3 SSE2
+CXX=clang++-18 PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet-clang SSE4 SSSE3 SSE2
 ```
 
 ```sh
-CXX=g++-13 PYTHON="$HOME/corvus-mpv/bin/python" tools/audit/fleet_check.sh "$HOME/corvus-v130-gcc" SSE4 SSSE3 SSE2
+CXX=g++-13 PYTHON=build-mpv/bin/python tools/audit/fleet_check.sh build-fleet-gcc SSE4 SSSE3 SSE2
 ```
 
 Expect `ALL PASS`, and in `evidence/summary.txt`:
@@ -111,7 +114,7 @@ Expect `ALL PASS`, and in `evidence/summary.txt`:
 I also compares its two compilers' reports; expect no output:
 
 ```sh
-diff -r "$HOME/corvus-v130-clang/evidence/ulp-reports" "$HOME/corvus-v130-gcc/evidence/ulp-reports"
+diff -r build-fleet-clang/evidence/ulp-reports build-fleet-gcc/evidence/ulp-reports
 ```
 
 **2. I only: #132's GCC flags, contraction and TSan.** The list below, "I
@@ -120,13 +123,13 @@ diff -r "$HOME/corvus-v130-clang/evidence/ulp-reports" "$HOME/corvus-v130-gcc/ev
 **3. Flush-to-zero: who turns it on, and what a switch costs.** K:
 
 ```sh
-tools/audit/ftz_startup.sh clang++ | tee "$HOME/corvus-v130/evidence/ftz_startup.txt"
+tools/audit/ftz_startup.sh clang++ | tee build-fleet/evidence/ftz_startup.txt
 ```
 
 I:
 
 ```sh
-tools/audit/ftz_startup.sh clang++-18 g++-13 | tee "$HOME/corvus-v130-clang/evidence/ftz_startup.txt"
+tools/audit/ftz_startup.sh clang++-18 g++-13 | tee build-fleet-clang/evidence/ftz_startup.txt
 ```
 
 There is no expected answer; the output is the result. It separates two
@@ -148,7 +151,7 @@ lines, not the costs).
 guard, with today's bench:
 
 ```sh
-W="$HOME/corvus-v130"
+W="$PWD/build-fleet"
 mkdir -p "$W/before" && git archive 1bf1e73 | tar -x -C "$W/before"
 /bin/cp -f tests/bench_span1.cpp "$W/before/tests/"
 cmake -S "$W/before" -B "$W/before/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCORVUS_WERROR=ON
